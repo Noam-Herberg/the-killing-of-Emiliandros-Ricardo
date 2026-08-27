@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A tactical dataslate for The Killing of Emiliandros Ricardo.">
+    <title>Tactical Dataslate - The Killing of Emiliandros Ricardo</title>
+    <link rel="stylesheet" href="../../styles.css?v=20260828-dataslate">
+  </head>
+  <body class="dataslate-page">
+    <main class="dataslate-shell" id="dataslateApp">
+      <div class="dataslate-noise" aria-hidden="true"></div>
+
+      <header class="dataslate-header">
+        <div class="dataslate-identity">
+          <span class="dataslate-mark" aria-hidden="true">▲</span>
+          <div>
+            <p class="dataslate-kicker">Inquisitorial field terminal // RIC-442</p>
+            <h1>Tactical Dataslate</h1>
+          </div>
+        </div>
+        <div class="dataslate-status" aria-label="System status">
+          <span class="status-light" aria-hidden="true"></span>
+          <span>Encrypted link stable</span>
+          <time id="dataslateClock">--:--:--</time>
+        </div>
+      </header>
+
+      <nav class="dataslate-toolbar" aria-label="Dataslate views">
+        <div class="dataslate-view-controls" role="group" aria-label="Choose dataslate view">
+          <button class="dataslate-control active" type="button" data-view="map" aria-pressed="true">Tactical Grid</button>
+          <button class="dataslate-control" type="button" data-view="notes" aria-pressed="false">Field Notes</button>
+        </div>
+        <div class="dataslate-system-controls">
+          <button class="dataslate-control" type="button" id="clearMarkers">Clear Markers</button>
+          <button class="dataslate-control" type="button" id="fullscreenDataslate">Full Screen</button>
+          <a class="dataslate-control" href="index.html">Exit Dataslate</a>
+        </div>
+      </nav>
+
+      <section class="dataslate-view active" id="mapView" data-panel="map" aria-labelledby="mapHeading">
+        <div class="dataslate-map-heading">
+          <div>
+            <p class="dataslate-kicker">Mortuary sublevel // provisional survey</p>
+            <h2 id="mapHeading">Saint Drusus Memorial Hospital</h2>
+          </div>
+          <p class="dataslate-instruction">Select any grid point to place a squad marker.</p>
+        </div>
+
+        <div class="battlemap" id="battlemap" role="application" aria-label="Interactive tactical grid. Select the grid to place squad markers.">
+          <div class="map-sector map-sector-mortuary">
+            <span>Mortuary</span>
+          </div>
+          <div class="map-sector map-sector-corridor">
+            <span>Service corridor</span>
+          </div>
+          <div class="map-sector map-sector-chapel">
+            <span>Viewing chapel</span>
+          </div>
+          <div class="map-sector map-sector-access">
+            <span>Lift access</span>
+          </div>
+          <div class="map-objective" aria-label="Primary objective: Examination bay">
+            <span class="objective-pulse" aria-hidden="true"></span>
+            <strong>Primary</strong>
+            <span>Examination bay</span>
+          </div>
+          <div class="map-coordinate" aria-hidden="true">A</div>
+          <div class="map-coordinate coordinate-b" aria-hidden="true">B</div>
+          <div class="map-coordinate coordinate-c" aria-hidden="true">C</div>
+          <div class="map-coordinate coordinate-d" aria-hidden="true">D</div>
+          <div class="map-coordinate coordinate-1" aria-hidden="true">1</div>
+          <div class="map-coordinate coordinate-2" aria-hidden="true">2</div>
+          <div class="map-coordinate coordinate-3" aria-hidden="true">3</div>
+          <div class="map-coordinate coordinate-4" aria-hidden="true">4</div>
+          <div id="mapMarkers"></div>
+        </div>
+
+        <footer class="dataslate-readout">
+          <span>Layer: architectural survey</span>
+          <span>Grid: 2m increments</span>
+          <span id="markerReadout" aria-live="polite">Squad markers: 0</span>
+        </footer>
+      </section>
+
+      <section class="dataslate-view" id="notesView" data-panel="notes" aria-labelledby="notesHeading" hidden>
+        <div class="dataslate-notes-layout">
+          <div class="dataslate-briefing">
+            <p class="dataslate-kicker">Active transmission</p>
+            <h2 id="notesHeading">Field Notes</h2>
+            <p>Use this channel for clues, intercepted transmissions, mission updates, or anything the players should keep visible during the session.</p>
+            <dl class="dataslate-meta">
+              <div>
+                <dt>Case</dt>
+                <dd>RIC-442</dd>
+              </div>
+              <div>
+                <dt>Clearance</dt>
+                <dd>Vermilion</dd>
+              </div>
+              <div>
+                <dt>Persistence</dt>
+                <dd>Local device</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="dataslate-editor">
+            <label for="playerNotes">Message to operatives</label>
+            <textarea id="playerNotes" rows="14" spellcheck="true" placeholder="++ Awaiting authorised field transmission ++"></textarea>
+            <div class="dataslate-save-row">
+              <span id="notesStatus" aria-live="polite">Stored on this device</span>
+              <button class="dataslate-control" type="button" id="clearNotes">Clear Transmission</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="dataslate.js?v=20260828-dataslate"></script>
+  </body>
+</html>
