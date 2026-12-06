@@ -29,8 +29,8 @@ function mortuaryChapter(){
  }
  for(const [id,[name]] of Object.entries(rooms))if(id!==s.entry)act("Go to "+name.toLowerCase(),()=>{s.entry=id;s.entryQuote=null});
  if(!has("attacked")){
- proseBlock($("scene"),[has("mortuary-alarm")?"The vox continues to crackle with the attendant’s unanswered calls for security.":"A sharp crash interrupts the recorded litany. From the reception comes a shout, then the unmistakable report of a weapon. Someone is forcing their way into the mortuary. The attendant cries for help."],"dialogue");
- act("Investigate the disturbance at the entrance",()=>{flag("mortuary-alarm");note("An armed intruder wearing an unfamiliar eye emblem enters the corridor. Whatever they came for, they are prepared to kill for it.");fight("Open Eye Cultist","assets/NPCs/Cultist.png",8,"hub","attacked");if(has("entry-advantage"))s.enemy.px=1});
- if(has("escape-route"))act("Escape through the service passage",()=>{clue("attacked","An Open Eye signet was dropped by the intruders during your escape.");flag("mortuary-escaped");go("hub")});
+ proseBlock($("scene"),[has("mortuary-alarm")?"The vox continues to crackle with the attendant’s unanswered calls for security.":"From the entrance comes a rising murmur of voices. The attendant appears increasingly concerned. Something is wrong."],"dialogue");
+ act("Investigate the disturbance at the entrance",()=>{flag("mortuary-alarm");note("A sharp crash interrupts the litany. The attendant cries for help as an armed intruder wearing an unfamiliar eye emblem enters the corridor. Whatever they came for, they are prepared to kill for it.");fight("Open Eye Cultist","assets/NPCs/Cultist.png",8,"hub","attacked");if(has("entry-advantage"))s.enemy.px=1});
+ if(has("escape-route"))act("Escape through the service passage",()=>{note("A shot rings out as you reach the service passage. You seize a discarded eye-shaped signet before slipping into the stairwell.");clue("attacked","An Open Eye signet was dropped by the intruders during your escape.");flag("mortuary-escaped");go("hub")});
  }else act("Return to the hive",()=>go("hub"));
 }
