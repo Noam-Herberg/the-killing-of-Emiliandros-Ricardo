@@ -1,0 +1,23 @@
+const assert=require("node:assert/strict");
+const E=require("./evidence.js");
+const fresh=()=>({flags:[],clues:[]});
+let s=fresh();
+assert.equal(E.combine(s,"bar-ledger","bar-token").status,"invalid");
+assert.equal(E.present(s,"bar","bar-pressure").status,"invalid");
+for(const id of ["bar-ledger","bar-token","bar-photo","bar-note","bar-alibi"]) E.collect(s,id);
+assert.equal(E.combine(s,"bar-token","bar-photo").status,"unrelated");
+assert.equal(E.combine(s,"bar-token","bar-ledger").status,"success");
+assert.equal(E.combine(s,"bar-token","bar-ledger").status,"known");
+assert.equal(E.combine(s,"bar-photo","bar-note").status,"success");
+assert.equal(E.present(s,"bar","bar-pressure").status,"unrelated");
+assert.equal(E.present(s,"bar","bar-obscura-link").status,"success");
+assert.equal(E.present(s,"bar","bar-pressure").status,"success");
+assert.equal(E.present(s,"bar","bar-pressure").status,"unrelated");
+E.collect(s,"den-proof");
+assert.equal(E.present(s,"bar","den-proof").status,"unrelated");
+E.collect(s,"rescued");
+assert.equal(E.present(s,"bar","den-proof").status,"success");
+assert(!s.flags.includes("obscura"));
+for(const recipe of E.recipes){s=fresh();for(const id of recipe.needs)E.collect(s,id);assert.equal(E.combine(s,...recipe.needs).status,"success");assert(s.flags.includes(recipe.out));}
+s=fresh();E.collect(s,"pict");s.flags.push("pictdestroyed");assert(!E.available(s).some(([id])=>id==="pict"));
+console.log("Evidence regression checks passed");
