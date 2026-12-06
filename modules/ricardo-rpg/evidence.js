@@ -1,0 +1,71 @@
+/* Evidence definitions and pure investigative rules. Flags are acquired facts, not UI selections. */
+(function(root){
+"use strict";
+const items={
+ bulletin:["Official incident bulletin","Document","The hab explosion was attributed to a ruptured gas line."],
+ body:["Medicae findings","Forensics","A projectile wound predates the fire."],
+ records:["Mortuary transfer register","Document","Renzo's remains were requisitioned by the securitors before ordinary intake."],
+ attacked:["Eye-shaped signet","Object","Recovered during the attack at Saint Drusus. Its design is distinctive but not yet identified."],
+ visitors:["Attendant's account","Testimony","Well-dressed visitors were interested in Ricardo's possessions rather than his remains."],
+ "bar-ledger":["Cancelled delivery entries","Document","A series of payments to Viper runners ends abruptly. A later entry demands settlement."],
+ "bar-token":["Viper tally token","Object","A serpent mark and the initials R.V. are stamped into a cheap metal counter."],
+ "bar-alibi":["Molly's account","Testimony","She claims she remained at the bar throughout the night of Ricardo's death."],
+ "bar-photo":["Family pict","Object","A worn pict of Molly with another young woman. The back reads: For my sister."],
+ "bar-note":["Threatening vox transcript","Document","A torn message reads: R.V. expects payment. Remember what happens to the girl if you disappoint us."],
+ "bar-obscura":["Molly's explanation","Testimony","Ricardo terminated his obscura arrangement with Rex Varn."],
+ "bar-pressure":["Viper leverage","Deduction","The message, family pict and gang connection suggest Molly's sister is being used as leverage."],
+ viperlead:["Hostage location","Lead","Molly identifies the Viper holding site and asks for her sister to be returned safely."],
+ "den-proof":["Sister's testimony","Testimony","She confirms the Vipers held her and used threats to compel Molly's obedience."],
+ rescued:["Hostage freed","Event","Molly's sister has been freed from Viper custody."],
+ confession:["Molly's confession","Testimony","Molly admits shooting Ricardo and Renzo under Viper coercion."],
+ obscura:["Obscura cache","Object","Recovered supplies, Thrones and Viper financial records."],
+ "blast-contradiction":["Contradictory cause of death","Deduction","The official gas-leak account fails to explain the pre-fire projectile injury."],
+ "precinct-order":["Sealed requisition","Document","The same administrative authority responsible for the transfer also restricted access to Renzo."],
+ "precinct-clear":["Transfer discrepancy","Deduction","The hospital register and precinct requisition establish an exceptional transfer."],
+ tattoo:["Renzo's tattoo","Observation","A coded sequence beside a small warehouse symbol."],
+ "freight-index":["Freight district index","Document","Warehouse identifiers and bay numbers from the municipal freight register."],
+ "xeno-location":["Xenotech cache coordinates","Deduction","The tattoo code matches a disused freight bay in the district index."],
+ xeno:["Xenotech ledger","Document","Transactions link Ricardo to the Hand, Hamo and Halicor."],
+ "study-cipher":["Field-coded inventory","Document","A list of possessions indexed by old regimental grid references."],
+ "study-map":["Regimental campaign map","Object","A map annotated with the field grid used by the Purinan 442nd."],
+ "pict-location":["Military cache coordinates","Deduction","Matching the inventory and campaign map identifies a sealed locker."],
+ pict:["Military pict recording","Object","Footage implicates Hogan in the disposal of Commissar Henrietta's body."],
+ "cult-program":["Observatory programme","Document","A reception programme bears the same stylised eye as the signet."],
+ "cult-link":["Identified eye emblem","Deduction","The recovered signet matches the Observatory's printed insignia."],
+ "cult-fragment":["Damaged dataslate fragment","Object","A damaged file contains a partial coordinate string and a repeated catalogue reference."],
+ "cult-index":["Antiquities catalogue","Document","An annotated entry supplies the missing catalogue reference."],
+ "tome-location":["Tome cache coordinates","Deduction","The fragment and catalogue identify the hidden repository."],
+ tome:["Mortis Abomina","Object","A forbidden manuscript containing references to the Door Beneath Starlight."],
+ "lab-trace":["Servitor command trace","Document","A command record identifies a detonation assignment at Ricardo's hab."],
+ "lab-link":["Independent detonation","Deduction","The medical findings and command trace establish two separate events."],
+ blast:["Halicor's responsibility","Deduction","Halicor ordered the detonation after Ricardo had already been shot."]
+};
+const recipes=[
+ {needs:["bulletin","body"],out:"blast-contradiction"},
+ {needs:["bar-ledger","bar-token"],out:"bar-obscura-link",title:"Viper payment dispute",detail:"The cancelled payments and gang tally establish Ricardo's business dispute with the Vipers."},
+ {needs:["bar-photo","bar-note"],out:"bar-pressure"},
+ {needs:["records","precinct-order"],out:"precinct-clear"},
+ {needs:["tattoo","freight-index"],out:"xeno-location"},
+ {needs:["study-cipher","study-map"],out:"pict-location"},
+ {needs:["attacked","cult-program"],out:"cult-link"},
+ {needs:["cult-fragment","cult-index"],out:"tome-location"},
+ {needs:["body","lab-trace"],out:"lab-link"}
+];
+for(const r of recipes)if(!items[r.out])items[r.out]=[r.title,"Deduction",r.detail];
+const has=(s,k)=>s.flags.includes(k);
+function collect(s,k){if(!items[k]||has(s,k))return false;s.flags.push(k);s.clues.push(items[k][0]+": "+items[k][2]);return true}
+function available(s){return Object.entries(items).filter(([id])=>has(s,id)&&!(id==="pict"&&has(s,"pictdestroyed"))&&!(id==="xeno"&&has(s,"xenodestroyed")))}
+function combine(s,a,b){if(a===b||!available(s).some(([k])=>k===a)||!available(s).some(([k])=>k===b))return {status:"invalid"};const r=recipes.find(x=>x.needs.includes(a)&&x.needs.includes(b));if(!r)return {status:"unrelated"};if(!collect(s,r.out))return {status:"known",id:r.out};return {status:"success",id:r.out}}
+const challenges={
+ bar:[
+ {id:"bar-business",needs:["bar-alibi"],evidence:"bar-obscura-link",reply:"All right. He used to pay the Vipers to move obscura. He stopped, and Rex wanted his money. That is all I am prepared to say about it.",out:"bar-obscura"},
+ {id:"bar-hostage",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. If he finds out I have spoken, he will hurt her. I can tell you where they keep her, but you must bring her out before I say another word about Ricardo.",out:"viperlead"},
+ {id:"bar-confess",needs:["rescued"],evidence:"den-proof",reply:"She told you, did she? Then there is little point in pretending. I shot Ricardo and Renzo. Rex promised to release her. He never intended to. I have had years to learn what men like him are capable of, and I still believed him. The Captain showed me a cache of money and obscura; I can tell you where it is.",out:"confession"}
+ ],
+ precinct:[{id:"precinct-access",needs:["precinct-official"],evidence:"precinct-clear",reply:"You have the hospital's copy as well? Throne preserve us. If both copies reach an auditor, I will have to explain the discrepancy. I can let you examine the remains under supervision. You will not take the original register.",out:"precinct-access"}],
+ cult:[{id:"cult-access",needs:["sana-deal"],evidence:"cult-link",reply:"You have matched a piece of jewellery to our programme. Very industrious. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
+ lab:[{id:"lab-account",needs:["labwon"],evidence:"lab-link",reply:"The records establish an independent detonation order. The projectile injury had already occurred; Halicor's operation concealed a murder he did not commit.",out:"blast"}]
+};
+function present(s,loc,id){if(!available(s).some(([k])=>k===id))return {status:"invalid"};const c=(challenges[loc]||[]).find(x=>x.evidence===id&&x.needs.every(k=>has(s,k))&&!has(s,x.id));if(!c)return {status:"unrelated"};if(items[c.out])collect(s,c.out);else if(!has(s,c.out))s.flags.push(c.out);if(!has(s,c.id))s.flags.push(c.id);return {status:"success",challenge:c}}
+const api={items,recipes,challenges,collect,available,combine,present};if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoEvidence=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
