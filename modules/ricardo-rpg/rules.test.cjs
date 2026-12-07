@@ -8,4 +8,12 @@ assert(R.damage("1d10+3 E",()=>0)===4&&R.damage("1d10+3 E",()=>.99)===13,"weapon
 const d={id:"death",needs:["body","confession"],correct:1};assert(R.deduction(s,d,1)==="locked","evidence gate");R.flag(s,"confession");assert(R.deduction(s,d,0)==="wrong"&&R.deduction(s,d,1)==="correct"&&R.deduction(s,d,1)==="known","deduction results");
 s.pressure=20;assert(R.clocks(s)[0].value===100,"clock cap");R.flag(s,"handExposed");assert(R.clocks(s)[0].done,"disruption");
 const old={...s,entry:undefined,trust:undefined,deductions:undefined};assert(R.normalize(old,sh).entry==="reception"&&old.deductions.length===0,"old save migration");assert(R.normalize({...s,loc:"invalid"},sh)===null,"invalid save rejected");
-console.log("All rule regression checks passed");
+console.log("All rule regression checks passed");const {dialogueHistory,rememberDialogue,enemyTactics,enemyChance,targetNumber}=require("./rules.js");
+const legacyDialogue={lastDialogue:{loc:"bar",question:"Where?",text:"The counter."}};
+rememberDialogue(legacyDialogue,"bar","Who?","Rex.","Molly");
+rememberDialogue(legacyDialogue,"cult","What?","The tome.","Sana");
+require("node:assert/strict").deepEqual(dialogueHistory(legacyDialogue,"bar").map(x=>x.text),["The counter.","Rex."]);
+const foe=enemyTactics("Rex Varn");
+require("node:assert/strict").equal(enemyChance(foe,true,2,0),22);
+require("node:assert/strict").equal(enemyChance(foe,true,1,0),47);
+require("node:assert/strict").equal(targetNumber(85,40,0),95);

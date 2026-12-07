@@ -36,6 +36,9 @@ const items={
  "cult-index":["Antiquities catalogue","Document","An annotated entry supplies the missing catalogue reference."],
  "tome-location":["Tome cache coordinates","Deduction","The fragment and catalogue identify the hidden repository."],
  tome:["Mortis Abomina","Object","A forbidden manuscript containing references to the Door Beneath Starlight."],
+ "ritual-margin":["Tome’s marginal diagram","Document","A scribe has circled the point where the outer marks meet. The line is broken at one station."],
+ "ritual-floor":["Broken station in the circle","Observation","One brass station on the outer ring has a loose insulator. Its mark matches the break in the scribe’s diagram."],
+ "ritual-counterseal":["A break in the circuit","Deduction","Isolating the loose station could break the circle before the celebrants finish their chant."],
  "lab-trace":["Servitor command trace","Document","A command record identifies a detonation assignment at Ricardo's hab."],
  "lab-link":["Independent detonation","Deduction","The medical findings and command trace establish two separate events."],
  blast:["Halicor's responsibility","Deduction","Halicor ordered the detonation after Ricardo had already been shot."]
@@ -49,7 +52,8 @@ const recipes=[
  {needs:["study-cipher","study-map"],out:"pict-location"},
  {needs:["attacked","cult-program"],out:"cult-link"},
  {needs:["cult-fragment","cult-index"],out:"tome-location"},
- {needs:["body","lab-trace"],out:"lab-link"}
+ {needs:["body","lab-trace"],out:"lab-link"},
+ {needs:["ritual-margin","ritual-floor"],out:"ritual-counterseal"}
 ];
 for(const r of recipes)if(!items[r.out])items[r.out]=[r.title,"Deduction",r.detail];
 const has=(s,k)=>s.flags.includes(k);
@@ -58,14 +62,43 @@ function available(s){return Object.entries(items).filter(([id])=>has(s,id)&&!(i
 function combine(s,a,b){if(a===b||!available(s).some(([k])=>k===a)||!available(s).some(([k])=>k===b))return {status:"invalid"};const r=recipes.find(x=>x.needs.includes(a)&&x.needs.includes(b));if(!r)return {status:"unrelated"};if(!collect(s,r.out))return {status:"known",id:r.out};return {status:"success",id:r.out}}
 const challenges={
  bar:[
- {id:"bar-business",needs:["bar-alibi"],evidence:"bar-obscura-link",reply:"All right. He used to pay the Vipers to move obscura. He stopped, and Rex wanted his money. That is all I am prepared to say about it.",out:"bar-obscura"},
- {id:"bar-hostage",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. If he finds out I have spoken, he will hurt her. I can tell you where they keep her, but you must bring her out before I say another word about Ricardo.",out:"viperlead"},
- {id:"bar-confess",needs:["rescued"],evidence:"den-proof",reply:"She told you, did she? Then there is little point in pretending. I shot Ricardo and Renzo. Rex promised to release her. He never intended to. I have had years to learn what men like him are capable of, and I still believed him. The Captain showed me a cache of money and obscura; I can tell you where it is.",out:"confession"}
+ {id:"bar-business",needs:["molly-work"],evidence:"bar-obscura-link",reply:"Keep that token off the counter. The Captain paid Rex to move obscura through the manufactorum gates. Then the packets stopped, but the demands didn’t. Rex sent a runner every shift until Ricardo threw one of them out. If anyone asks, I showed you the drinks ledger and nothing else.",out:"bar-obscura"},
+ {id:"bar-hostage",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. He sends her voice over the vox when he wants me to remember. There’s a shutter with a flaking white serpent behind the old ration depot. Start there. Bring her out before you ask me another thing about Ricardo.",out:"viperlead"},
+ {id:"bar-confess",needs:["rescued"],evidence:"den-proof",reply:"She told you about the vox call? Then I owe you the rest of it. I shot Ricardo. Renzo reached for his pistol before I could put mine down, and I shot him too. Rex had promised she’d be at the depot gate before the siren. I waited until the next shift. She never came. The Captain kept money and obscura behind a panel in the old storeroom. Take it, burn it, I don’t care. Just don’t let the Vipers have it.",out:"confession"}
  ],
  precinct:[{id:"precinct-access",needs:["precinct-official"],evidence:"precinct-clear",reply:"You have the hospital's copy as well? Throne preserve us. If both copies reach an auditor, I will have to explain the discrepancy. I can let you examine the remains under supervision. You will not take the original register.",out:"precinct-access"}],
  cult:[{id:"cult-access",needs:["sana-deal"],evidence:"cult-link",reply:"You have matched a piece of jewellery to our programme. Very industrious. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
  lab:[{id:"lab-account",needs:["labwon"],evidence:"lab-link",reply:"The records establish an independent detonation order. The projectile injury had already occurred; Halicor's operation concealed a murder he did not commit.",out:"blast"}]
 };
-function present(s,loc,id){if(!available(s).some(([k])=>k===id))return {status:"invalid"};const c=(challenges[loc]||[]).find(x=>x.evidence===id&&x.needs.every(k=>has(s,k))&&!has(s,x.id));if(!c)return {status:"unrelated"};if(items[c.out])collect(s,c.out);else if(!has(s,c.out))s.flags.push(c.out);if(!has(s,c.id))s.flags.push(c.id);return {status:"success",challenge:c}}
+const reactions={
+ bar:{
+  "bar-ledger":"Molly: That shows what stopped going through my books. It doesn’t say who was owed.",
+  "bar-token":"Molly: There are tokens like that all over the district. Mine’s not the only counter a runner ever leaned on.",
+  "bar-photo":"Molly: That was private. If you’ve got a question, ask it without waving her face around.",
+  "bar-note":"Molly: You’re not the first person to get a threat over a cheap vox. It doesn’t mean you know who it’s for."
+ },
+ precinct:{
+  records:"Duty securitor: That’s the mortuary copy. If there’s a discrepancy, show me what my office issued.",
+  "precinct-order":"Duty securitor: We issue dozens of these. What makes that one exceptional?"
+ },
+ cult:{
+  attacked:"Sana Vey: An eye is a very common symbol in the Imperium. What makes you so sure this one is ours?",
+  "cult-program":"Sana Vey: You have a copy of our public programme. So does everyone who came in through the front door."
+ },
+ lab:{
+  "lab-trace":"The trace records the order, not the time Ricardo died. Establish those separately.",
+  body:"The medicae findings establish an injury. They do not, on their own, identify who ordered the blast."
+ }
+};
+function present(s,loc,id){
+ if(!available(s).some(([k])=>k===id))return {status:"invalid"};
+ const c=(challenges[loc]||[]).find(x=>x.evidence===id);
+ if(!c)return {status:"unrelated",reaction:reactions[loc]?.[id]};
+ if(has(s,c.id)||has(s,c.out))return {status:"known"};
+ if(!c.needs.every(k=>has(s,k)))return {status:"premature"};
+ if(items[c.out])collect(s,c.out);else s.flags.push(c.out);
+ s.flags.push(c.id);
+ return {status:"success",challenge:c};
+}
 const api={items,recipes,challenges,collect,available,combine,present};if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoEvidence=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

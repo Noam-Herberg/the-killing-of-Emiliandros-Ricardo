@@ -1,0 +1,98 @@
+/* A spoiler-safe casebook: each note is derived from what this investigator has seen. */
+(function(root){
+"use strict";
+const locations=[
+ {id:"bar",name:"Ricardo's bar",x:22,y:40},
+ {id:"precinct",name:"Precinct archive",x:74,y:24},
+ {id:"study",name:"Ricardo's study",x:44,y:23},
+ {id:"cult",name:"Open Eye gathering",x:78,y:52},
+ {id:"den",name:"Viper holding site",x:18,y:77},
+ {id:"lab",name:"Halicor's laboratory",x:48,y:69},
+ {id:"ritual",name:"Door Beneath Starlight",x:81,y:83}
+];
+function knownLocations(s){
+ const has=id=>s.flags.includes(id);
+ const known={
+  bar:true,study:true,
+  precinct:s.id==="cali-hargrove"||["records","molly-renzo","precinct-official","precinct-access","xeno"].some(has),
+  cult:["attacked","sana-deal","cult-access","tome"].some(has),
+  den:has("viperlead"),lab:has("xeno"),ritual:has("tome")
+ };
+ return locations.filter(route=>known[route.id]);
+}
+function notes(s){
+ const has=id=>s.flags.includes(id),out=[];
+ const add=(title,detail,completed=false)=>out.push({title,detail,completed});
+ if(has("body"))
+  add("The cause of death",has("blast-contradiction")?"The two reports are on record. You can draw a conclusion on the board.":"The medicae findings don’t fit the public bulletin. Compare the two accounts.",s.deductions.includes("death"));
+ else
+  add("The official account","The public bulletin blames a gas line. The mortuary may still have its own record.");
+ if(has("confession"))
+  add("Molly’s account","You have a statement about what happened. Review it against the rest of the case.",true);
+ else if(has("den-proof"))
+  add("What the captive heard","Molly’s sister has given her account. Molly hasn’t heard you put it to her.");
+ else if(has("rescued"))
+  add("The freed captive","Molly’s sister is safe. Find out what she heard while she was held.");
+ else if(has("viperlead"))
+  add("The missing sister","Molly gave you a location. The Vipers may move her if you wait.");
+ else if(has("bar-obscura"))
+  add("What Molly is holding back","Molly admitted the dispute with Rex but stopped short of explaining the threat. What else is within reach at the bar?");
+ else if(has("bar-ledger")&&has("bar-token"))
+  add("Cancelled payments","The entries and the token point to the same business. What could you put to Molly?");
+ else if(has("molly-work"))
+  add("Ricardo’s business","Molly described the runners who used to settle up. Look around the bar for what they left behind.");
+ else
+  add("Ricardo’s business","Start with the person who saw who came and went from the bar.");
+ if(has("xeno"))
+  add("The freight cache","Ricardo’s ledger names the people he supplied. Halicor can now be located.",has("labwon"));
+ else if(has("tattoo"))
+  add("Renzo’s sleeve","The tattoo looks like an address code. The precinct holds records of the old freight routes.");
+ else if(has("records")||has("molly-renzo")||s.id==="cali-hargrove")
+  add("Renzo’s transfer","The precinct may be willing to discuss the order if you can establish where it came from.");
+ if(has("tome"))
+  add("The ritual",has("ritual-counterseal")?"The diagram shows a way to break the outer ring without taking the main stair.":"The recovered book names the Door Beneath Starlight.",has("ritualwon"));
+ else if(has("cult-access"))
+  add("The Observatory archive","The fragments and catalogue both refer to something missing from the public collection.");
+ else if(has("attacked"))
+  add("The eye-shaped signet","Follow the signet to the Observatory. Look for a connection you can put to its host.");
+ if(has("pict"))
+  add("The hidden recording","What happens to the recording is now your decision.",has("pictdestroyed")||has("pictPublished"));
+ else if(has("study-cipher")||has("study-map"))
+  add("The study","Ricardo indexed his possessions using an old regimental grid.");
+ return out;
+}
+function outcome(s){
+ const has=id=>s.flags.includes(id);
+ const truth=["death","killer","motive","blast"].every(id=>s.deductions.includes(id));
+ const order=has("ritualwon")&&has("vault");
+ const title=truth&&order?"The affair resolved":truth?"The truth uncovered":"An unfinished affair";
+ const lines=[
+  truth
+   ?"What happened in the hab is no longer a matter of rumour. Molly shot Ricardo and Renzo under coercion; Halicor ordered the explosion separately. One crime concealed another."
+   :"The official bulletin remains in circulation. You may know more than it says, but you haven’t established the whole sequence on the investigation board."
+ ];
+ if(has("rescued")){
+  if(s.world?.molly==="protected")
+   lines.push("Molly and her sister leave the bar behind. Her testimony survives, and for now the Vipers have lost their hold on both of them.");
+  else if(s.world?.molly==="arrested")
+   lines.push("Molly is in custody. Her sister is free, but what the authorities do with the testimony is out of your hands.");
+  else lines.push("Molly’s sister is free. What happens to Molly herself is still undecided.");
+ }
+ if(has("ritualwon"))lines.push("The Door Beneath Starlight stays shut.");
+ else if(has("tome"))lines.push("You recovered the book, but the Open Eye still has time to act.");
+ if(has("vault"))lines.push("The Vault has been sealed.");
+ else if(has("labwon"))lines.push("Halicor is no longer standing between you and the Vault, but it has not been secured.");
+ if(has("handExposed"))lines.push("The ledger is with independent investigators. The Hand cannot simply call it back.");
+ else if(has("xenosecured"))lines.push("The ledger is under Mechanicus seal, with your ident on the lock.");
+ else if(has("xenodestroyed"))lines.push("The ledger is gone. So is a record that could have named the Hand’s partners.");
+ if(has("pictPublished"))lines.push("The pict has reached the Commissariat. The past is somebody else’s case now.");
+ else if(has("pictdestroyed"))lines.push("There is no recording left for the Commissariat to find.");
+ const personal=({
+  "hogan-reams":has("pictdestroyed"),hammer:truth,"mariana-0490":has("xenodestroyed")||has("xenosecured"),
+  scratch:has("obscura"),"ehira-quihaj":has("tome")&&has("ritualwon"),"cali-hargrove":has("handExposed")
+ })[s.id]||false;
+ return {title,lines,personal};
+}
+const api={knownLocations,notes,outcome};
+if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoCasebook=api;
+})(typeof globalThis!=="undefined"?globalThis:this);

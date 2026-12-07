@@ -1,21 +1,13 @@
 /* Data-driven dialogue, deduction and location content for the solo campaign. */
-const campaignLocations=[
- ["bar","Ricardo's bar",22,40,"Molly and the Vipers"],
- ["precinct","Precinct archive",74,24,"Renzo's missing remains"],
- ["study","Ricardo's study",45,30,"Military records"],
- ["cult","Open Eye gathering",78,57,"The cult's dataslate"],
- ["den","Viper den",15,77,"Hostage rescue","viperlead"],
- ["lab","Halicor's laboratory",53,75,"Forbidden technology","xeno"],
- ["ritual","Door Beneath Starlight",86,86,"The ritual","tome"]
-];
 const interviews={
  bar:{speaker:"Molly",intro:"The woman behind the counter stops polishing a glass. 'If you've come to drink to the Captain, the amasec is two thrones. If you've come to ask questions, you've picked a poor place for it. People have been asking questions all week, and not one of them has bought a drink.'",topics:[
- {id:"molly-work",q:"Tell me about the man you worked for. What was Ricardo like?",a:"He could make a man feel like the only person in the room. That was his gift. You'd come in here worried about your wages or a debt and leave thinking the Emperor himself had arranged your good fortune. Then one day he'd ask for a favour. You'd discover how much all that kindness had cost you. I ran this place for years. I saw both sides of him."},
- {id:"molly-obscura",q:"I hear Ricardo stopped dealing in obscura. Why?",a:"He used to move it through the Vipers. Little packets in the storeroom, runners coming and going after the manufactorum sirens. Then he started entertaining a different sort of customer. Proper clothes, private booths, people who paid in a single night what I earned in a season. He told Rex the arrangement was finished. You don't retire from a gang's business by announcing it over a glass of amasec.",evidence:"Ricardo ended his obscura operation, angering the Vipers."},
- {id:"molly-sister",q:"You keep looking towards the door. Is Rex threatening you?",a:"Keep your voice down, for the Throne's sake. My sister is with them. Has been for years. Ricardo knew exactly what they were doing to her. I cannot simply walk out and take a job at another drinking hole, and I cannot tell a securitor what I know. Find her. Bring her back where they can't touch her. Then we can talk about the Captain.",requires:"molly-obscura",evidence:"Molly fears Rex Varn and her sister is being held.",unlock:"viperlead"},
+ {id:"molly-work",q:"Tell me about the man you worked for. What was Ricardo like?",a:"He could make a man feel like the only person in the room. That was his gift. You'd come in here worried about your wages or a debt and leave thinking the Emperor himself had arranged your good fortune. Then one day he'd ask for a favour. You'd discover how much all that kindness had cost you. I ran this place for years. I saw both sides of him. Took the booth by the stairs, every time. His runners used to settle up at the counter, until he decided he could do without them."},
  {id:"molly-hammer",q:"Boss trusted you, Molly. Hammer needs to know who hurt him.",a:"Oh, Hammer. Sit down a moment. I know what he did for you, and I'm not going to pretend that didn't matter. But there were other people he treated very differently. You never saw what went on when he sent you outside. I wish I could tell you the world was as simple as the Boss made it sound." ,character:"hammer"},
  {id:"molly-scratch",q:"I'm not here to judge you. We both know what the Vipers do to people.",a:"You of all people should know what a debt can do. I remember your last night here, Scratch. I thought you'd come back the next morning and he'd pretend none of it happened. That's how it usually went with the pair of you. I suppose there won't be a next morning now. If you're thinking of crossing Rex, don't do it for the sake of a packet of obscura.",character:"scratch"},
  {id:"molly-mariana",q:"Did Ricardo leave any message for me before he died?",a:"He asked whether you'd called. Twice, actually. He was sitting in his usual booth and scarcely touched his drink. I didn't ask what was the matter; I learnt a long time ago not to pry when he was frightened. Whatever it was, I don't think another bottle was going to fix it.",character:"mariana-0490"},
+ {id:"molly-hogan",q:"Did the Captain still keep his old campaign papers?",a:"His papers were the one thing none of us could move. I once took an order slip into the study and found him writing grid references on a receipt. I asked which street he meant. He said there were no streets where he learnt to read a map.",character:"hogan-reams"},
+ {id:"molly-ehira",q:"What did the well-dressed visitors want him to sell?",a:"They didn’t barter like buyers. One asked what came with the book. Another wanted to know what had been left out. Ricardo told them neither question was worth answering until they’d paid him. After that they stopped drinking here.",character:"ehira-quihaj",requires:"visitors"},
+ {id:"molly-cali",q:"Has anyone from the precinct been here since the explosion?",a:"One wore a badge and one had a ledger. The one with the ledger did all the talking. They asked who’d collected Renzo’s things, then told me not to let anyone else see his old booth. That’s the only advice they gave me.",character:"cali-hargrove"},
  {id:"molly-renzo",q:"What about Renzo? Was he always with Ricardo?",a:"Near enough. Renzo knew things that even Hammer didn't. He kept the Captain's affairs in order, and he had a habit of remembering every little insult. I wouldn't expect him to have gone far of his own accord. Have you actually seen his body?",evidence:"Renzo was Ricardo's confidant and usually remained close to him."}
  ]},
  cult:{speaker:"Sana Vey",intro:"Sana Vey inclines her head beneath a delicate silk mask. Incense clings to her gloves. 'How curious that a private tragedy should attract so many amateur investigators. The Captain was a man of remarkably broad interests. I trust you have come to honour his memory, rather than traduce it.'",topics:[
@@ -38,7 +30,7 @@ const interviews={
  ]}
 };
 const deductions=[
- {id:"death",question:"What actually killed Ricardo?",answers:["The gas explosion","A shooting before the explosion","A ritual sacrifice"],correct:1,needs:["body","confession"]},
+ {id:"death",question:"What actually killed Ricardo?",answers:["The gas explosion","A shooting before the explosion","A ritual sacrifice"],correct:1,needs:["body"],oneOf:["blast-contradiction","confession"]},
  {id:"killer",question:"Who killed Ricardo and Renzo?",answers:["Molly","Magos Halicor","Sana Vey"],correct:0,needs:["confession","viperlead"]},
  {id:"motive",question:"Why was the killer acting?",answers:["To seize the Tesseract Vault","On behalf of the cult","Coercion by the Vipers"],correct:2,needs:["confession","rescued"]},
  {id:"blast",question:"Who arranged the subsequent explosion?",answers:["Rex Varn","Magos Halicor","The Hand"],correct:1,needs:["blast","xeno"]}

@@ -1,0 +1,40 @@
+# The Ricardo Affair: solo RPG
+
+Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game is static and uses the original module’s character sheets and art. The original tabletop module is not changed by the solo game.
+
+## Playing
+
+- Follow a character’s prologue, then use the hive map to travel to leads you’ve found. Check the **Investigation board** to review case notes and work through supported conclusions.
+- In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time.
+- In combat, use the arrow keys on the battlefield or select an adjacent tile. Aiming costs a turn; moving or changing tactics loses the aim bonus.
+- Each character gets one local autosave. On the roster, use **Move saves to another device** to download and import a JSON backup. An import preserves matching local saves unless you explicitly replace them. A save from the original solo game is kept as the first slot for its character.
+
+## Development and checks
+
+Run the rules and persistence tests from the repository root:
+
+```sh
+node --test modules/ricardo-rpg/*.test.cjs
+for script in modules/ricardo-rpg/*.js; do node --check "$script"; done
+```
+
+With Playwright and Chromium available, serve the root on port 8317 and run the UI suite from another terminal:
+
+```sh
+python3 -m http.server 8317 --bind 127.0.0.1
+```
+
+```sh
+node modules/ricardo-rpg/browser-smoke.cjs
+```
+
+Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save.
+
+## Where to extend it
+
+- `campaign.js`: witness lines and final questions.
+- `evidence.js`: evidence names, combinations, and witness responses. A deduction should open an action or support a conclusion, not just add an entry.
+- `investigation.js`: what the player can inspect and the clues that unlock it.
+- `casebook.js`: spoiler-safe notes, routes, and endings derived from flags.
+- `combat.js` and `world.js`: tactical choices and faction developments. Keep a delayed route viable when a faction moves a lead.
+- `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.

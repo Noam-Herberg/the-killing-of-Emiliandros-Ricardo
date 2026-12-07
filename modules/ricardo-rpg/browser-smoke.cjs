@@ -1,0 +1,348 @@
+/* Run against a served repo: node modules/ricardo-rpg/browser-smoke.cjs
+   Requires Playwright and Chromium (BROWSER_EXECUTABLE is optional). */
+const { chromium } = require(process.env.PW_MODULE || "playwright");
+const assert = require("node:assert/strict");
+const url = new URL("/modules/ricardo-rpg/index.html", process.env.BASE_URL || "http://127.0.0.1:8317");
+
+async function scratchInvestigation(browser, width, ritualMethod="fight") {
+ const context = await browser.newContext({viewport:{width,height:844}});
+ try {
+  const page=await context.newPage();
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("response",r=>{
+   if(r.status()>=400&&!r.url().endsWith("/favicon.ico"))errors.push(r.status()+" "+r.url());
+  });
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(()=>{Math.random=()=>0.27;});
+  const response=await page.goto(url.href);
+  assert.equal(response.status(),200);
+  const button=(name,exact=false)=>page.getByRole("button",{name,exact});
+  const click=(name,exact=false)=>button(name,exact).click();
+  const scene=page.locator("#scene");
+  const desk=page.locator("#evidence");
+  const heading=(name)=>scene.getByRole("heading",{name});
+  const visible=async(locator)=>locator.waitFor({state:"visible"});
+  assert.equal(await button(/Resume saved/).isVisible(),false);
+  await click("Start Scratch",true);
+  await visible(heading(/Prologue/));
+  assert.match(await scene.innerText(),/Your purpose:.*obscura/s);
+  await click(/Descend to Saint Drusus/);
+  await click("Go to intake office",true);
+  await click("Read the medicae report",true);
+  await click(/Compare the transfer register/);
+  await click("Go to service corridor",true);
+  await click("Inspect the maintenance exit",true);
+  await click("Escape through the service passage",true);
+  await click("Ricardo's bar",true);
+  assert.equal(await button(/sister|Rex threatening|family pict|vox transcript/i).count(),0);
+  await click(/Tell me about the man you worked for/);
+  await click(/counter's account book/);
+  await click(/discarded tally token/);
+
+  const search=desk.getByRole("searchbox");
+  await search.fill("tally");
+  assert.equal(await button("Cancelled delivery entries",true).count(),0);
+  assert.equal(await button("Viper tally token",true).isVisible(),true);
+  await search.clear();
+  const card=button("Cancelled delivery entries",true);
+  await card.focus();
+  const scroll=await card.evaluate(el=>el.parentElement.scrollTop);
+  if(width<450)assert(scroll>0,"narrow evidence list must scroll");
+  await page.keyboard.press("Space");
+  assert.equal(await card.getAttribute("aria-pressed"),"true");
+  assert.equal(await card.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await card.evaluate(el=>el.parentElement.scrollTop),scroll);
+  await page.keyboard.press("Tab");
+  assert.equal(await button("Viper tally token",true).evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press("Space");
+  assert.equal(await button("Viper tally token",true).getAttribute("aria-pressed"),"true");
+  await click("Test connection",true);
+  assert.match(await desk.getByRole("status").innerText(),/New deduction: Viper payment dispute/);
+
+  const present=button("Present to Molly",true);
+  await present.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await present.evaluate(el=>el===document.activeElement),true);
+  await click("Viper payment dispute",true);
+  await click("Present selected evidence",true);
+  assert.match(await desk.getByRole("status").innerText(),/Keep that token off the counter/);
+  await visible(button(/worn family pict/));
+  await visible(button(/torn vox transcript/));
+  await click(/worn family pict/);
+  await click(/torn vox transcript/);
+  await click("Combine clues",true);
+  await click("Family pict",true);
+  await click("Threatening vox transcript",true);
+  await click("Test connection",true);
+  assert.match(await desk.getByRole("status").innerText(),/New deduction: Viper leverage/);
+  await click("Present to Molly",true);
+  await click("Viper leverage",true);
+  await click("Present selected evidence",true);
+  assert.match(await scene.innerText(),/The girl in the pict is my sister/);
+  assert.equal(await button("Hostage location",true).isVisible(),true);
+
+  await page.reload();
+  await click(/Resume saved/);
+  await visible(heading("Ricardo's bar"));
+  assert.equal(await button("Hostage location",true).isVisible(),true);
+  await scene.getByText("Earlier in this conversation",{exact:true}).click();
+  assert.equal(await scene.getByText(/Keep that token off the counter/).isVisible(),true);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await click("Return to hive",true);
+  await click("Open investigation board",true);
+  await visible(heading("Investigation board"));
+  assert.match(await page.locator("#actions").innerText(),/Insufficient evidence/);
+  await click("Official incident bulletin",true);
+  await click("Medicae findings",true);
+  await click("Test connection",true);
+  assert.equal(await button("A shooting before the explosion",true).isVisible(),true);
+  await click("Return to hive",true);
+  await click(/Viper (holding site|depot)/);
+  await click(/Watch the shutter/);
+  assert.match(await scene.innerText(),/side door/);
+  await click(/Buy a guard’s cooperation/);
+  await visible(heading("Ricardo's bar"));
+  assert.equal(await button("Sister's testimony",true).count(),0);
+  await click("Ask Molly’s sister what she heard",true);
+  assert.equal(await button("Sister's testimony",true).isVisible(),true);
+  await click("Present to Molly",true);
+  await click("Sister's testimony",true);
+  await click("Present selected evidence",true);
+  assert.match(await scene.innerText(),/I shot Ricardo/);
+  await click(/Follow Molly's directions to the obscura cache/);
+  assert.equal(await button(/Obscura cache/).isVisible(),true);
+  await click("Protect Molly from the Vipers",true);
+  assert.match(await page.locator(".decision-notice").innerText(),/stay out of custody/);
+  await click("Keep the decision open",true);
+  assert.equal(await page.locator(".decision-notice").count(),0);
+  assert.equal(await button("Hand Molly over to independent investigators",true).isVisible(),true);
+  await click("Protect Molly from the Vipers",true);
+  await click("Confirm: Protect Molly from the Vipers",true);
+  assert.equal(await button("Hand Molly over to independent investigators",true).count(),0);
+  await click("Return to hive",true);
+  await click("Open investigation board",true);
+  const readTime=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch.world.time);
+  const beforeTheory=await readTime();
+  await click("The gas explosion",true);
+  assert.match(await page.locator("#actions").getByRole("status").innerText(),/doesn’t fit/);
+  await click("A shooting before the explosion",true);
+  await click("Molly",true);
+  await click("Coercion by the Vipers",true);
+  assert.equal(await readTime(),beforeTheory);
+  assert.match(await scene.innerText(),/3 of 4 conclusions/);
+  await click("Return to character selection",true);
+  await click("Start Hammer",true);
+  assert.match(await scene.innerText(),/The Boss is gone/);
+  await click("Return to character selection",true);
+  await click("Resume Scratch",true);
+  assert.match(await scene.innerText(),/3 of 4 conclusions/);
+  if(width===1280)await finishCampaign({page,button,click,scene,ritualMethod});
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+}
+
+async function finishCampaign({page,button,click,scene,ritualMethod}) {
+ const combine=async(a,b)=>{
+  if(await button("Combine clues",true).getAttribute("aria-pressed")==="false")await click("Combine clues",true);
+  await click(a,true);await click(b,true);await click("Test connection",true);
+ };
+ const present=async(mode,clue)=>{
+  await click(mode,true);await click(clue,true);await click(mode.startsWith("Analyse")?"Analyse selected evidence":"Present selected evidence",true);
+ };
+ const hub=()=>click("Return to hive",true);
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch);
+ const heal=async()=>{
+  if(await button(/Visit a chirurgeon/).isVisible())await click(/Visit a chirurgeon/);
+ };
+ const win=async()=>{
+  for(let i=0;i<30;i++){
+   const state=await save();
+   if(!state.enemy){assert(state.hp>0,"investigator survives combat");return;}
+   assert(state.hp>0,"combat should not end in death");
+   if(state.hp<=5&&await button(/Use medicae kit/).isVisible()){await click(/Use medicae kit/);continue;}
+   if(state.hp<=4&&await button(/Spend fate/).isVisible()){await click(/Spend fate/);continue;}
+   if(state.enemy.hp>=7&&await button(/Aim next shot/).isVisible()&&Math.abs(state.enemy.x-state.enemy.px)+Math.abs(state.enemy.y-state.enemy.py)>2){
+    await click(/Aim next shot/);continue;
+   }
+   await click(/Fire.*%/);
+  }
+  assert.fail("combat took more than 30 turns");
+ };
+ await hub();await click("Precinct archive",true);
+ await click(/independent examination of the blast/);
+ await click(/posted requisition/);
+ await click(/public freight register/);
+ await combine("Mortuary transfer register","Sealed requisition");
+ await present("Present to Duty securitor","Transfer discrepancy");
+ await click("Examine Renzo's remains",true);
+ await combine("Renzo's tattoo","Freight district index");
+ await click("Visit the disused freight bay",true);
+ await hub();
+ await click("Halicor's laboratory",true);
+ await click(/What was he supplying/);
+ await click("Confront Halicor",true);
+ await win();
+ await click(/servitor (command archive|’s backup spool)|backup spool/);
+ await combine("Medicae findings","Servitor command trace");
+ await present("Analyse evidence","Independent detonation");
+ await click("Seal the Vault",true);
+ await hub();await heal();
+ await click("Open Eye gathering",true);
+ await click(/What sort of business did the Observatory/);
+ await click(/reception programme/);
+ await combine("Eye-shaped signet","Observatory programme");
+ await present("Present to Sana Vey","Identified eye emblem");
+ await click(/damaged dataslate/);
+ await click(/antiquities catalogue/);
+ await combine("Damaged dataslate fragment","Antiquities catalogue");
+ await click("Search the hidden repository",true);
+ await hub();
+ await click("Door Beneath Starlight",true);
+ if(ritualMethod==="clues"){
+  assert.equal(await button(/Isolate the loose station/).count(),0);
+  await click(/diagram in the tome’s margin/);
+  await click(/outer ring from the gallery/);
+  await combine("Tome’s marginal diagram","Broken station in the circle");
+  await click(/Isolate the loose station/);
+  if((await save()).enemy){
+   assert((await save()).enemy.max<=12,"failed alternative still weakens the guard");
+   await win();
+  }else assert.match(await scene.innerText(),/circle is broken/);
+ }else{
+  await click("Disrupt the ritual",true);
+  await win();
+ }
+ await hub();
+ await click("Open investigation board",true);
+ await click("Magos Halicor",true);
+ assert.match(await scene.innerText(),/4 of 4 conclusions/);
+ await hub();
+ await click("Review case outcome",true);
+ assert.match(await scene.innerText(),/The affair resolved/);
+ assert.match(await scene.innerText(),/Personal objective: achieved/);
+ console.log("Full campaign ended with all four conclusions, ritual path: "+ritualMethod);
+}
+
+async function openingsAndMigration(browser) {
+ const choices=[
+  ["Hogan","A debt to the dead","Go to intake office",/Invoke your regimental rank/],
+  ["Hammer","The Boss is gone","Go to service corridor",/Brace the security door/],
+  ["Mariana","An unanswered summons","Go to viewing chamber",/Use your auspex/],
+  ["Scratch","One last drink","Go to service corridor",/Pick the service lock/],
+  ["Ehira","An operation gone wrong","Go to viewing chamber",/Sense the psychic residue/],
+  ["Cali","An unofficial inquiry","Go to intake office",/Compare the authorisation/]
+ ];
+ const context=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const page=await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(()=>{
+   if(!localStorage.getItem("ricardo-solo-v1"))
+    localStorage.setItem("ricardo-solo-v1",JSON.stringify({
+     version:1,id:"scratch",loc:"hub",hp:10,fate:1,med:1,turn:14,pressure:2,
+     flags:["prologue-read","attacked","body","molly-work"],clues:["A legacy clue"],log:[]
+    }));
+  });
+  await page.goto(url.href);
+  const button=(name,exact=false)=>page.getByRole("button",{name,exact});
+  const scene=page.locator("#scene");
+  await button(/Resume saved investigation · Scratch/).click();
+  assert.match(await scene.innerText(),/The hive/);
+  await button("Return to character selection",true).click();
+  for(const [name,title,room,action] of choices){
+   let dialog;
+   if(name==="Scratch"){
+    dialog=page.waitForEvent("dialog").then(async d=>{
+     assert.match(d.message(),/replace only this investigator’s save/);
+     await d.accept();
+    });
+   }
+   await button(new RegExp("^Start .*"+name,"i")).click();
+   if(dialog)await dialog;
+   assert.match(await scene.innerText(),new RegExp(title));
+   await button(/Descend to Saint Drusus/).click();
+   assert.equal(await button(/Investigate the disturbance/).count(),0);
+   await button(room,true).click();
+   assert.equal(await button(action).isVisible(),true);
+   await button("Return to character selection",true).click();
+  }
+  const sizes=await page.evaluate(()=>({
+   migrated:Object.keys(JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots).length,
+   original:JSON.parse(localStorage.getItem("ricardo-solo-v1")).turn
+  }));
+  assert.deepEqual(sizes,{migrated:6,original:14});
+  await page.getByText("Move saves to another device",{exact:true}).click();
+  const [download]=await Promise.all([
+   page.waitForEvent("download"),
+   button("Download save backup",true).click()
+  ]);
+  const backup=await download.path();
+  const second=await browser.newContext();
+  try{
+   const other=await second.newPage();
+   await other.goto(url.href);
+   await other.getByRole("button",{name:"Start Scratch",exact:true}).click();
+   await other.getByRole("button",{name:/Descend to Saint Drusus/}).click();
+   await other.getByRole("button",{name:"Return to character selection",exact:true}).click();
+   await other.getByText("Move saves to another device",{exact:true}).click();
+   const file=other.locator("#backup-file");
+   await file.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{bad")});
+   await other.locator("#backup-status").getByText(/doesn’t contain/).waitFor({state:"visible"});
+   await file.setInputFiles(backup);
+   const status=other.locator("#backup-status");
+   await status.getByText(/Restored 5 saves.*Kept the existing saves for Scratch/).waitFor({state:"visible"});
+   let run=await other.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch);
+   assert.equal(run.entry,"reception","the overlapping local save must be kept");
+   other.once("dialog",d=>d.accept());
+   await other.getByRole("button",{name:"Replace matching local saves",exact:true}).click();
+   await status.getByText(/Replaced 1 save/).waitFor({state:"visible"});
+   run=await other.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch);
+   assert.equal(run.entry,"service","explicit replacement uses the backup");
+  }finally{await second.close();}
+  console.log("Six openings, independent slots, v1 migration and backup round-trip passed");
+ }finally{await context.close();}
+}
+async function openingBattleKeyboard(browser) {
+ const context=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const page=await context.newPage();
+  await page.addInitScript(()=>{Math.random=()=>0.27;});
+  await page.goto(url.href);
+  const button=(name,exact=false)=>page.getByRole("button",{name,exact});
+  await button(/Start .*Hammer/).click();
+  await button(/Descend to Saint Drusus/).click();
+  await button(/Offer condolences/).click();
+  await button(/Investigate the disturbance/).click();
+  const grid=page.getByRole("group",{name:"Tactical battlefield"});
+  await grid.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await grid.evaluate(el=>el===document.activeElement),true);
+  assert.match(await page.locator("#scene").innerText(),/range 2 tiles/);
+  await button(/Aim next shot/).click();
+  await page.reload();
+  await button(/Resume saved investigation.*Hammer/).click();
+  assert.match(await page.locator("#scene").innerText(),/next shot is aimed/);
+  for(let i=0;i<15&&await grid.isVisible();i++){
+   if(await button(/Close assault/).isVisible())await button(/Close assault/).click();
+   else await button(/Fire.*%/).click();
+  }
+  assert.equal(await grid.count(),0);
+  assert.match(await page.locator("#scene").innerText(),/The hive/);
+  console.log("Opening combat, arrow navigation, aim and mid-fight resume passed");
+ }finally{await context.close();}
+}
+
+(async()=>{
+ const opts=process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{};
+ const browser=await chromium.launch(opts);
+ try{
+  await openingsAndMigration(browser);
+  await openingBattleKeyboard(browser);
+  for(const width of [390,1280]){
+   await scratchInvestigation(browser,width);
+   console.log("Scratch evidence, keyboard, rescue, resume and board passed at "+width+"px");
+  }
+  await scratchInvestigation(browser,1280,"clues");
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

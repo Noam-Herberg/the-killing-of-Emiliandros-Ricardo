@@ -18,11 +18,26 @@ const witnesses={
 };
 const has=(s,k)=>s.flags.includes(k);
 const flag=(s,k)=>{if(has(s,k))return false;s.flags.push(k);return true};
-function init(s){if(!s.world||s.world.version!==1)s.world={version:1,time:Math.max(0,s.pressure||0),party:[],relations:{},testimony:[],events:[],money:20,corruption:0,used:{},favors:{},molly:"free",seed:Math.floor(Math.random()*4294967296)>>>0};
-const w=s.world;w.party=w.party.filter(id=>cast[id]&&id!==s.id).slice(0,2);return w}
+function init(s){
+ if(!s.world||s.world.version!==1)s.world={version:1,time:Math.max(0,s.pressure||0)};
+ const w=s.world;
+ w.time=Number.isFinite(w.time)?Math.max(0,w.time):0;
+ w.party=Array.isArray(w.party)?[...new Set(w.party)].filter(id=>Object.hasOwn(cast,id)&&id!==s.id).slice(0,2):[];
+ for(const name of ["relations","used","favors"]){
+  if(!w[name]||typeof w[name]!=="object"||Array.isArray(w[name]))w[name]={};
+ }
+ if(!Array.isArray(w.testimony))w.testimony=[];
+ if(!Array.isArray(w.events))w.events=[];
+ w.money=Number.isFinite(w.money)?Math.max(0,w.money):20;
+ w.corruption=Number.isFinite(w.corruption)?Math.max(0,w.corruption):0;
+ if(!["free","protected","arrested"].includes(w.molly))w.molly="free";
+ if(!Number.isInteger(w.seed))w.seed=Math.floor(Math.random()*4294967296)>>>0;
+ return w;
+}
 function random(s){const w=init(s);w.seed=(Math.imul(w.seed,1664525)+1013904223)>>>0;return w.seed/4294967296}
 function tick(s,n=1){const w=init(s);w.time+=n;const messages=[];function event(id,at,blocked,msg){if(w.time>=at&&!blocked&&!w.events.includes(id)){w.events.push(id);messages.push(msg)}}
-event("hand-transfer",8,has(s,"xeno")||has(s,"handExposed"),"Intercept: the Hand has moved Renzo's remains into a sealed archive.");
+event("hand-transfer",8,has(s,"precinct-access")||has(s,"xeno")||has(s,"handExposed"),"Intercept: the Hand has moved Renzo's remains into a sealed archive.");
+event("viper-warning",9,!has(s,"viperlead")||has(s,"rescued")||w.events.includes("viper-transfer"),"Street report: Viper runners are checking the ration depot exits. The holding site may not stay put.");
 event("viper-transfer",11,has(s,"rescued"),"Street report: the Vipers have relocated their hostage to a guarded depot.");
 event("cult-fortify",14,has(s,"ritualwon"),"Intercept: the Open Eye has fortified the ritual chamber.");
 event("halicor-purge",17,has(s,"blast")||has(s,"labwon"),"Mechanicus relay: Halicor has purged his local command records; a backup remains on a servitor.");

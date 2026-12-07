@@ -5,4 +5,7 @@ let s=state();W.init(s);assert(W.recruit(s,"hammer"),"recruit");assert(W.recruit
 s=state();assert(W.tick(s,8).length===1,"hand transfer");assert(W.tick(s,0).length===0,"event once");W.tick(s,3);assert(s.world.events.includes("viper-transfer"),"hostage transfer");s=state();s.flags.push("rescued","ritualwon","xeno","blast");assert(W.tick(s,20).length===0,"prevention");
 s=state();assert(!W.confront(s,"bar"),"locked confrontation");s.flags.push("body","rescued");assert(W.confront(s,"bar"),"unlocked confrontation");W.confront(s,"bar");assert(s.world.testimony.length===1,"dedupe");
 assert(W.spend(s,15)&&!W.spend(s,6)&&s.world.money===5,"currency");
-const saved=JSON.parse(JSON.stringify(s));assert(W.random(s)===W.random(saved),"seed persists");console.log("World regression checks passed");
+const saved=JSON.parse(JSON.stringify(s));assert(W.random(s)===W.random(saved),"seed persists");console.log("World regression checks passed");const partial={...state(),world:{version:1,time:3,money:0,seed:0}};
+const restored=W.init(partial);
+assert(restored.time===3&&restored.seed===0&&restored.money===0,"partial saves restore defaults without replacing real zeroes");
+assert(Array.isArray(restored.party)&&Array.isArray(restored.events),"partial saves restore collections");
