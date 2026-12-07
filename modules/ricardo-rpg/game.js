@@ -277,6 +277,7 @@ $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceC
 switch(s.loc){
 case "board":board();break;
 case "hab":habChapter();break;
+case "works":case "market":case "barracks":districtChapter(s.loc);break;
 case "mortuary":if(!has("prologue-read")&&!has("attacked")&&s.turn===0)prologue();else mortuaryChapter();break;
 case "hub":
  scene("The hive","The transit concourse opens onto a maze of hab stacks, shrines and manufactorum tunnels. A vox preacher urges the faithful to report sedition. Nobody seems to be listening.");
