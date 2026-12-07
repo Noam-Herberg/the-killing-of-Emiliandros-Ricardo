@@ -18,6 +18,7 @@ function check(stat,bonus=20,penalty=0,rng=Math.random){
  return {target,roll,success:roll<=target};
 }
 const tactics={
+ "Halicor Servitor":{range:1,accuracy:42,damage:2},
  "Open Eye Cultist":{range:1,accuracy:48,damage:2},
  "Rex Varn":{range:2,accuracy:47,damage:3},
  "Viper Ganger":{range:2,accuracy:43,damage:2},
