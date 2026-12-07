@@ -230,7 +230,54 @@ function board(){
  }
  act("Return to hive",()=>go("hub"),false);
 }
-function localPeople(){const w=RicardoWorld.init(s);const d=RicardoWorld.witnesses[s.loc];if(d&&!["bar","precinct","cult","lab"].includes(s.loc)){if(!w.testimony.some(t=>t.name===d.name&&t.kind==="claim")&&!(s.loc==="bar"&&has("confession"))&&!(s.loc==="lab"&&has("labwon")))act("Ask "+d.name+" for their account",()=>{RicardoWorld.record(s,s.loc,d.claim);RicardoRules.rememberDialogue(s,s.loc,"What is your account of Ricardo’s death?",d.claim,d.name);note(d.name+": "+d.claim)});if(d.proof.every(has)&&!w.testimony.some(t=>t.name===d.name&&t.kind==="admission"))act("Challenge "+d.name+" with the evidence",()=>{RicardoWorld.confront(s,s.loc);RicardoRules.rememberDialogue(s,s.loc,"Your account does not fit the evidence.",d.admission,d.name);note(d.name+": "+d.admission)})}for(const [id,c] of Object.entries(RicardoWorld.cast)){if(id===s.id)continue;if(w.party.includes(id)){if(!w.used[id])act("Consult "+c.name,()=>{w.used[id]=true;RicardoWorld.record(s,c.name,c.line,"lead");note(c.name+": "+c.line)});if(s.loc==="hub")act("Dismiss "+c.name,()=>RicardoWorld.dismiss(s,id));}else if(RicardoWorld.location(s,id)===s.loc&&w.party.length<2&&(w.relations[id]||0)>=0)act("Recruit "+c.name+" · "+c.skill+" support",()=>{if(RicardoWorld.recruit(s,id))note(c.name+" joins your investigation.")})}}
+function localPeople(){
+ const w=RicardoWorld.init(s);
+ for(const [id,c] of Object.entries(RicardoWorld.cast)){
+  if(id===s.id)continue;
+  const p=RicardoCompanions.profiles[id];
+  if(w.party.includes(id)){
+   if(!w.used[id])act("Consult "+c.name,()=>{w.used[id]=true;RicardoWorld.record(s,c.name,c.line,"lead");note(c.name+": "+c.line);},false);
+   if(s.loc==="hub")act("Dismiss "+c.name,()=>{RicardoWorld.dismiss(s,id);note(c.name+" will return to their usual haunt.");},false);
+   continue;
+  }
+  if(RicardoCompanions.place(s,id)!==s.loc)continue;
+  const panel=document.createElement("section");panel.className="companion-encounter";
+  const h=document.createElement("h3");h.textContent=RicardoCompanions.met(s,id)?c.name:"Someone nearby";panel.append(h);
+  const portrait=document.createElement("img");portrait.className="portrait";portrait.src=asset+characters.find(x=>x.id===id).image;portrait.alt="";panel.append(portrait);
+  proseBlock(panel,[p.intro]);
+  const talk=(label,fn)=>{const btn=document.createElement("button");btn.textContent=label;btn.onclick=()=>takeAction(fn,false);panel.append(btn);};
+  if(!RicardoCompanions.met(s,id))talk("Approach "+({hammer:"the ogryn",scratch:"the ratling","hogan-reams":"the officer","mariana-0490":"the tech-adept","ehira-quihaj":"the sanctioned psyker","cali-hargrove":"the securitor"}[id]),()=>{flag("companion-met-"+id);RicardoWorld.record(s,c.name,p.greeting,"introduction");note(c.name+": "+p.greeting);});
+  else{
+   proseBlock(panel,[c.name+": "+p.greeting],"dialogue");
+   if(!has("companion-talk-"+id))talk(p.question,()=>{flag("companion-talk-"+id);RicardoWorld.record(s,c.name,p.answer,"statement");note(c.name+": "+p.answer);});
+   else{
+    proseBlock(panel,[c.name+": "+p.answer],"dialogue");
+    if((w.relations[id]||0)<0)proseBlock(panel,["They are unwilling to work with you after your earlier decisions."],"hint");
+    else if(RicardoCompanions.ready(s,id)){
+     if(!has("companion-offer-"+id))talk("Discuss working together",()=>{flag("companion-offer-"+id);RicardoWorld.record(s,c.name,p.offer,"statement");note(c.name+": "+p.offer);});
+     else{
+      proseBlock(panel,[c.name+": "+p.offer],"dialogue");
+      if(RicardoCompanions.eligible(s,id))talk("Invite "+c.name+" to join",()=>{if(RicardoWorld.recruit(s,id)){RicardoWorld.record(s,c.name,p.join,"statement");note(c.name+": "+p.join);}});
+      else if(w.party.length>=2)proseBlock(panel,["Your party is full. You can dismiss a companion at the transit concourse."],"hint");
+     }
+    }else proseBlock(panel,[p.hint],"hint");
+   }
+  }
+  $("scene").append(panel);
+ }
+}
+function partyBanter(){
+ const pending=RicardoCompanions.pending(s);
+ if(!pending.length)return;
+ const panel=document.createElement("section");panel.className="companion-encounter";
+ const h=document.createElement("h3");h.textContent="Your companions";panel.append(h);
+ for(const [id,k,line] of pending){
+  const name=RicardoWorld.cast[id].name;
+  proseBlock(panel,[name+": "+line],"dialogue");
+  const b=document.createElement("button");b.textContent="Acknowledge "+name+"’s comment";b.onclick=()=>takeAction(()=>{const reply=RicardoCompanions.acknowledge(s,id,k);if(reply)note(name+": "+reply);},false);panel.append(b);
+ }
+ $("scene").append(panel);
+}
 function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=document.createElement("img");img.className="portrait";img.loading="lazy";img.decoding="async";img.src=asset+c.image;img.alt=c.name;$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",sh.gear],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);$("sidebar").append(d)}}
 function fieldControls(deskAvailable=false){
  const root=$("field-controls");
@@ -362,6 +409,7 @@ case "ending":{
   antagonistExtras(s.loc);
   if(s.loc!=="mortuary"&&s.loc!=="board")dispatchPanel();
   storyActions();
+  partyBanter();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);
   fieldControls(Boolean($("evidence-heading")));
