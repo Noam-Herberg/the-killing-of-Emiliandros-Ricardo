@@ -75,7 +75,7 @@ const recipes=[
  {needs:["body","lab-trace"],out:"lab-link"},
  {needs:["ritual-margin","ritual-floor"],out:"ritual-counterseal"}
 ];
-for(const r of recipes)if(!items[r.out])items[r.out]=[r.title,"Deduction",r.detail];
+for(const r of recipes)if(!items[r.out]&&r.title&&r.detail)items[r.out]=[r.title,"Deduction",r.detail];
 const has=(s,k)=>s.flags.includes(k);
 function collect(s,k){if(!items[k]||has(s,k))return false;s.flags.push(k);s.clues.push(items[k][0]+": "+items[k][2]);return true}
 function available(s){return Object.entries(items).filter(([id])=>has(s,id)&&!(id==="pict"&&has(s,"pictdestroyed"))&&!(id==="xeno"&&has(s,"xenodestroyed")))}
