@@ -2,6 +2,10 @@
 (function(root){
 "use strict";
 const items={
+ "works-chit":["Manufactorum gate chit","Document","A serpent tally appears beside a cancelled delivery reference."],
+ "works-account":["Timekeeper’s account","Testimony","Runners demanded payment for deliveries that never crossed the gate."],
+ "market-freight":["Broker’s freight slips","Document","Obsolete freight bay identifiers are indexed against actual addresses."],
+ "barracks-grid":["442nd supply chart","Document","The old regiment’s grid uses Ricardo’s offset notation."],
  "hab-witness":["Stack warden’s account","Testimony","The warden remembers Molly leaving Ricardo’s landing before the alarm. She recognised her from earlier deliveries."],
 
  bulletin:["Official incident bulletin","Document","The hab explosion was attributed to a ruptured gas line."],
@@ -53,6 +57,10 @@ const items={
  blast:["Halicor's responsibility","Deduction","Halicor ordered the detonation after Ricardo had already been shot."]
 };
 const recipes=[
+ {needs:["works-chit","works-account"],out:"bar-obscura-link"},
+ {needs:["bar-ledger","works-chit"],out:"bar-obscura-link"},
+ {needs:["tattoo","market-freight"],out:"xeno-location"},
+ {needs:["study-cipher","barracks-grid"],out:"pict-location"},
  {needs:["bulletin","body"],out:"blast-contradiction"},
  {needs:["hab-break","hab-service"],out:"hab-deliberate"},
  {needs:["bar-ledger","bar-token"],out:"bar-obscura-link",title:"A dispute over payments",detail:"The tally mark turns up on cancelled deliveries and on the demand for payment. Someone wanted Ricardo to make good on a closed account."},
