@@ -1,6 +1,7 @@
 /* Tactical encounters use the same saved RNG as the rest of the investigation. */
 function combat(){
  const e=s.enemy;
+ const name=e.name==="Open Eye Cultist"&&!has("cult-access")?"Mortuary intruder":e.name;
  const covers=[[1,1],[2,3],[3,1]];
  const isCover=(x,y)=>covers.some(([a,b])=>x===a&&y===b);
  const covered=()=>isCover(e.px,e.py);
@@ -12,7 +13,7 @@ function combat(){
  const penalty=s.pressure>=10?5:0;
  const shotBonus=(range()>4?10:25)+(e.aimed?20:0);
  const odds=(stat,extra)=>RicardoRules.targetNumber(sheet().stats[stat],extra+bonus(stat),penalty);
- scene(e.name,"Hostile encounter · wounds "+e.hp+"/"+e.max+" · range "+range()+" tiles",e.img);
+ scene(name,"Hostile encounter · wounds "+e.hp+"/"+e.max+" · range "+range()+" tiles",e.img);
  const grid=document.createElement("div");
  grid.className="tactical";
  grid.setAttribute("role","group");grid.setAttribute("aria-label","Tactical battlefield");
@@ -22,14 +23,14 @@ function combat(){
  function response(){
   if(range()>foe.range){
    if(e.x!==e.px)e.x+=Math.sign(e.px-e.x);else if(e.y!==e.py)e.y+=Math.sign(e.py-e.y);
-   note(e.name+" advances.");
+   note(name+" advances.");
    return;
   }
   const chance=RicardoRules.enemyChance(foe,covered(),range(),s.pressure);
   if(roll()<=chance){
    s.hp=Math.max(0,s.hp-foe.damage);
-   note(e.name+" inflicts "+foe.damage+" wounds.");
-  }else note(e.name+" misses.");
+   note(name+" inflicts "+foe.damage+" wounds.");
+  }else note(name+" misses.");
  }
  function canMove(x,y){
   return x>=0&&y>=0&&x<5&&y<5&&!(x===e.x&&y===e.y)&&Math.abs(x-e.px)+Math.abs(y-e.py)===1;
@@ -44,7 +45,7 @@ function combat(){
   b.className="tile"+(isCover(x,y)?" cover":"");
   const player=x===e.px&&y===e.py,enemy=x===e.x&&y===e.y;
   const cell="column "+(x+1)+", row "+(y+1)+(isCover(x,y)?", cover":"");
-  b.setAttribute("aria-label",player?"Your position, "+cell:enemy?e.name+", "+cell:"Move to "+cell);
+  b.setAttribute("aria-label",player?"Your position, "+cell:enemy?name+", "+cell:"Move to "+cell);
   if(player||enemy){
    const i=document.createElement("img");
    i.src=asset+"Roll20%20Tokens/"+(player?playerTokens[s.id]:enemies[e.name])+".png";
@@ -61,7 +62,7 @@ function combat(){
  };
  $("scene").append(grid);
  const stance=covered()?"You’re in cover.":"You’re exposed.";
- const warning=range()>foe.range?e.name+" must close the distance.":e.name+" is in striking range.";
+ const warning=range()>foe.range?name+" must close the distance.":name+" is in striking range.";
  proseBlock($("scene"),[stance+" "+warning+(e.aimed?" Your next shot is aimed.":""),
   "Select an adjacent tile or use the arrow keys on the grid. Cover helps at a distance, not in a close assault."],"hint");
  function attack(stat,extra,weapon){
@@ -72,7 +73,7 @@ function combat(){
    e.hp-=damage;note((stat==="WP"?"Psychic strike":weapon?.name||"Unarmed strike")+" inflicts "+damage+" wounds.");
   }else note("Your attack misses.");
   if(e.hp<=0){
-   const rewards={attacked:"An Open Eye signet recovered from the mortuary attacker.",rescued:"Molly's sister is free.",labwon:"You can now examine Halicor's lab.",ritualwon:"The ritual has been disrupted."};
+   const rewards={attacked:"An unidentified eye-shaped signet recovered from the mortuary attacker.",rescued:"Molly's sister is free.",labwon:"You can now examine Halicor's lab.",ritualwon:"The ritual has been disrupted."};
    clue(e.reward,rewards[e.reward]||"Encounter resolved.");
    s.loc=e.next;s.enemy=null;
    note(e.reward==="attacked"?"The intruder falls. You recover an eye-shaped signet as the hospital alarms echo through the corridors.":"The immediate danger has passed.");

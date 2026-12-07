@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-const locations=new Set(["mortuary","hub","board","bar","den","precinct","study","cult","lab","ritual","ending"]);
+const locations=new Set(["mortuary","hab","hub","board","bar","den","precinct","study","cult","lab","ritual","ending"]);
 const entryAreas=["reception","chamber","records","service"];
 function fresh(id,sh){return normalize({version:1,id,loc:"mortuary",hp:sh.meta.wounds,fate:sh.meta.fate,med:2,flags:[],clues:[],log:["You arrive at Saint Drusus Memorial Hospital."],enemy:null,turn:0},sh)}
 function normalize(s,sh){if(!s||s.version!==1||!locations.has(s.loc)||!sh||!Array.isArray(s.flags)||!Array.isArray(s.clues)||!Array.isArray(s.log)||!Number.isFinite(s.hp)||!Number.isFinite(s.med)||!Number.isFinite(s.fate))return null;

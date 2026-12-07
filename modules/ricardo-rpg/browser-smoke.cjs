@@ -47,6 +47,31 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Go to service corridor",true);
   await click("Inspect the maintenance exit",true);
   await click("Escape through the service passage",true);
+  assert.equal(await button("The Observatory",true).count(),0);
+  assert.doesNotMatch(await page.locator("#game").innerText(),/Open Eye|Halicor|Door Beneath Starlight/);
+  await click("Ricardo’s hab unit",true);
+  await visible(heading("Ricardo’s hab unit"));
+  assert.doesNotMatch(await scene.innerText(),/Someone made sure/);
+  await click(/Speak to the stack warden/);
+  await click(/the ruined doorway/);
+  await click(/maintenance servitor’s record/);
+  await click("Blast confined to one unit",true);
+  await click("Unaffected supply line",true);
+  await click("Test connection",true);
+  assert.match(await desk.getByRole("status").innerText(),/Deliberate blast/);
+  assert.equal(await button("Blast confined to one unit",true).count(),0);
+  assert.equal(await button("Unaffected supply line",true).count(),0);
+  const archive=desk.getByText(/Filed evidence/);
+  await archive.click();
+  assert.equal(await desk.getByText(/Blast confined to one unit · Observation/).isVisible(),true);
+  await click(/undelivered post/);
+  assert.doesNotMatch(await scene.innerText(),/Halicor|Open Eye/);
+  await page.reload();
+  await click(/Resume saved/);
+  await visible(heading("Ricardo’s hab unit"));
+  assert.match(await scene.innerText(),/Someone made sure/);
+  await click("Return to hive",true);
+  assert.equal(await button("The Observatory",true).isVisible(),true);
   await click("Ricardo's bar",true);
   assert.equal(await button(/sister|Rex threatening|family pict|vox transcript/i).count(),0);
   await click(/Tell me about the man you worked for/);
@@ -55,7 +80,7 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
 
   if(width===1280){
    await click("Present to Molly",true);
-   await click("Viper tally token",true);
+   await click("Serpent-marked tally token",true);
    await click("Present selected evidence",true);
    assert.match(await desk.getByRole("status").innerText(),/all over the district/);
    await click("Combine clues",true);
@@ -65,9 +90,9 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Go to evidence",true);
   assert.equal(await desk.getByRole("heading").evaluate(el=>el===document.activeElement),true);
   const search=desk.getByRole("searchbox");
-  await search.fill("tally");
+  await search.fill("serpent");
   assert.equal(await button("Cancelled delivery entries",true).count(),0);
-  assert.equal(await button("Viper tally token",true).isVisible(),true);
+  assert.equal(await button("Serpent-marked tally token",true).isVisible(),true);
   await search.clear();
   const card=button("Cancelled delivery entries",true);
   await card.focus();
@@ -78,17 +103,19 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   assert.equal(await card.evaluate(el=>el===document.activeElement),true);
   assert.equal(await card.evaluate(el=>el.closest(".evidence-grid").scrollTop),scroll);
   await page.keyboard.press("Tab");
-  assert.equal(await button("Viper tally token",true).evaluate(el=>el===document.activeElement),true);
+  assert.equal(await button("Serpent-marked tally token",true).evaluate(el=>el===document.activeElement),true);
   await page.keyboard.press("Space");
-  assert.equal(await button("Viper tally token",true).getAttribute("aria-pressed"),"true");
+  assert.equal(await button("Serpent-marked tally token",true).getAttribute("aria-pressed"),"true");
   await click("Test connection",true);
-  assert.match(await desk.getByRole("status").innerText(),/New deduction: Viper payment dispute/);
+  assert.match(await desk.getByRole("status").innerText(),/New deduction: A dispute over payments/);
 
+  assert.equal(await button("Cancelled delivery entries",true).count(),0,"spent source leaves active desk");
+  assert.equal(await button("Serpent-marked tally token",true).count(),profile===profiles.scratch?1:0,"Scratch may still need the tally token");
   const present=button("Present to Molly",true);
   await present.focus();
   await page.keyboard.press("Space");
   assert.equal(await present.evaluate(el=>el===document.activeElement),true);
-  await click("Viper payment dispute",true);
+  await click("A dispute over payments",true);
   await click("Present selected evidence",true);
   assert.match(await desk.getByRole("status").innerText(),/Keep that token off the counter/);
   await visible(button(/worn family pict/));
@@ -100,6 +127,8 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Threatening vox transcript",true);
   await click("Test connection",true);
   assert.match(await desk.getByRole("status").innerText(),/New deduction: Viper leverage/);
+  assert.equal(await button("Family pict",true).count(),0);
+  assert.equal(await button("Threatening vox transcript",true).count(),0);
   await click("Present to Molly",true);
   await click("Viper leverage",true);
   await click("Present selected evidence",true);
@@ -161,7 +190,8 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Present selected evidence",true);
   assert.match(await scene.innerText(),/I shot Ricardo/);
   await click(/Follow Molly's directions to the obscura cache/);
-  assert.equal(await button(/Obscura cache/).isVisible(),true);
+  assert((await save()).flags.includes("obscura"));
+  assert.equal(await button("Sister's testimony",true).count(),0);
   await click("Protect Molly from the Vipers",true);
   assert.match(await page.locator(".decision-notice").innerText(),/stay out of custody/);
   await click("Keep the decision open",true);
@@ -181,6 +211,8 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Coercion by the Vipers",true);
   assert.equal(await readTime(),beforeTheory);
   assert.match(await scene.innerText(),/3 of 4 conclusions/);
+  assert.equal(await button("Contradictory cause of death",true).count(),0);
+  assert.equal(await button("Medicae findings",true).isVisible(),true,"source remains for the later detonation audit");
   await click("Return to character selection",true);
   const other=profile===profiles.hammer?profiles.scratch:profiles.hammer;
   await click("Start "+other.name,true);
@@ -222,6 +254,8 @@ async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
  await hub();await click("Precinct archive",true);
  if(await button(/independent examination of the blast/).isVisible())
   await click(/independent examination of the blast/);
+ await present("Present to Duty securitor","Deliberate blast");
+ assert.match(await scene.innerText(),/That entry disappeared/);
  await click(/posted requisition/);
  await click(/public freight register/);
  await combine("Mortuary transfer register","Sealed requisition");
@@ -256,11 +290,13 @@ async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
   await click("Confirm: Transmit the ledger to independent investigators",true);
  }
  await heal();
- await click("Open Eye gathering",true);
+ await click("The Observatory",true);
+ assert.doesNotMatch(await scene.innerText(),/Open Eye/);
  await click(/What sort of business did the Observatory/);
  await click(/reception programme/);
  await combine("Eye-shaped signet","Observatory programme");
  await present("Present to Sana Vey","Identified eye emblem");
+ assert.match(await scene.innerText(),/Our inner circle calls itself the Open Eye/);
  await click(/damaged dataslate/);
  await click(/antiquities catalogue/);
  await combine("Damaged dataslate fragment","Antiquities catalogue");
@@ -399,6 +435,7 @@ async function openingBattleKeyboard(browser) {
   await page.keyboard.press("ArrowRight");
   assert.equal(await grid.evaluate(el=>el===document.activeElement),true);
   assert.match(await page.locator("#scene").innerText(),/range 2 tiles/);
+  assert.doesNotMatch(await page.locator("#game").innerText(),/Open Eye/);
   await button(/Aim next shot/).click();
   await page.reload();
   await button(/Resume saved investigation.*Hammer/).click();

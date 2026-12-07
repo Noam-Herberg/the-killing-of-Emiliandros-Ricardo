@@ -100,3 +100,7 @@
 .actions .secondary-action:hover,.actions .secondary-action:focus-visible{background:#354137}
 .evidence-back{font-size:.84rem;min-height:40px;padding:5px 9px;margin-top:.6rem;background:#202521;border-color:#555b4c}
 #actions:focus{outline:2px solid #d9bc80;outline-offset:4px}
+.evidence-archive{margin-top:1rem;border-top:1px solid #514833;padding-top:.8rem}
+.evidence-archive dl{display:grid;gap:.35rem;margin:.75rem 0 .2rem}
+.evidence-archive dt{color:#dcc58f;font-weight:600}
+.evidence-archive dd{margin:0 0 .6rem;color:#c4c0b2;font-size:.9rem}

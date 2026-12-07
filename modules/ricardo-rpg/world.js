@@ -35,12 +35,12 @@ function init(s){
  return w;
 }
 function random(s){const w=init(s);w.seed=(Math.imul(w.seed,1664525)+1013904223)>>>0;return w.seed/4294967296}
-function tick(s,n=1){const w=init(s);w.time+=n;const messages=[];function event(id,at,blocked,msg){if(w.time>=at&&!blocked&&!w.events.includes(id)){w.events.push(id);messages.push(msg)}}
-event("hand-transfer",8,has(s,"precinct-access")||has(s,"xeno")||has(s,"handExposed"),"Intercept: the Hand has moved Renzo's remains into a sealed archive.");
+function tick(s,n=1){const w=init(s);w.time+=n;const messages=[];function event(id,at,blocked,msg){if(w.time>=at&&!blocked&&!w.events.includes(id)){w.events.push(id);if(msg)messages.push(msg)}}
+event("hand-transfer",8,has(s,"precinct-access")||has(s,"xeno")||has(s,"handExposed"),has(s,"records")||has(s,"precinct-official")?"Intercept: Renzo’s transfer has been amended to a sealed archive.":"");
 event("viper-warning",9,!has(s,"viperlead")||has(s,"rescued")||w.events.includes("viper-transfer"),"Street report: Viper runners are checking the ration depot exits. The holding site may not stay put.");
-event("viper-transfer",11,has(s,"rescued")||(s.loc==="den"&&Boolean(s.enemy)),"Street report: the Vipers have relocated their hostage to a guarded depot.");
-event("cult-fortify",14,has(s,"ritualwon"),"Intercept: the Open Eye has fortified the ritual chamber.");
-event("halicor-purge",17,has(s,"blast")||has(s,"labwon"),"Mechanicus relay: Halicor has purged his local command records; a backup remains on a servitor.");
+event("viper-transfer",11,has(s,"rescued")||(s.loc==="den"&&Boolean(s.enemy)),has(s,"viperlead")?"Street report: the Vipers have relocated their hostage to a guarded depot.":"");
+event("cult-fortify",14,has(s,"ritualwon"),has(s,"tome")?"Intercept: the ritual chamber has been fortified.":"");
+event("halicor-purge",17,has(s,"blast")||has(s,"labwon"),has(s,"halicor-ricardo")?"Mechanicus relay: the local command records are gone. Check the servitor’s spool.":"");
 return messages}
 function location(s,id){const w=init(s);if(w.party.includes(id))return s.loc;if(w.time<5)return "hub";return cast[id].home==="lab"?"study":cast[id].home==="den"?"bar":cast[id].home}
 function recruit(s,id){const w=init(s);if(!cast[id]||id===s.id||w.party.includes(id)||w.party.length>=2||location(s,id)!==s.loc||(w.relations[id]||0)<0)return false;w.party.push(id);w.relations[id]=1;return true}

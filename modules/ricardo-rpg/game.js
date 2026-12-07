@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const asset="../ricardo/";
 let s, pendingDecision=null, pendingBackup=null, backupRead=0;
 const expandedSidebar=new Map();
-const objectives={"hogan-reams":"Destroy the incriminating pict recording.","hammer":"Avenge Ricardo and learn the truth.","mariana-0490":"Secure or erase the xenotech ledger.","scratch":"Recover the obscura fortune.","ehira-quihaj":"Recover the Mortis Abomina and prevent the ritual.","cali-hargrove":"Expose the Hand with evidence."};
+const objectives={"hogan-reams":"Destroy the incriminating pict recording.","hammer":"Avenge Ricardo and learn the truth.","mariana-0490":"Secure or erase the xenotech ledger.","scratch":"Recover the obscura fortune.","ehira-quihaj":"Recover the Mortis Abomina and prevent the ritual.","cali-hargrove":"Expose who’s obstructing the investigation."};
 const getChar=()=>characters.find(c=>c.id===s.id);
 const sheet=()=>characterSheets[s.id];
 const has=k=>RicardoRules.has(s,k);
@@ -39,7 +39,7 @@ function focusScene(){
 }
 function openGame(){
  pendingDecision=null;
- evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";
+ evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;
  backupRead++;pendingBackup=null;$("apply-backup").hidden=true;$("backup-status").textContent="";
  $("select").hidden=true;$("game").hidden=false;render();focusScene();
 }
@@ -107,10 +107,25 @@ function decision(id,label,detail,commit){
  act("Confirm: "+label,()=>{pendingDecision=null;commit();});
  act("Keep the decision open",()=>{pendingDecision=null;},false);
 }
-function go(loc){pendingDecision=null;evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";s.evidenceNotice="";s.boardFeedback="";s.loc=loc; if(loc!=="hub"&&loc!=="ending"&&loc!=="board"){s.pressure=(s.pressure||0)+1;if(s.pressure===5)note("Intercepted vox: the Hand has intensified its patrols.");if(s.pressure===10)note("Intercepted vox: the Open Eye is accelerating its preparations.");if(s.pressure>=12&&!has("ritualwon")&&!has("cult-alert")){flag("cult-alert");note("The cult has fortified its ritual site.");}if(s.pressure>=11&&!has("handExposed")&&!has("hand-alert")){flag("hand-alert");note("The Hand has sealed the precinct archives.");}}note("Travel: "+loc)}
+function go(loc){
+ pendingDecision=null;evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;s.evidenceNotice="";s.boardFeedback="";s.loc=loc;
+ if(loc==="hab")flag("hab-visited");
+ if(!["hub","ending","board","hab"].includes(loc)){
+  s.pressure=(s.pressure||0)+1;
+  if(s.pressure===5)note("Intercept: securitor patrols have doubled around the transit routes.");
+  if(s.pressure>=12&&!has("ritualwon")&&!has("cult-alert")){
+   flag("cult-alert");if(has("tome"))note("Intercept: more guards have been posted at the ritual site.");
+  }
+  if(s.pressure>=11&&!has("handExposed")&&!has("hand-alert")){
+   flag("hand-alert");if(has("precinct-official"))note("Intercept: the precinct archives have been sealed.");
+  }
+ }
+ const route=RicardoCasebook.knownLocations(s).find(x=>x.id===loc);
+ note("Travel: "+(route?.name||({hub:"The hive",mortuary:"Saint Drusus",board:"Investigation board",ending:"Case outcome"})[loc]||loc));
+}
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
 function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img){const i=document.createElement("img");i.decoding="async";i.src=asset+img;i.alt="";i.className=hero?"hero":"portrait";e.append(i)}const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
-function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward,x:4,y:2,px:0,py:2};note(name+" attacks!")}
+function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward,x:4,y:2,px:0,py:2};note((name==="Open Eye Cultist"&&!has("cult-access")?"The mortuary intruder":name)+" attacks!")}
 function heal(){s.med--;s.hp=Math.min(sheet().meta.wounds,s.hp+5);note("Wounds treated.")}
 function recallDialogue(loc,fallback,speaker){
  const history=RicardoRules.dialogueHistory(s,loc);
@@ -181,6 +196,9 @@ function hiveMap(){
 }
 function board(){
  scene("Investigation board","Build a case from evidence. Reviewing a theory doesn’t advance time.");
+ const summary=document.createElement("h3");summary.textContent="The story so far";
+ $("scene").append(summary);
+ proseBlock($("scene"),RicardoCasebook.timeline(s));
  caseNotes($("scene"));
  const progress=document.createElement("p");
  progress.className="meter";
@@ -190,6 +208,7 @@ function board(){
   const known=s.deductions.includes(d.id);
   const support=RicardoRules.deductionEvidence(s,d);
   const ready=Boolean(support);
+  if(!known&&!ready&&((d.id==="killer"&&!has("records")&&!has("molly-renzo")&&!has("confession"))||(d.id==="motive"&&!has("viperlead")&&!has("confession"))||(d.id==="blast"&&!has("hab-deliberate")&&!has("xeno"))))continue;
   const h=document.createElement("h3");h.textContent=d.question;$("actions").append(h);
   const p=document.createElement("p");p.className="hint";
   if(known||ready){
@@ -211,7 +230,7 @@ function board(){
  act("Return to hive",()=>go("hub"),false);
 }
 function localPeople(){const w=RicardoWorld.init(s);const d=RicardoWorld.witnesses[s.loc];if(d&&!["bar","precinct","cult","lab"].includes(s.loc)){if(!w.testimony.some(t=>t.name===d.name&&t.kind==="claim")&&!(s.loc==="bar"&&has("confession"))&&!(s.loc==="lab"&&has("labwon")))act("Ask "+d.name+" for their account",()=>{RicardoWorld.record(s,s.loc,d.claim);RicardoRules.rememberDialogue(s,s.loc,"What is your account of Ricardo’s death?",d.claim,d.name);note(d.name+": "+d.claim)});if(d.proof.every(has)&&!w.testimony.some(t=>t.name===d.name&&t.kind==="admission"))act("Challenge "+d.name+" with the evidence",()=>{RicardoWorld.confront(s,s.loc);RicardoRules.rememberDialogue(s,s.loc,"Your account does not fit the evidence.",d.admission,d.name);note(d.name+": "+d.admission)})}for(const [id,c] of Object.entries(RicardoWorld.cast)){if(id===s.id)continue;if(w.party.includes(id)){if(!w.used[id])act("Consult "+c.name,()=>{w.used[id]=true;RicardoWorld.record(s,c.name,c.line,"lead");note(c.name+": "+c.line)});if(s.loc==="hub")act("Dismiss "+c.name,()=>RicardoWorld.dismiss(s,id));}else if(RicardoWorld.location(s,id)===s.loc&&w.party.length<2&&(w.relations[id]||0)>=0)act("Recruit "+c.name+" · "+c.skill+" support",()=>{if(RicardoWorld.recruit(s,id))note(c.name+" joins your investigation.")})}}
-function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=document.createElement("img");img.className="portrait";img.loading="lazy";img.decoding="async";img.src=asset+c.image;img.alt=c.name;$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Evidence ("+s.clues.length+")",s.clues.length?s.clues:["None yet"]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",sh.gear],["Private dossier",c.secretBackground]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title.startsWith("Evidence")?"Evidence":title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Evidence"||panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);$("sidebar").append(d)}}
+function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=document.createElement("img");img.className="portrait";img.loading="lazy";img.decoding="async";img.src=asset+c.image;img.alt=c.name;$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",sh.gear],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);$("sidebar").append(d)}}
 function fieldControls(deskAvailable=false){
  const root=$("field-controls");
  const status=document.createElement("p");status.className="meter";
@@ -224,11 +243,12 @@ function fieldControls(deskAvailable=false){
   root.append(jump);
  }
 }
-function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
+function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
 switch(s.loc){
 case "board":board();break;
+case "hab":habChapter();break;
 case "mortuary":if(!has("prologue-read")&&!has("attacked")&&s.turn===0)prologue();else mortuaryChapter();break;
 case "hub":
  scene("The hive","The transit concourse opens onto a maze of hab stacks, shrines and manufactorum tunnels. A vox preacher urges the faithful to report sedition. Nobody seems to be listening.");
@@ -253,7 +273,7 @@ case "precinct":scene("Precinct archive",s.world.events.includes("hand-transfer"
 interview("precinct");act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
-case "cult":scene("Observatory of the Open Eye","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
+case "cult":scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
 interview("cult");act("Return to hive",()=>go("hub"));break;
 case "lab":
  scene("Halicor's laboratory",has("labwon")
@@ -289,8 +309,8 @@ case "ending":{
  break;
 }
 }
- if(!["mortuary","board","ending"].includes(s.loc))localPeople();
- if(!["mortuary","ending"].includes(s.loc)){
+ if(!["mortuary","hab","board","ending"].includes(s.loc))localPeople();
+ if(s.loc!=="ending"&&(s.loc!=="mortuary"||has("prologue-read")||has("attacked"))){
   investigationActions(s.loc);
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   evidenceDesk(s.loc);

@@ -1,11 +1,11 @@
 /* Investigation interface: inspect, combine and present evidence without automatic solutions. */
-let evidenceSelection=[],evidenceMode="combine",evidenceMessage="",evidenceFilter="";
+let evidenceSelection=[],evidenceMode="combine",evidenceMessage="",evidenceFilter="",evidenceArchiveOpen=false;
 function acquire(id,description){if(RicardoEvidence.collect(s,id)){note("Evidence acquired: "+RicardoEvidence.items[id][0]);s.evidenceNotice="Recorded: "+RicardoEvidence.items[id][0]+". "+(description||RicardoEvidence.items[id][2])}}
 function inspectEvidence(id,label,description,requires=[]){if(!has(id)&&requires.every(has))act("Examine · "+label,()=>acquire(id,description),false)}
 const evidenceSpeakers={bar:"Molly",precinct:"Duty securitor",cult:"Sana Vey",lab:"Magos Halicor"};
 function evidenceDesk(loc){
- const available=RicardoEvidence.available(s);
- if(!available.length)return;
+ const {active:available,archive}=RicardoEvidence.inventory(s,deductions);
+ if(!available.length&&!archive.length)return;
  const box=document.createElement("section");
  box.className="evidence-desk";
  box.setAttribute("aria-labelledby","evidence-heading");
@@ -86,6 +86,27 @@ function evidenceDesk(loc){
  back.textContent="Back to scene actions";
  back.onclick=()=>$("actions").focus();
  box.append(back);
+ if(archive.length){
+  const filed=document.createElement("details");
+  filed.className="evidence-archive";
+  filed.open=evidenceArchiveOpen;
+  filed.ontoggle=()=>{if(filed.isConnected)evidenceArchiveOpen=filed.open;};
+  const summary=document.createElement("summary");
+  summary.textContent="Filed evidence ("+archive.length+")";
+  filed.append(summary);
+  const explain=document.createElement("p");
+  explain.className="hint";
+  explain.textContent="These sources are still on record but have no further use on the evidence desk.";
+  filed.append(explain);
+  const list=document.createElement("dl");
+  for(const [, [title,type,detail]] of archive){
+   const term=document.createElement("dt");term.textContent=title+" · "+type;
+   const desc=document.createElement("dd");desc.textContent=detail;
+   list.append(term,desc);
+  }
+  filed.append(list);box.append(filed);
+ }
+ if(!available.length){controls.hidden=true;searchBar.hidden=true;grid.hidden=true;selection.hidden=true;submit.hidden=true;}
  function filterCards(){
   const words=evidenceFilter.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let count=0;
@@ -94,13 +115,13 @@ function evidenceDesk(loc){
    shell.hidden=!words.every(word=>text.includes(word));
    if(!shell.hidden)count++;
   }
-  searchStatus.textContent=words.length?count+" of "+available.length+" clues":available.length+" "+(available.length===1?"clue":"clues");
+  searchStatus.textContent=!available.length?"No active evidence.":"Active: "+(words.length?count+" of ":"")+available.length+" "+(available.length===1?"clue":"clues");
  }
  search.oninput=()=>{evidenceFilter=search.value;grid.scrollTop=0;filterCards();};
  filterCards();
  function updateDesk(){
   const combining=evidenceMode==="combine",limit=combining?2:1;
-  hint.textContent=combining
+  hint.textContent=!available.length?"Follow a lead in your case notes to find something new.":combining
    ?"Select two related clues. Testing a connection doesn’t advance time."
    :analysing?"Select one piece of evidence to check against the records."
     :"Select one piece of evidence to put to "+evidenceSpeakers[loc]+".";
@@ -185,7 +206,7 @@ function investigationActions(loc){
   if(has("pict-location")&&!has("pict"))act("Open the identified military locker",()=>acquire("pict","A sealed locker contains campaign trophies and a pict recording of Commissar Henrietta's death."));
  }
  if(loc==="cult"){
-  inspectEvidence("cult-program","the reception programme","The printed eye emblem is identical to the one found in the mortuary.",["sana-deal"]);
+  inspectEvidence("cult-program","the reception programme","On the cover, a single break in the upper stroke interrupts the printed eye.",["sana-deal"]);
   inspectEvidence("cult-fragment","the damaged dataslate","You copy a fragment of the coordinate string before the attendant closes the file.",["cult-access"]);
   inspectEvidence("cult-index","the antiquities catalogue","An annotation links the repeated reference to a repository.",["cult-access"]);
   if(has("tome-location")&&!has("tome"))act("Search the hidden repository",()=>acquire("tome","The Mortis Abomina lies wrapped in a cloth marked with protective devotional seals."));
@@ -241,7 +262,7 @@ function ritualChapter(){
   :"Above the celebrants, a mechanical heaven turns. Inandara Vey has stopped reading from the lectern. She knows the next words by heart. A guard studies the main stair, but the outer ring passes close to the gallery where you stand.",
   "assets/NPCs/Inandara.png");
  if(!done){
-  if(fortified)proseBlock($("scene"),["The Open Eye has posted extra watchers. The main stair will be the hard way in."],"hint");
+  if(fortified)proseBlock($("scene"),["The celebrants have posted extra watchers. The main stair will be the hard way in."],"hint");
   inspectEvidence("ritual-margin","the diagram in the tome’s margin","The scribe’s diagram shows a point where the outer ring is supposed to break.");
   inspectEvidence("ritual-floor","the outer ring from the gallery","A brass station matches the break in the drawing. Its insulator is loose enough to lift.");
   function breakCircle(stat,buff,success){

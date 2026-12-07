@@ -2,10 +2,11 @@
 (function(root){
 "use strict";
 const locations=[
- {id:"bar",name:"Ricardo's bar",x:22,y:40},
+ {id:"hab",name:"Ricardo’s hab unit",x:23,y:21},
+ {id:"bar",name:"Ricardo's bar",x:22,y:47},
  {id:"precinct",name:"Precinct archive",x:74,y:24},
  {id:"study",name:"Ricardo's study",x:44,y:23},
- {id:"cult",name:"Open Eye gathering",x:78,y:52},
+ {id:"cult",name:"The Observatory",x:78,y:52},
  {id:"den",name:"Viper holding site",x:18,y:77},
  {id:"lab",name:"Halicor's laboratory",x:48,y:69},
  {id:"ritual",name:"Door Beneath Starlight",x:81,y:83}
@@ -13,9 +14,9 @@ const locations=[
 function knownLocations(s){
  const has=id=>s.flags.includes(id);
  const known={
-  bar:true,study:true,
+  hab:has("attacked")||has("hab-visited"),bar:true,study:true,
   precinct:s.id==="cali-hargrove"||["records","molly-renzo","precinct-official","precinct-access","xeno"].some(has),
-  cult:["attacked","sana-deal","cult-access","tome"].some(has),
+  cult:["hab-invite","observatory-known","sana-deal","cult-access","tome"].some(has),
   den:has("viperlead"),lab:has("xeno"),ritual:has("tome")
  };
  return locations.filter(route=>known[route.id]);
@@ -27,6 +28,10 @@ function notes(s){
   add("The cause of death",has("blast-contradiction")?"The two reports are on record. You can draw a conclusion on the board.":"The medicae findings don’t fit the public bulletin. Compare the two accounts.",s.deductions.includes("death"));
  else
   add("The official account","The public bulletin blames a gas line. The mortuary may still have its own record.");
+ if(has("hab-deliberate"))
+  add("The hab was targeted",has("hab-acknowledged")?"The duty securitor confirmed the original report was altered.":"The scene rules out an accident. That tells you nothing yet about who was responsible.",true);
+ else if(has("attacked"))
+  add("Visit the hab unit",has("hab-break")||has("hab-service")?"Compare the damage with the maintenance record on the landing.":"The public bulletin can only tell you what was filed. Look at the scene yourself.");
  if(has("confession"))
   add("Molly’s account","You have a statement about what happened. Review it against the rest of the case.",true);
  else if(has("den-proof"))
@@ -53,13 +58,34 @@ function notes(s){
   add("The ritual",has("ritual-counterseal")?"The diagram shows a way to break the outer ring without taking the main stair.":"The recovered book names the Door Beneath Starlight.",has("ritualwon"));
  else if(has("cult-access"))
   add("The Observatory archive","The fragments and catalogue both refer to something missing from the public collection.");
+ else if(has("hab-invite")||has("observatory-known"))
+  add("The Observatory","Look for a match to the eye on the signet before accusing anyone.");
  else if(has("attacked"))
-  add("The eye-shaped signet","Follow the signet to the Observatory. Look for a connection you can put to its host.");
+  add("The eye-shaped signet","A piece of jewellery is all you have. The mortuary attendant said the visitors wanted Ricardo’s effects.");
  if(has("pict"))
   add("The hidden recording","What happens to the recording is now your decision.",has("pictdestroyed")||has("pictPublished"));
  else if(has("study-cipher")||has("study-map"))
   add("The study","Ricardo indexed his possessions using an old regimental grid.");
  return out;
+}
+function timeline(s){
+ const has=id=>s.flags.includes(id), established=id=>s.deductions.includes(id);
+ const entries=[];
+ if(established("killer")&&established("motive"))
+  entries.push("The Vipers held Molly’s sister and coerced Molly into shooting Ricardo and Renzo.");
+ else if(established("killer"))
+  entries.push("Molly shot Ricardo and Renzo. Her reasons are a separate question.");
+ else if(established("death"))
+  entries.push("Ricardo was shot before the explosion. The fire concealed his actual cause of death.");
+ else if(has("body"))
+  entries.push("The medicae recorded a projectile wound. The official bulletin makes no mention of it.");
+ else
+  entries.push("The public bulletin blames a ruptured gas line.");
+ if(established("blast"))
+  entries.push("Halicor ordered the blast separately. The medical record puts the shooting before the explosion.");
+ else if(has("hab-deliberate"))
+  entries.push("The blast was deliberate. The hab unit was targeted, but the scene does not name whoever ordered it.");
+ return entries;
 }
 function outcome(s){
  const has=id=>s.flags.includes(id);
@@ -93,6 +119,6 @@ function outcome(s){
  })[s.id]||false;
  return {title,lines,personal};
 }
-const api={knownLocations,notes,outcome};
+const api={knownLocations,notes,timeline,outcome};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoCasebook=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

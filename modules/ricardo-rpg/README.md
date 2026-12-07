@@ -5,7 +5,9 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 ## Playing
 
 - Follow a character’s prologue, then use the hive map to travel to leads you’ve found. Check the **Investigation board** to review case notes and work through supported conclusions.
-- In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time.
+- After the mortuary, the ruined hab unit is your first opportunity to examine the official story. The damage and the public account tell different stories.
+- In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time. Spent clues move to **Filed evidence**. If a source can still support a different connection, it stays active.
+- The **Investigation board** keeps supported conclusions and their sources; filing a clue never erases it from a saved investigation.
 - In combat, use the arrow keys on the battlefield or select an adjacent tile. Aiming costs a turn; moving or changing tactics loses the aim bonus.
 - Each character gets one local autosave. On the roster, use **Move saves to another device** to download and import a JSON backup. An import preserves matching local saves unless you explicitly replace them. A save from the original solo game is kept as the first slot for its character.
 
