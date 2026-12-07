@@ -37,7 +37,7 @@ function focusScene(){
  region.querySelector("h2")?.focus({preventScroll:true});
  region.scrollIntoView({block:"start"});
 }
-function openGame(){
+function openGame(){crossSelection=null;
  pendingDecision=null;
  evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;
  backupRead++;pendingBackup=null;$("apply-backup").hidden=true;$("backup-status").textContent="";
@@ -107,7 +107,7 @@ function decision(id,label,detail,commit){
  act("Confirm: "+label,()=>{pendingDecision=null;commit();});
  act("Keep the decision open",()=>{pendingDecision=null;},false);
 }
-function go(loc){
+function go(loc){crossSelection=null;
  pendingDecision=null;evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;s.evidenceNotice="";s.boardFeedback="";s.loc=loc;
  if(loc==="hab")flag("hab-visited");
  if(!["hub","ending","board","hab"].includes(loc)){
@@ -243,6 +243,34 @@ function fieldControls(deskAvailable=false){
   root.append(jump);
  }
 }
+let crossSelection=null;
+function storyActions(){
+ const loc=s.loc;
+ for(const t of RicardoStory.available(s,loc)){
+  act("Cross-examine "+t.speaker,()=>{crossSelection={id:t.id,line:null,evidence:null};},false);
+  if(crossSelection?.id!==t.id)continue;
+  const panel=document.createElement("section");panel.className="evidence-desk";
+  const h=document.createElement("h3");h.textContent="Cross-examination · "+t.speaker;panel.append(h);
+  proseBlock(panel,["Select the statement you dispute, then choose evidence that contradicts it."],"hint");
+  const lines=document.createElement("div");lines.className="actions";
+  const select=document.createElement("select");select.setAttribute("aria-label","Evidence to present");
+  const empty=document.createElement("option");empty.value="";empty.textContent="Choose evidence";select.append(empty);
+  for(const [id,[name]] of RicardoEvidence.available(s)){const o=document.createElement("option");o.value=id;o.textContent=name;select.append(o);}
+  select.value=crossSelection.evidence||"";
+  const submit=document.createElement("button");submit.textContent="Challenge statement";
+  function refresh(){submit.disabled=crossSelection.line===null||!crossSelection.evidence;}
+  const buttons=t.lines.map((line,i)=>{const b=document.createElement("button");b.textContent=line;b.setAttribute("aria-pressed",String(crossSelection.line===i));b.onclick=()=>{crossSelection.line=i;buttons.forEach((el,k)=>el.setAttribute("aria-pressed",String(k===i)));refresh();};lines.append(b);return b;});
+  select.onchange=()=>{crossSelection.evidence=select.value;refresh();};
+  const feedback=document.createElement("p");feedback.setAttribute("role","status");
+  submit.onclick=()=>{const result=RicardoStory.challenge(s,t.id,crossSelection.line,crossSelection.evidence);if(result.status!=="success"){feedback.textContent="That evidence does not contradict this particular statement.";return;}crossSelection=null;RicardoRules.rememberDialogue(s,loc,"Your statement contradicts the evidence.",t.reply,t.speaker);RicardoWorld.record(s,loc,t.reply,"statement");note(t.speaker+": "+t.reply);advance();render();};
+  refresh();panel.append(lines,select,submit,feedback);$("scene").append(panel);
+ }
+ for(const r of RicardoStory.pendingReactions(s,loc)){
+  const name=RicardoWorld.cast[r.who].name;
+  act("Speak privately with "+name,()=>{flag(r.id);RicardoRules.rememberDialogue(s,loc,r.question,r.line,name);RicardoWorld.record(s,name,r.line,"statement");note(name+": "+r.line);},false);
+ }
+}
+
 function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
@@ -252,6 +280,7 @@ case "hab":habChapter();break;
 case "mortuary":if(!has("prologue-read")&&!has("attacked")&&s.turn===0)prologue();else mortuaryChapter();break;
 case "hub":
  scene("The hive","The transit concourse opens onto a maze of hab stacks, shrines and manufactorum tunnels. A vox preacher urges the faithful to report sedition. Nobody seems to be listening.");
+ const [actNumber,actName,actHint]=RicardoStory.actTitle(s);proseBlock($("scene"),["Act "+actNumber+" · "+actName,actHint],"hint");
  hiveMap();
  act("Open investigation board",()=>go("board"),false);
  if(s.world.money>=8&&s.hp<sheet().meta.wounds)
@@ -312,6 +341,7 @@ case "ending":{
  if(!["mortuary","hab","board","ending"].includes(s.loc))localPeople();
  if(s.loc!=="ending"&&(s.loc!=="mortuary"||has("prologue-read")||has("attacked"))){
   investigationActions(s.loc);
+  storyActions();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   evidenceDesk(s.loc);
   fieldControls(Boolean($("evidence-heading")));
