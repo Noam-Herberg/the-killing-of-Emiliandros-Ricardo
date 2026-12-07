@@ -6,7 +6,16 @@ const url = new URL("/modules/ricardo-rpg/index.html", process.env.BASE_URL || "
 const seed=Number(process.env.RICARDO_TEST_SEED??.27);
 assert(seed>=0&&seed<1,"RICARDO_TEST_SEED must be at least 0 and below 1");
 
-async function scratchInvestigation(browser, width, ritualMethod="fight") {
+const profiles={
+ scratch:{id:"scratch",name:"Scratch",opening:/One last drink/},
+ hammer:{id:"hammer",name:"Hammer",opening:/The Boss is gone/},
+ hogan:{id:"hogan-reams",name:"Captain Hogan Reams",opening:/A debt to the dead/},
+ mariana:{id:"mariana-0490",name:"Mariana 0490",opening:/An unanswered summons/},
+ ehira:{id:"ehira-quihaj",name:"Ehira Quihaj",opening:/An operation gone wrong/},
+ cali:{id:"cali-hargrove",name:"Secutor Cali Hargrove",opening:/An unofficial inquiry/}
+};
+
+async function investigation(browser,width,{ritualMethod="fight",profile=profiles.scratch}={}) {
  const context = await browser.newContext({viewport:{width,height:844}});
  try {
   const page=await context.newPage();
@@ -23,12 +32,14 @@ async function scratchInvestigation(browser, width, ritualMethod="fight") {
   const click=(name,exact=false)=>button(name,exact).click();
   const scene=page.locator("#scene");
   const desk=page.locator("#evidence");
+  const save=()=>page.evaluate(id=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots[id],profile.id);
   const heading=(name)=>scene.getByRole("heading",{name});
   const visible=async(locator)=>locator.waitFor({state:"visible"});
   assert.equal(await button(/Resume saved/).isVisible(),false);
-  await click("Start Scratch",true);
+  await click("Start "+profile.name,true);
   await visible(heading(/Prologue/));
-  assert.match(await scene.innerText(),/Your purpose:.*obscura/s);
+  assert.match(await scene.innerText(),profile.opening);
+  assert.match(await scene.innerText(),/Your purpose:/);
   await click(/Descend to Saint Drusus/);
   await click("Go to intake office",true);
   await click("Read the medicae report",true);
@@ -119,8 +130,9 @@ async function scratchInvestigation(browser, width, ritualMethod="fight") {
    await click("Regimental campaign map",true);
    await click("Test connection",true);
    await click("Open the identified military locker",true);
-   await click("Transmit the recording to the Commissariat",true);
-   await click("Confirm: Transmit the recording to the Commissariat",true);
+   const pict=profile===profiles.hogan?"Destroy the recording":"Transmit the recording to the Commissariat";
+   await click(pict,true);
+   await click("Confirm: "+pict,true);
    await click("Return to hive",true);
    if(!await button("Viper depot",true).isVisible()){
     await click("Precinct archive",true);
@@ -133,11 +145,11 @@ async function scratchInvestigation(browser, width, ritualMethod="fight") {
   assert.equal(await button(/Call in an old favour/).count(),0);
   await click(/Watch the shutter/);
   assert.match(await scene.innerText(),/side door/);
-  assert.equal(await button(/Call in an old favour/).isVisible(),true);
-  if(ritualMethod==="clues"&&seed===.27){
+  assert.equal(await button(/Call in an old favour/).isVisible(),profile===profiles.scratch);
+  if(profile===profiles.scratch&&ritualMethod==="clues"&&seed===.27){
    await click(/Call in an old favour/);
    await visible(heading("Ricardo's bar"));
-   const money=await page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch.world.money);
+   const {world:{money}}=await save();
    assert.equal(money,20,"Scratch’s favour lets him rescue the captive without paying");
   }else await click(/Buy a guard’s cooperation/);
   await visible(heading("Ricardo's bar"));
@@ -160,7 +172,7 @@ async function scratchInvestigation(browser, width, ritualMethod="fight") {
   assert.equal(await button("Hand Molly over to independent investigators",true).count(),0);
   await click("Return to hive",true);
   await click("Open investigation board",true);
-  const readTime=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch.world.time);
+  const readTime=async()=>(await save()).world.time;
   const beforeTheory=await readTime();
   await click("The gas explosion",true);
   assert.match(await page.locator("#actions").getByRole("status").innerText(),/doesn’t fit/);
@@ -170,17 +182,18 @@ async function scratchInvestigation(browser, width, ritualMethod="fight") {
   assert.equal(await readTime(),beforeTheory);
   assert.match(await scene.innerText(),/3 of 4 conclusions/);
   await click("Return to character selection",true);
-  await click("Start Hammer",true);
-  assert.match(await scene.innerText(),/The Boss is gone/);
+  const other=profile===profiles.hammer?profiles.scratch:profiles.hammer;
+  await click("Start "+other.name,true);
+  assert.match(await scene.innerText(),other.opening);
   await click("Return to character selection",true);
-  await click("Resume Scratch",true);
+  await click("Resume "+profile.name,true);
   assert.match(await scene.innerText(),/3 of 4 conclusions/);
-  if(width===1280)await finishCampaign({page,button,click,scene,ritualMethod});
+  if(width===1280)await finishCampaign({profile,save,button,click,scene,ritualMethod});
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 }
 
-async function finishCampaign({page,button,click,scene,ritualMethod}) {
+async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
  const combine=async(a,b)=>{
   if(await button("Combine clues",true).getAttribute("aria-pressed")==="false")await click("Combine clues",true);
   await click(a,true);await click(b,true);await click("Test connection",true);
@@ -189,7 +202,6 @@ async function finishCampaign({page,button,click,scene,ritualMethod}) {
   await click(mode,true);await click(clue,true);await click(mode.startsWith("Analyse")?"Analyse selected evidence":"Present selected evidence",true);
  };
  const hub=()=>click("Return to hive",true);
- const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch);
  const heal=async()=>{
   if(await button(/Visit a chirurgeon/).isVisible())await click(/Visit a chirurgeon/);
  };
@@ -234,7 +246,16 @@ async function finishCampaign({page,button,click,scene,ritualMethod}) {
  await combine("Medicae findings","Servitor command trace");
  await present("Analyse evidence","Independent detonation");
  await click("Seal the Vault",true);
- await hub();await heal();
+ if(profile===profiles.mariana){
+  await click("Put the ledger under Mechanicus seal",true);
+  await click("Confirm: Put the ledger under Mechanicus seal",true);
+ }
+ await hub();
+ if(profile===profiles.cali){
+  await click("Transmit the ledger to independent investigators",true);
+  await click("Confirm: Transmit the ledger to independent investigators",true);
+ }
+ await heal();
  await click("Open Eye gathering",true);
  await click(/What sort of business did the Observatory/);
  await click(/reception programme/);
@@ -251,7 +272,7 @@ async function finishCampaign({page,button,click,scene,ritualMethod}) {
   await click(/diagram in the tome’s margin/);
   await click(/outer ring from the gallery/);
   await combine("Tome’s marginal diagram","Broken station in the circle");
-  await click(/Isolate the loose station/);
+  await click(profile===profiles.ehira?/Turn the chant against the circle/:/Isolate the loose station/);
   if((await save()).enemy){
    assert((await save()).enemy.max<=12,"failed alternative still weakens the guard");
    await win();
@@ -268,7 +289,7 @@ async function finishCampaign({page,button,click,scene,ritualMethod}) {
  await click("Review case outcome",true);
  assert.match(await scene.innerText(),/The affair resolved/);
  assert.match(await scene.innerText(),/Personal objective: achieved/);
- console.log("Full campaign ended with all four conclusions, ritual path: "+ritualMethod);
+ console.log(profile.name+" resolved all four conclusions and completed their personal objective; ritual path: "+ritualMethod);
 }
 
 async function openingsAndMigration(browser) {
@@ -399,9 +420,14 @@ async function openingBattleKeyboard(browser) {
   await openingsAndMigration(browser);
   await openingBattleKeyboard(browser);
   for(const width of [390,1280]){
-   await scratchInvestigation(browser,width);
+   await investigation(browser,width);
    console.log("Scratch evidence, keyboard, rescue, resume and board passed at "+width+"px");
   }
-  await scratchInvestigation(browser,1280,"clues");
+  await investigation(browser,1280,{ritualMethod:"clues"});
+  if(process.env.RICARDO_ALL_CHARACTERS==="1"){
+   for(const profile of Object.values(profiles)){
+    if(profile!==profiles.scratch)await investigation(browser,1280,{profile,ritualMethod:"clues"});
+   }
+  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

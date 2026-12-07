@@ -28,7 +28,7 @@ python3 -m http.server 8317 --bind 127.0.0.1
 node modules/ricardo-rpg/browser-smoke.cjs
 ```
 
-Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls.
+Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls. Set `RICARDO_ALL_CHARACTERS=1` to play the full campaign through each investigator’s personal ending.
 
 ## Where to extend it
 
