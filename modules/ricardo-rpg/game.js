@@ -347,7 +347,7 @@ case "ending":{
   antagonistExtras(s.loc);
   storyActions();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
-  evidenceDesk(s.loc);
+  if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);
   fieldControls(Boolean($("evidence-heading")));
  }
  const actions=$("actions");
