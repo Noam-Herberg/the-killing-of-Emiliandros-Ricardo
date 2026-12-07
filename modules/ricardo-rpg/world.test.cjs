@@ -9,3 +9,9 @@ const saved=JSON.parse(JSON.stringify(s));assert(W.random(s)===W.random(saved),"
 const restored=W.init(partial);
 assert(restored.time===3&&restored.seed===0&&restored.money===0,"partial saves restore defaults without replacing real zeroes");
 assert(Array.isArray(restored.party)&&Array.isArray(restored.events),"partial saves restore collections");
+
+const denFight={...state(),loc:"den",enemy:{name:"Rex Varn"}};
+W.tick(denFight,11);
+assert(!denFight.world.events.includes("viper-transfer"),"the hostage cannot be moved during the den confrontation");
+denFight.enemy=null;denFight.loc="hub";W.tick(denFight);
+assert(denFight.world.events.includes("viper-transfer"),"leave without the hostage and the Vipers can move her");

@@ -38,3 +38,6 @@ assert.equal(disjoint.result.activeId,"scratch");
 const replaced=merge(existing,incoming,{replace:true});
 assert.deepEqual(replaced.replaced,["scratch"]);
 assert.equal(replaced.result.slots.scratch.turn,70);
+
+disk.setItem(KEY,JSON.stringify({version:2,activeId:"scratch",slots:{scratch:{id:"scratch"}}}));
+assert.deepEqual(rack(disk,validate).slots.scratch,old,"a damaged v2 record must not hide the intact v1 slot");

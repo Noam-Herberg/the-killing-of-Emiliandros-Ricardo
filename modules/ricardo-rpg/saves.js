@@ -28,7 +28,7 @@ function rack(storage,validate){
  const raw=parse(storage,KEY);
  if(raw?.version===2){
   const latest=decode(raw,validate);
-  if(latest)return latest;
+  if(latest?.activeId)return latest;
  }
  return decode(parse(storage,LEGACY),validate)||blank();
 }

@@ -28,6 +28,7 @@ const items={
  xeno:["Xenotech ledger","Document","Transactions link Ricardo to the Hand, Hamo and Halicor."],
  "study-cipher":["Field-coded inventory","Document","A list of possessions indexed by old regimental grid references."],
  "study-map":["Regimental campaign map","Object","A map annotated with the field grid used by the Purinan 442nd."],
+ "study-hogan-grid":["Hogan’s remembered field grid","Testimony","You remember how the 442nd shifted its grid around the reserve stores during the Khepra campaign."],
  "pict-location":["Military cache coordinates","Deduction","Matching the inventory and campaign map identifies a sealed locker."],
  pict:["Military pict recording","Object","Footage implicates Hogan in the disposal of Commissar Henrietta's body."],
  "cult-program":["Observatory programme","Document","A reception programme bears the same stylised eye as the signet."],
@@ -39,6 +40,8 @@ const items={
  "ritual-margin":["Tome’s marginal diagram","Document","A scribe has circled the point where the outer marks meet. The line is broken at one station."],
  "ritual-floor":["Broken station in the circle","Observation","One brass station on the outer ring has a loose insulator. Its mark matches the break in the scribe’s diagram."],
  "ritual-counterseal":["A break in the circuit","Deduction","Isolating the loose station could break the circle before the celebrants finish their chant."],
+ "lab-return":["Mechanicus return docket","Document","The docket classifies a shipment received from Ricardo as routine salvage. Its serial prefix is identical to the one in the freight ledger."],
+ "lab-audit":["Mismatched consignment","Deduction","The return docket and the freight ledger give the same shipment two incompatible descriptions. The servitor’s orders could establish which claim Halicor is willing to put on record."],
  "lab-trace":["Servitor command trace","Document","A command record identifies a detonation assignment at Ricardo's hab."],
  "lab-link":["Independent detonation","Deduction","The medical findings and command trace establish two separate events."],
  blast:["Halicor's responsibility","Deduction","Halicor ordered the detonation after Ricardo had already been shot."]
@@ -50,8 +53,10 @@ const recipes=[
  {needs:["records","precinct-order"],out:"precinct-clear"},
  {needs:["tattoo","freight-index"],out:"xeno-location"},
  {needs:["study-cipher","study-map"],out:"pict-location"},
+ {needs:["study-cipher","study-hogan-grid"],out:"pict-location"},
  {needs:["attacked","cult-program"],out:"cult-link"},
  {needs:["cult-fragment","cult-index"],out:"tome-location"},
+ {needs:["xeno","lab-return"],out:"lab-audit"},
  {needs:["body","lab-trace"],out:"lab-link"},
  {needs:["ritual-margin","ritual-floor"],out:"ritual-counterseal"}
 ];
@@ -68,7 +73,10 @@ const challenges={
  ],
  precinct:[{id:"precinct-access",needs:["precinct-official"],evidence:"precinct-clear",reply:"You have the hospital's copy as well? Throne preserve us. If both copies reach an auditor, I will have to explain the discrepancy. I can let you examine the remains under supervision. You will not take the original register.",out:"precinct-access"}],
  cult:[{id:"cult-access",needs:["sana-deal"],evidence:"cult-link",reply:"You have matched a piece of jewellery to our programme. Very industrious. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
- lab:[{id:"lab-account",needs:["labwon"],evidence:"lab-link",reply:"The records establish an independent detonation order. The projectile injury had already occurred; Halicor's operation concealed a murder he did not commit.",out:"blast"}]
+ lab:[
+  {id:"lab-deal",needs:["halicor-ricardo"],evidence:"lab-audit",reply:"The tampering was in the classification, not the crate. I will not submit my research to an Arbites hearing over a false return docket. You may examine the command spool in my presence. Take your evidence about the hab; leave my containment controls to me.",out:"lab-access"},
+  {id:"lab-account",needs:[],any:["labwon","lab-access"],evidence:"lab-link",reply:"The records establish an independent detonation order. The projectile injury had already occurred; Halicor's operation concealed a murder he did not commit.",out:"blast"}
+ ]
 };
 const reactions={
  bar:{
@@ -87,6 +95,8 @@ const reactions={
  },
  lab:{
   "lab-trace":"The trace records the order, not the time Ricardo died. Establish those separately.",
+  xeno:"Halicor: A ledger kept by a smuggler is not an official record. What would you have me compare it with?",
+  "lab-return":"Halicor: That is an ordinary return docket. If you believe it is misclassified, establish which consignment it covers.",
   body:"The medicae findings establish an injury. They do not, on their own, identify who ordered the blast."
  }
 };
@@ -95,7 +105,7 @@ function present(s,loc,id){
  const c=(challenges[loc]||[]).find(x=>x.evidence===id);
  if(!c)return {status:"unrelated",reaction:reactions[loc]?.[id]};
  if(has(s,c.id)||has(s,c.out))return {status:"known"};
- if(!c.needs.every(k=>has(s,k)))return {status:"premature"};
+ if(!c.needs.every(k=>has(s,k))||(c.any&&!c.any.some(k=>has(s,k))))return {status:"premature"};
  if(items[c.out])collect(s,c.out);else s.flags.push(c.out);
  s.flags.push(c.id);
  return {status:"success",challenge:c};

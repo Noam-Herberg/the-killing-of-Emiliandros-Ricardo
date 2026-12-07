@@ -38,7 +38,7 @@ function random(s){const w=init(s);w.seed=(Math.imul(w.seed,1664525)+1013904223)
 function tick(s,n=1){const w=init(s);w.time+=n;const messages=[];function event(id,at,blocked,msg){if(w.time>=at&&!blocked&&!w.events.includes(id)){w.events.push(id);messages.push(msg)}}
 event("hand-transfer",8,has(s,"precinct-access")||has(s,"xeno")||has(s,"handExposed"),"Intercept: the Hand has moved Renzo's remains into a sealed archive.");
 event("viper-warning",9,!has(s,"viperlead")||has(s,"rescued")||w.events.includes("viper-transfer"),"Street report: Viper runners are checking the ration depot exits. The holding site may not stay put.");
-event("viper-transfer",11,has(s,"rescued"),"Street report: the Vipers have relocated their hostage to a guarded depot.");
+event("viper-transfer",11,has(s,"rescued")||(s.loc==="den"&&Boolean(s.enemy)),"Street report: the Vipers have relocated their hostage to a guarded depot.");
 event("cult-fortify",14,has(s,"ritualwon"),"Intercept: the Open Eye has fortified the ritual chamber.");
 event("halicor-purge",17,has(s,"blast")||has(s,"labwon"),"Mechanicus relay: Halicor has purged his local command records; a backup remains on a servitor.");
 return messages}

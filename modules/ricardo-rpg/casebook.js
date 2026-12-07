@@ -44,7 +44,7 @@ function notes(s){
  else
   add("Ricardo’s business","Start with the person who saw who came and went from the bar.");
  if(has("xeno"))
-  add("The freight cache","Ricardo’s ledger names the people he supplied. Halicor can now be located.",has("labwon"));
+  add("The freight cache",has("lab-access")?"Halicor has offered access to the command spool. Look for a record that can be checked against the mortuary findings.":"Ricardo’s ledger names the people he supplied. Halicor can now be located.",has("blast"));
  else if(has("tattoo"))
   add("Renzo’s sleeve","The tattoo looks like an address code. The precinct holds records of the old freight routes.");
  else if(has("records")||has("molly-renzo")||s.id==="cali-hargrove")

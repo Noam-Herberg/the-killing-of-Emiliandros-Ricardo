@@ -2,7 +2,7 @@
 let evidenceSelection=[],evidenceMode="combine",evidenceMessage="",evidenceFilter="";
 function acquire(id,description){if(RicardoEvidence.collect(s,id)){note("Evidence acquired: "+RicardoEvidence.items[id][0]);s.evidenceNotice="Recorded: "+RicardoEvidence.items[id][0]+". "+(description||RicardoEvidence.items[id][2])}}
 function inspectEvidence(id,label,description,requires=[]){if(!has(id)&&requires.every(has))act("Examine · "+label,()=>acquire(id,description),false)}
-const evidenceSpeakers={bar:"Molly",precinct:"Duty securitor",cult:"Sana Vey",lab:"Halicor’s records"};
+const evidenceSpeakers={bar:"Molly",precinct:"Duty securitor",cult:"Sana Vey",lab:"Magos Halicor"};
 function evidenceDesk(loc){
  const available=RicardoEvidence.available(s);
  if(!available.length)return;
@@ -21,10 +21,11 @@ function evidenceDesk(loc){
  controls.className="evidence-controls";
  const canPresent=Boolean(evidenceSpeakers[loc])&&(loc!=="bar"||s.world.molly!=="arrested");
  if(!canPresent)evidenceMode="combine";
+ const analysing=loc==="lab"&&(has("lab-access")||has("labwon"));
  const modeButtons=new Map();
  for(const mode of canPresent?["combine","present"]:["combine"]){
   const b=document.createElement("button");
-  b.textContent=mode==="combine"?"Combine clues":loc==="lab"?"Analyse evidence":"Present to "+evidenceSpeakers[loc];
+  b.textContent=mode==="combine"?"Combine clues":analysing?"Analyse evidence":"Present to "+evidenceSpeakers[loc];
   b.onclick=()=>{
    if(evidenceMode===mode)return;
    evidenceMode=mode;evidenceSelection=[];evidenceMessage="";updateDesk();
@@ -49,14 +50,15 @@ function evidenceDesk(loc){
  evidenceSelection=evidenceSelection.filter(k=>available.some(([id])=>id===k));
  const cards=new Map();
  for(const [id,[title,type,detail]] of available){
+  const shell=document.createElement("article");
+  shell.className="evidence-card-shell";
   const b=document.createElement("button");
   b.className="evidence-card";
-  b.setAttribute("aria-label",title);
-  b.setAttribute("aria-describedby","evidence-detail-"+id);
-  const small=document.createElement("small");small.textContent=type;
-  const name=document.createElement("strong");name.textContent=title;
+  b.textContent=title;
+  b.setAttribute("aria-describedby","evidence-type-"+id+" evidence-detail-"+id);
+  const small=document.createElement("small");small.id="evidence-type-"+id;small.textContent=type;
   const p=document.createElement("span");p.id="evidence-detail-"+id;p.textContent=detail;
-  b.append(small,name,p);
+  shell.append(small,b,p);
   b.onclick=()=>{
    if(evidenceSelection.includes(id))evidenceSelection=evidenceSelection.filter(k=>k!==id);
    else evidenceSelection=[...evidenceSelection,id].slice(evidenceMode==="combine"?-2:-1);
@@ -64,7 +66,7 @@ function evidenceDesk(loc){
    // Update controls in place: rebuilding the desk loses keyboard focus and scroll.
    updateDesk();
   };
-  grid.append(b);cards.set(id,b);
+  grid.append(shell);cards.set(id,{b,shell});
  }
  box.append(grid);
  const selection=document.createElement("p");
@@ -79,13 +81,18 @@ function evidenceDesk(loc){
  result.setAttribute("role","status");
  result.tabIndex=-1;
  box.append(result);
+ const back=document.createElement("button");
+ back.className="evidence-back";
+ back.textContent="Back to scene actions";
+ back.onclick=()=>$("actions").focus();
+ box.append(back);
  function filterCards(){
   const words=evidenceFilter.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let count=0;
-  for(const [id,card] of cards){
+  for(const [id,{shell}] of cards){
    const text=RicardoEvidence.items[id].join(" ").toLowerCase();
-   card.hidden=!words.every(word=>text.includes(word));
-   if(!card.hidden)count++;
+   shell.hidden=!words.every(word=>text.includes(word));
+   if(!shell.hidden)count++;
   }
   searchStatus.textContent=words.length?count+" of "+available.length+" clues":available.length+" "+(available.length===1?"clue":"clues");
  }
@@ -95,13 +102,17 @@ function evidenceDesk(loc){
   const combining=evidenceMode==="combine",limit=combining?2:1;
   hint.textContent=combining
    ?"Select two related clues. Testing a connection doesn’t advance time."
-   :loc==="lab"?"Select one piece of evidence to check against the records."
+   :analysing?"Select one piece of evidence to check against the records."
     :"Select one piece of evidence to put to "+evidenceSpeakers[loc]+".";
   for(const [mode,button] of modeButtons)button.setAttribute("aria-pressed",String(evidenceMode===mode));
-  for(const [id,card] of cards)card.setAttribute("aria-pressed",String(evidenceSelection.includes(id)));
+  for(const [id,{b,shell}] of cards){
+   const pressed=evidenceSelection.includes(id);
+   b.setAttribute("aria-pressed",String(pressed));
+   shell.dataset.selected=String(pressed);
+  }
   const names=evidenceSelection.map(id=>RicardoEvidence.items[id][0]).join(" + ");
   selection.textContent=evidenceSelection.length?evidenceSelection.length+"/"+limit+" selected: "+names:"Nothing selected yet.";
-  submit.textContent=combining?"Test connection":loc==="lab"?"Analyse selected evidence":"Present selected evidence";
+  submit.textContent=combining?"Test connection":analysing?"Analyse selected evidence":"Present selected evidence";
   submit.disabled=evidenceSelection.length!==limit;
   result.textContent=evidenceMessage;
  }
@@ -119,9 +130,9 @@ function evidenceDesk(loc){
    const id=evidenceSelection[0],r=RicardoEvidence.present(s,loc,id);
    if(r.status==="success"){
     const c=r.challenge;
-    RicardoRules.rememberDialogue(s,loc,(loc==="lab"?"[Analyse: ":"[Present: ")+RicardoEvidence.items[id][0]+"]",c.reply,evidenceSpeakers[loc]);
+    RicardoRules.rememberDialogue(s,loc,(analysing?"[Analyse: ":"[Present: ")+RicardoEvidence.items[id][0]+"]",c.reply,analysing?"Command spool":evidenceSpeakers[loc]);
     RicardoWorld.record(s,loc,c.reply,"statement");
-    note(evidenceSpeakers[loc]+": "+c.reply);
+    note((analysing?"Command spool":evidenceSpeakers[loc])+": "+c.reply);
     evidenceMessage=c.reply;
     advance();changed=true;
    }else evidenceMessage=r.status==="known"
@@ -168,6 +179,9 @@ function investigationActions(loc){
  if(loc==="study"){
   inspectEvidence("study-cipher","the coded inventory","The entries use old Guard field references rather than ordinary addresses.");
   inspectEvidence("study-map","the regimental campaign map","The grid annotations match the style of the inventory. Ricardo has circled a handful of reference points.");
+  if(s.id==="hogan-reams"&&has("study-cipher")&&!has("study-hogan-grid"))
+   act("Reconstruct the 442nd’s old field grid",()=>acquire("study-hogan-grid",
+    "Supply taught you to offset each reference one square west of the stated grid. Ricardo kept using the trick after Khepra."),false);
   if(has("pict-location")&&!has("pict"))act("Open the identified military locker",()=>acquire("pict","A sealed locker contains campaign trophies and a pict recording of Commissar Henrietta's death."));
  }
  if(loc==="cult"){
@@ -176,7 +190,9 @@ function investigationActions(loc){
   inspectEvidence("cult-index","the antiquities catalogue","An annotation links the repeated reference to a repository.",["cult-access"]);
   if(has("tome-location")&&!has("tome"))act("Search the hidden repository",()=>acquire("tome","The Mortis Abomina lies wrapped in a cloth marked with protective devotional seals."));
  }
- if(loc==="lab"&&has("labwon")){
+ if(loc==="lab"&&has("halicor-ricardo")&&!has("labwon")&&!has("lab-access"))
+  inspectEvidence("lab-return","the return docket on the cogitator","The docket calls the shipment routine salvage. The characters in the margin look like a freight serial.");
+ if(loc==="lab"&&(has("labwon")||has("lab-access"))){
   const purged=s.world.events.includes("halicor-purge");
   inspectEvidence("lab-trace",purged?"the servitor’s backup spool":"the servitor command archive",
    purged?"Halicor wiped the local archive, but a servitor retained the execution order in its offline spool.":"A recovered command trace links Halicor to the detonation order.");
@@ -202,6 +218,11 @@ function vipersChapter(){
    if(RicardoWorld.spend(s,plan.bribe))release("The guard takes your thrones. She is waiting outside before he has finished counting.");
   });
   else proseBlock($("scene"),["The watch will take "+plan.bribe+" thrones to look the other way. You can still find another way in."],"hint");
+  if(s.id==="scratch"&&scouted&&has("bar-token"))
+   act("Call in an old favour with the watch · Fel",()=>{
+    if(test("Fel",moved?28:45))release("The guard recognises you. You put the old tally token down and tell him to call the debt square. He unlocks the side door without looking back.");
+    else {note("The watch recognises you, but that makes him less willing to risk Rex’s attention.");fight("Viper Ganger","assets/NPCs/Viper.png",plan.guard,"bar","rescued");}
+   });
   act("Slip past the guard · Ag",()=>{
    if(test("Ag",plan.stealth))release("You get her through the side door without raising the alarm.");
    else fight("Viper Ganger","assets/NPCs/Viper.png",plan.guard,"bar","rescued");

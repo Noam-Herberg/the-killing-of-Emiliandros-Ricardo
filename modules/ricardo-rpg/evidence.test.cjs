@@ -23,3 +23,15 @@ assert(!s.flags.includes("obscura"));
 for(const recipe of E.recipes){s=fresh();for(const id of recipe.needs)E.collect(s,id);assert.equal(E.combine(s,...recipe.needs).status,"success");assert(s.flags.includes(recipe.out));}
 s=fresh();E.collect(s,"pict");s.flags.push("pictdestroyed");assert(!E.available(s).some(([id])=>id==="pict"));
 console.log("Evidence regression checks passed");
+
+s=fresh();
+for(const key of ["xeno","lab-return","body","lab-trace"])E.collect(s,key);
+assert.equal(E.combine(s,"xeno","lab-return").status,"success");
+assert.equal(E.combine(s,"body","lab-trace").status,"success");
+assert.equal(E.present(s,"lab","lab-link").status,"premature");
+assert.equal(E.present(s,"lab","lab-audit").status,"premature");
+s.flags.push("halicor-ricardo");
+assert.equal(E.present(s,"lab","lab-audit").status,"success");
+assert(s.flags.includes("lab-access"));
+assert(!s.flags.includes("labwon"));
+assert.equal(E.present(s,"lab","lab-link").status,"success");
