@@ -272,6 +272,21 @@ function storyActions(){
  }
 }
 
+function dispatchPanel(){
+ const pending=RicardoDispatch.pending(s);
+ if(!pending.length)return;
+ const section=document.createElement("section");section.className="evidence-desk";
+ const h=document.createElement("h3");h.textContent="Incoming correspondence";section.append(h);
+ for(const l of pending){
+  const d=document.createElement("details");const summary=document.createElement("summary");summary.textContent=l.title+" · "+l.sender;d.append(summary);
+  proseBlock(d,[RicardoDispatch.message(s,l)],"dialogue");
+  const options=document.createElement("div");options.className="actions";
+  l.answers.forEach((answer,i)=>{const b=document.createElement("button");b.textContent=answer;b.onclick=()=>takeAction(()=>{const result=RicardoDispatch.respond(s,l.id,i);if(!result)return;RicardoWorld.record(s,result.sender,result.text,"correspondence");RicardoWorld.record(s,result.sender,result.reply,"response");note(result.reply);},false);options.append(b);});
+  d.append(options);section.append(d);
+ }
+ $("scene").append(section);
+}
+
 function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
@@ -345,6 +360,7 @@ case "ending":{
  if(s.loc!=="ending"&&(s.loc!=="mortuary"||has("prologue-read")||has("attacked"))){
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))investigationActions(s.loc);
   antagonistExtras(s.loc);
+  if(s.loc!=="mortuary"&&s.loc!=="board")dispatchPanel();
   storyActions();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);
