@@ -42,8 +42,8 @@ event("viper-transfer",11,has(s,"rescued")||(s.loc==="den"&&Boolean(s.enemy)),ha
 event("cult-fortify",14,has(s,"ritualwon"),has(s,"tome")?"Intercept: the ritual chamber has been fortified.":"");
 event("halicor-purge",17,has(s,"blast")||has(s,"labwon"),has(s,"halicor-ricardo")?"Mechanicus relay: the local command records are gone. Check the servitor’s spool.":"");
 return messages}
-function location(s,id){const w=init(s);if(w.party.includes(id))return s.loc;if(w.time<5)return "hub";return cast[id].home==="lab"?"study":cast[id].home==="den"?"bar":cast[id].home}
-function recruit(s,id){const w=init(s);if(!cast[id]||id===s.id||w.party.includes(id)||w.party.length>=2||location(s,id)!==s.loc||(w.relations[id]||0)<0)return false;w.party.push(id);w.relations[id]=1;return true}
+function location(s,id){const w=init(s);if(typeof RicardoCompanions!=="undefined")return RicardoCompanions.place(s,id);if(w.party.includes(id))return s.loc;if(w.time<5)return "hub";return cast[id].home==="lab"?"study":cast[id].home==="den"?"bar":cast[id].home}
+function recruit(s,id){const w=init(s);if(typeof RicardoCompanions!=="undefined"&&(!RicardoCompanions.eligible(s,id)||!has(s,"companion-offer-"+id)))return false;if(!cast[id]||id===s.id||w.party.includes(id)||w.party.length>=2||location(s,id)!==s.loc||(w.relations[id]||0)<0)return false;w.party.push(id);w.relations[id]=1;return true}
 function dismiss(s,id){const w=init(s);w.party=w.party.filter(x=>x!==id)}
 function bonus(s,stat){return init(s).party.some(id=>cast[id].skill===stat)?10:0}
 function record(s,loc,claim,kind="claim"){const w=init(s),name=witnesses[loc]?.name||loc;if(!w.testimony.some(t=>t.name===name&&t.claim===claim))w.testimony.push({name,claim,kind,time:w.time})}
