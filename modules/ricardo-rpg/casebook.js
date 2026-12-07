@@ -2,6 +2,9 @@
 (function(root){
 "use strict";
 const locations=[
+ {id:"works",name:"Manufactorum canteen",x:8,y:35},
+ {id:"market",name:"Underhive market",x:37,y:88},
+ {id:"barracks",name:"442nd quarters",x:61,y:9},
  {id:"hab",name:"Ricardo’s hab unit",x:23,y:21},
  {id:"bar",name:"Ricardo's bar",x:22,y:47},
  {id:"precinct",name:"Precinct archive",x:74,y:24},
@@ -14,6 +17,7 @@ const locations=[
 function knownLocations(s){
  const has=id=>s.flags.includes(id);
  const known={
+  works:has("molly-work")||has("bar-ledger"),market:has("tattoo")||has("bar-obscura"),barracks:s.id==="hogan-reams"||has("study-cipher"),
   hab:has("attacked")||has("hab-visited"),bar:true,study:true,
   precinct:s.id==="cali-hargrove"||["records","molly-renzo","precinct-official","precinct-access","xeno"].some(has),
   cult:["hab-invite","observatory-known","sana-deal","cult-access","tome"].some(has),
@@ -34,6 +38,9 @@ function notes(s){
   add("Visit the hab unit",has("hab-break")||has("hab-service")?"Compare the damage with the maintenance record on the landing.":"The public bulletin can only tell you what was filed. Look at the scene yourself.");
  if(has("bar-alibi")&&has("hab-witness")&&!has("alibi-cracked")&&!has("confession"))add("A witness contradicts Molly","The stack warden’s account places Molly away from the bar. Revisit her testimony.");
  if(has("alibi-cracked")&&!has("confession"))add("Molly’s missing interval","She has admitted leaving the bar, but has not explained why. This does not establish guilt.");
+ if(has("molly-work")&&!has("bar-obscura")&&!has("works-account"))add("The service gate","The manufactorum timekeeper may remember the Captain’s runners.");
+ if(has("tattoo")&&!has("xeno"))add("Old freight routes","The underhive market may have records of the disused bays.");
+ if(has("study-cipher")&&!has("pict"))add("Regimental notation","The 442nd’s quarters may hold a supply chart.");
  if(has("confession"))
   add("Molly’s account","You have a statement about what happened. Review it against the rest of the case.",true);
  else if(has("den-proof"))
