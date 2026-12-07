@@ -19,7 +19,7 @@ function combat(){
  grid.setAttribute("role","group");grid.setAttribute("aria-label","Tactical battlefield");
  grid.tabIndex=0;
  const playerTokens={"hogan-reams":"Captain_Hogan_Reams","hammer":"Hammer","mariana-0490":"Mariana_0490","scratch":"Scratch","ehira-quihaj":"Ehira_Quihaj","cali-hargrove":"Secutor_Cali_Hargrove"};
- const enemies={"Open Eye Cultist":"Open_Eye_Cultist","Rex Varn":"Rex_Varn","Viper Ganger":"Viper_Ganger","Magos Halicor":"Magos_Halicor","Open Eye ritual guard":"Open_Eye_Cultist"};
+ const enemies={"Halicor Servitor":"Halicor_Servitor","Open Eye Cultist":"Open_Eye_Cultist","Rex Varn":"Rex_Varn","Viper Ganger":"Viper_Ganger","Magos Halicor":"Magos_Halicor","Open Eye ritual guard":"Open_Eye_Cultist"};
  function response(){
   if(range()>foe.range){
    if(e.x!==e.px)e.x+=Math.sign(e.px-e.x);else if(e.y!==e.py)e.y+=Math.sign(e.py-e.y);
