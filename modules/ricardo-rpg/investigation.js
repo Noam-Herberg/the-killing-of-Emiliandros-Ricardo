@@ -225,34 +225,34 @@ function investigationActions(loc){
 function vipersChapter(){
  const moved=s.world.events.includes("viper-transfer"),scouted=has("den-scouted")||has("works-help"),rescued=has("rescued");
  const plan=RicardoRules.viperApproach({moved,scouted});
- const description=rescued?"The holding room is empty. Nobody has come to put the chain back on the door."
-  :moved?"The ration depot is empty. Fresh boot prints and a length of chain lead to a second shutter further down the service road. Two voices argue inside over whose watch it was."
-  :"A white serpent flakes off the shutter behind the ration depot. Inside, a water pipe rattles in short bursts. Someone is keeping time by hitting it against the wall.";
- scene(moved?"Viper depot":"Viper den",description,"assets/NPCs/Rex.png");
- if(!rescued){
-  const release=(text)=>{clue("rescued",text);go("bar");};
-  if(!scouted)act("Watch the shutter from the service road",()=>{
-   flag("den-scouted");note(moved?"A dosimeter alarm pulls the guards away from the side door for a few seconds at a time.":"A ration servitor uses a side door. The sentry never looks up when it passes.");
-  },false);
-  else proseBlock($("scene"),[moved?"Wait for the dosimeter alarm and there’s a short window at the side door.":"The guard ignores the side door when the ration servitor comes through."],"hint");
-  if(s.world.money>=plan.bribe)act("Buy a guard’s cooperation · "+plan.bribe+" thrones",()=>{
-   if(RicardoWorld.spend(s,plan.bribe))release("The guard takes your thrones. She is waiting outside before he has finished counting.");
-  });
-  else proseBlock($("scene"),["The watch will take "+plan.bribe+" thrones to look the other way. You can still find another way in."],"hint");
-  if(s.id==="scratch"&&scouted&&has("bar-token"))
-   act("Call in an old favour with the watch · Fel",()=>{
-    if(test("Fel",moved?28:45))release("The guard recognises you. You put the old tally token down and tell him to call the debt square. He unlocks the side door without looking back.");
-    else {note("The watch recognises you, but that makes him less willing to risk Rex’s attention.");fight("Viper Ganger","assets/NPCs/Viper.png",plan.guard,"bar","rescued");}
-   });
-  act("Slip past the guard · Ag",()=>{
-   if(test("Ag",plan.stealth))release("You get her through the side door without raising the alarm.");
-   else fight("Viper Ganger","assets/NPCs/Viper.png",plan.guard,"bar","rescued");
-  });
-  act("Demand Rex release her",()=>fight("Rex Varn","assets/NPCs/Rex.png",plan.rex,"bar","rescued"));
+ if(rescued){scene("Viper holding site","The holding room is empty. Nobody has come to put the chain back on the door.");act("Return to hive",()=>go("hub"));return;}
+ if(!has("den-entered")){
+  scene(moved?"Viper depot":"Viper den",moved?"The original depot stands empty. Fresh boot prints lead towards a second shutter. A ganger stands watch.":"A white serpent flakes off the shutter behind the ration depot. A ganger is checking ration containers. Beyond him, a water pipe rattles in short bursts.","assets/NPCs/Viper.png");
+  recallDialogue("den","","Lookout");
+  if(!has("den-lookout"))act("Speak to the lookout",()=>villainTalk("den","den-lookout","Lookout","Who runs this place?","Nobody gets in without Rex's word. Don't look at me like that. Last bloke who let someone through spent a week eating through a straw."),false);
+  if(!has("den-scouted"))act("Watch the shutter from the service road",()=>{flag("den-scouted");note("The watch periodically leaves the side entrance unattended.");},false);
+  if(scouted||has("den-lookout")){
+   if(s.world.money>=plan.bribe)act("Buy a guard’s cooperation · "+plan.bribe+" thrones",()=>{if(RicardoWorld.spend(s,plan.bribe)){flag("den-entered");note("The guard opens the side door, but warns that the prisoner is in a locked room deeper inside.");}});
+   if(s.id==="scratch"&&scouted&&has("bar-token"))act("Call in an old favour with the watch · Fel",()=>{if(test("Fel",moved?28:45)){flag("den-entered");note("The guard lets you through, settling an old debt.");}else fight("Viper Ganger","assets/NPCs/Viper.png",plan.guard,"den","den-entered");});
+   act("Slip past the guard · Ag",()=>{if(test("Ag",plan.stealth))flag("den-entered");else fight("Viper Ganger","assets/NPCs/Viper.png",plan.guard,"den","den-entered");});
+  }
+ }else if(!has("den-cell-found")){
+  scene("Inside the Viper depot","The passage smells of damp cloth and obscura. A ledger hangs beside a rack of ration tins. Behind one of several locked shutters, someone taps three times on a pipe.");
+  if(!has("den-roster"))act("Examine the watch roster",()=>{flag("den-roster");note("The roster lists a separate watch for the rear holding room. A key is signed out to the shift boss.");},false);
+  if(!has("den-voice"))act("Listen at the shutters",()=>{flag("den-voice");note("A woman answers when you mention Molly. She begs you not to leave her here.");},false);
+  if(has("den-roster")&&has("den-voice"))act("Locate the rear holding room",()=>flag("den-cell-found"),false);
+ }else{
+  scene("The rear holding room",has("den-rex-met")?"Rex stands between you and the locked shutter. His smile has disappeared.":"A broad man in armoured leathers steps out of the adjoining office. He has the key on a chain around his wrist. The woman behind the shutter falls silent.", "assets/NPCs/Rex.png");
+  recallDialogue("den","","Rex Varn");
+  if(!has("den-rex-met"))act("Address the man with the key",()=>villainTalk("den","den-rex-met","Rex Varn",voice(s.id,"rex","Release the captive."),"You people come down here with your badges and your fine talk and think the world owes you a favour. Ricardo understood the arrangement until he decided he was too grand for it. The girl stays where she is until I decide otherwise. Now tell me why I shouldn't put you in the next room."),false);
+  if(has("den-rex-met")){
+   if(!has("den-rex-threat"))act("Ask why Ricardo’s arrangement broke down",()=>villainTalk("den","den-rex-threat","Rex Varn","What did Ricardo do to you?","He thought he could walk away from a business we built together. Left my runners hungry and my creditors knocking. I made sure the people who worked for him understood what loyalty meant. That's all you need to know."),false);
+   if(has("den-rex-threat")||has("works-help"))act("Distract Rex and reach the shutter · Ag",()=>{if(test("Ag",plan.stealth)){clue("rescued","You get the captive out through the service passage.");go("bar");}else fight("Rex Varn","assets/NPCs/Rex.png",plan.rex,"bar","rescued");});
+   act("Demand Rex release her",()=>fight("Rex Varn","assets/NPCs/Rex.png",plan.rex,"bar","rescued"));
+  }
  }
  act("Return to hive",()=>go("hub"));
 }
-
 
 function ritualChapter(){
  const done=has("ritualwon"),fortified=has("cult-alert")||s.world.events.includes("cult-fortify");
@@ -262,6 +262,8 @@ function ritualChapter(){
   :"Above the celebrants, a mechanical heaven turns. Inandara Vey has stopped reading from the lectern. She knows the next words by heart. A guard studies the main stair, but the outer ring passes close to the gallery where you stand.",
   "assets/NPCs/Inandara.png");
  if(!done){
+  if(!has("ritual-inandara"))act("Listen to the woman at the lectern",()=>villainTalk("ritual","ritual-inandara","Inandara Vey",voice(s.id,"inandara","What are you doing?"),"You have come a very long way to interrupt a prayer. The Imperium promises its faithful that suffering has a purpose. We offer something rather more tangible. My sister believes our guests deserve an explanation. I believe they deserve a revelation. Stand aside and you may witness it."),false);
+  recallDialogue("ritual","","Inandara Vey");
   if(fortified)proseBlock($("scene"),["The celebrants have posted extra watchers. The main stair will be the hard way in."],"hint");
   inspectEvidence("ritual-margin","the diagram in the tome’s margin","The scribe’s diagram shows a point where the outer ring is supposed to break.");
   inspectEvidence("ritual-floor","the outer ring from the gallery","A brass station matches the break in the drawing. Its insulator is loose enough to lift.");
