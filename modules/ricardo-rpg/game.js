@@ -154,8 +154,9 @@ function interview(loc){
   if(loc==="precinct"&&!has("precinct-official")&&t.id!=="precinct-official")continue;
   if(loc==="cult"&&!has("sana-deal")&&t.id!=="sana-deal")continue;
   if(t.id==="sana-door"&&!has("tome"))continue;
-  act(t.q,()=>{
-   RicardoRules.rememberDialogue(s,loc,t.q,t.a,d.speaker);
+  const question=voice(s.id,t.id,t.q);
+  act(question,()=>{
+   RicardoRules.rememberDialogue(s,loc,question,t.a,d.speaker);
    flag(t.id);if(t.evidence)s.clues.push(t.evidence);if(t.unlock)flag(t.unlock);
    RicardoWorld.record(s,loc,t.a,"statement");note(d.speaker+": "+t.a);
   });
@@ -271,7 +272,7 @@ function storyActions(){
  }
 }
 
-function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
+function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
 switch(s.loc){
@@ -294,7 +295,7 @@ case "hub":
  caseNotes($("scene"));
  break;
 case "bar":scene("Ricardo's bar",s.world.molly==="arrested"?"The shutters behind the bar are closed. Molly has been taken into custody; her statement remains in your journal.":"The air is thick with lho smoke and the sour smell of recyc. A defaced devotional print of the Emperor hangs beside a row of amasec bottles. Ricardo’s usual booth is empty. Molly watches you approach, one hand resting on the counter.","assets/NPCs/Molly.png");
-if(s.world.molly!=="arrested"&&!has("confession")){interview("bar");if(has("molly-work")&&!has("bar-alibi"))act("Ask where she was on the night of the explosion",()=>{const a="Here, behind this counter. The shift was almost over when word came down from the mid-hive. I did not see the Captain that night. You can ask anyone who was drinking here.";acquire("bar-alibi");RicardoRules.rememberDialogue(s,"bar","Where were you that night?",a,"Molly");RicardoWorld.record(s,"bar",a);note("Molly: "+a)})}else if(s.world.molly!=="arrested")recallDialogue("bar","Molly sits with her hands wrapped around an untouched cup. She has told you what happened. Now she waits to learn what you intend to do about it.","Molly");
+if(s.world.molly!=="arrested"&&!has("confession")){interview("bar");if(has("molly-work")&&!has("bar-alibi"))act(voice(s.id,"alibi","Ask where she was on the night of the explosion"),()=>{const a="Here, behind this counter. The shift was almost over when word came down from the mid-hive. I did not see the Captain that night. You can ask anyone who was drinking here.";acquire("bar-alibi");RicardoRules.rememberDialogue(s,"bar",voice(s.id,"alibi","Where were you that night?"),a,"Molly");RicardoWorld.record(s,"bar",a);note("Molly: "+a)})}else if(s.world.molly!=="arrested")recallDialogue("bar","Molly sits with her hands wrapped around an untouched cup. She has told you what happened. Now she waits to learn what you intend to do about it.","Molly");
 if(has("confession")&&s.world.molly==="free"){decision("protect-molly","Protect Molly from the Vipers","Molly will stay out of custody for now. She’ll give evidence if you keep her sister safe.",()=>{s.world.molly="protected";note("Molly agrees to testify if her sister is kept safe.");});decision("arrest-molly","Hand Molly over to independent investigators","Her testimony will be preserved, but you won’t be able to question her at the bar again.",()=>{s.world.molly="arrested";note("Molly is taken into custody. Her testimony is preserved.");});}act("Return to hive",()=>go("hub"));break;
 case "den":vipersChapter();break;
 case "precinct":scene("Precinct archive",s.world.events.includes("hand-transfer")
@@ -303,9 +304,10 @@ case "precinct":scene("Precinct archive",s.world.events.includes("hand-transfer"
 interview("precinct");act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
-case "cult":scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
+case "cult":if(antagonistPrelude("cult"))break;scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
 interview("cult");act("Return to hive",()=>go("hub"));break;
 case "lab":
+ if(antagonistPrelude("lab"))break;
  scene("Halicor's laboratory",has("labwon")
   ?"The sanctum has fallen quiet. Damaged machinery clicks as its remaining power drains away. Halicor’s records and the Vault await your decision."
   :has("lab-access")
@@ -341,7 +343,8 @@ case "ending":{
 }
  if(!["mortuary","hab","board","ending"].includes(s.loc))localPeople();
  if(s.loc!=="ending"&&(s.loc!=="mortuary"||has("prologue-read")||has("attacked"))){
-  investigationActions(s.loc);
+  if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))investigationActions(s.loc);
+  antagonistExtras(s.loc);
   storyActions();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   evidenceDesk(s.loc);
