@@ -48,7 +48,7 @@ function notes(s){
  else if(has("rescued"))
   add("The freed captive","Molly’s sister is safe. Find out what she heard while she was held.");
  else if(has("viperlead"))
-  add("The missing sister","Molly gave you a location. The Vipers may move her if you wait.");
+  add("The missing sister",has("den-cell-found")?"The prisoner is behind the rear shutter. The shift boss has the key.":has("den-entered")?"Search the depot and locate the captive before confronting the shift boss.":"Molly gave you a location. Observe the watch and find a way inside.");
  else if(has("bar-obscura"))
   add("What Molly is holding back","Molly admitted the dispute with Rex but stopped short of explaining the threat. What else is within reach at the bar?");
  else if(has("bar-ledger")&&has("bar-token"))
@@ -57,6 +57,8 @@ function notes(s){
   add("Ricardo’s business","Molly described the runners who used to settle up. Look around the bar for what they left behind.");
  else
   add("Ricardo’s business","Start with the person who saw who came and went from the bar.");
+ if(has("hand-shadow")&&!has("dieter-warning"))add("Official intimidation","The patrol at the precinct is acting on a special instruction. Find out who issued it.");
+ if(has("dieter-warning")&&has("xeno")&&!has("dieter-exposed")&&!has("xenodestroyed")&&!has("xenosecured"))add("The officer behind the warnings","The freight ledger may give you leverage over Voss.");
  if(has("xeno"))
   add("The freight cache",has("lab-access")?"Halicor has offered access to the command spool. Look for a record that can be checked against the mortuary findings.":"Ricardo’s ledger names the people he supplied. Halicor can now be located.",has("blast"));
  else if(has("tattoo"))
