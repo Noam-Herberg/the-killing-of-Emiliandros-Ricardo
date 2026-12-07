@@ -2,6 +2,8 @@
 (function(root){
 "use strict";
 const items={
+ "hab-witness":["Stack warden’s account","Testimony","The warden remembers Molly leaving Ricardo’s landing before the alarm. She recognised her from earlier deliveries."],
+
  bulletin:["Official incident bulletin","Document","The hab explosion was attributed to a ruptured gas line."],
  "hab-break":["Blast confined to one unit","Observation","The neighbouring units still stand. The damage is concentrated on Ricardo’s rooms, not where the official bulletin put it."],
  "hab-service":["Unaffected supply line","Observation","A maintenance servitor recorded a working supply line just after the explosion. The unit’s fire brought the servitor to the landing, not a fault in the line."],
@@ -73,6 +75,8 @@ function combine(s,a,b){if(a===b||!available(s).some(([k])=>k===a)||!available(s
 // Store every source as a flag. The desk is a view onto unfinished work, not a
 // second inventory. Archived sources still support the board and old saves.
 const fieldUses={
+ "hab-witness":s=>!has(s,"alibi-cracked")&&!has(s,"confession"),
+ records:s=>!has(s,"transfer-cracked")&& !has(s,"xeno"),
  visitors:s=>s.id==="ehira-quihaj"&&!has(s,"molly-ehira")&&!has(s,"confession"),
  "hab-invite":s=>!has(s,"sana-deal")&&!has(s,"cult-access"),
  "hab-deliberate":s=>!has(s,"hab-acknowledged")&&!has(s,"blast"),
