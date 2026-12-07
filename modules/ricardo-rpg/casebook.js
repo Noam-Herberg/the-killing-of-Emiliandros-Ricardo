@@ -32,6 +32,8 @@ function notes(s){
   add("The hab was targeted",has("hab-acknowledged")?"The duty securitor confirmed the original report was altered.":"The scene rules out an accident. That tells you nothing yet about who was responsible.",true);
  else if(has("attacked"))
   add("Visit the hab unit",has("hab-break")||has("hab-service")?"Compare the damage with the maintenance record on the landing.":"The public bulletin can only tell you what was filed. Look at the scene yourself.");
+ if(has("bar-alibi")&&has("hab-witness")&&!has("alibi-cracked")&&!has("confession"))add("A witness contradicts Molly","The stack warden’s account places Molly away from the bar. Revisit her testimony.");
+ if(has("alibi-cracked")&&!has("confession"))add("Molly’s missing interval","She has admitted leaving the bar, but has not explained why. This does not establish guilt.");
  if(has("confession"))
   add("Molly’s account","You have a statement about what happened. Review it against the rest of the case.",true);
  else if(has("den-proof"))
