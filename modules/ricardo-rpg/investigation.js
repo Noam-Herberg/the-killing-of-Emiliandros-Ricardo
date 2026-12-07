@@ -223,7 +223,7 @@ function investigationActions(loc){
 
 // The trail changes under faction pressure without turning into a dead end.
 function vipersChapter(){
- const moved=s.world.events.includes("viper-transfer"),scouted=has("den-scouted"),rescued=has("rescued");
+ const moved=s.world.events.includes("viper-transfer"),scouted=has("den-scouted")||has("works-help"),rescued=has("rescued");
  const plan=RicardoRules.viperApproach({moved,scouted});
  const description=rescued?"The holding room is empty. Nobody has come to put the chain back on the door."
   :moved?"The ration depot is empty. Fresh boot prints and a length of chain lead to a second shutter further down the service road. Two voices argue inside over whose watch it was."
