@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict"),D=require("./dispatch.js");
+const state=(id,flags=[])=>({id,flags});
+let s=state("cali-hargrove",["precinct-official"]);assert.equal(D.pending(s).length,0);
+s.flags.push("attacked");assert.equal(D.pending(s).length,1);assert(D.message(s,D.pending(s)[0]).includes("Hargrove"));
+assert.equal(D.respond(s,"official-warning",9),null);assert(D.respond(s,"official-warning",1));assert.equal(D.pending(s).length,0);assert.equal(D.respond(s,"official-warning",0),null);
+s=state("scratch",["attacked","bar-obscura"]);assert(D.message(s,D.pending(s)[0]).includes("Old debts"));s.flags.push("rescued");assert(!D.pending(s).some(l=>l.id==="street-warning"));
+s=state("mariana-0490",["attacked","lab-annex"]);assert(D.message(s,D.pending(s)[0]).includes("0490"));s.flags.push("vault");assert.equal(D.pending(s).length,0);
+s=state("ehira-quihaj",["attacked","cult-agent"]);assert(D.pending(s).some(l=>l.id==="salon-invite"));s.flags.push("sana-introduced");assert.equal(D.pending(s).length,0);
+s=state("hammer",["attacked","xeno"]);assert(!D.pending(s).some(l=>l.id==="dieter-followup"));s.flags.push("dieter-warning");assert(D.pending(s).some(l=>l.id==="dieter-followup"));
+console.log("Dispatch regression checks passed");
