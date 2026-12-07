@@ -11,6 +11,7 @@ function habChapter(){
    RicardoWorld.record(s,"Stack warden",line,"statement");note("Stack warden: "+line);
   },false);
  }
+ if(has("hab-landlady")&&!has("hab-witness"))act("Ask whether anyone left Ricardo’s rooms before the alarm",()=>{acquire("hab-witness");const line="The woman who runs his bar came down the landing before the alarm. I recognised her from the deliveries. She was in a hurry. I thought nothing of it at the time.";RicardoRules.rememberDialogue(s,"hab","Did you see anyone leave?",line,"Stack warden");RicardoWorld.record(s,"Stack warden",line,"statement");},false);
  recallDialogue("hab","","Stack warden");
  inspectEvidence("hab-break","the ruined doorway","The destruction stops at the edge of Ricardo’s rooms. The other units’ doors are scorched, but their frames are still square.");
  inspectEvidence("hab-service","the maintenance servitor’s record","The service log puts the supply line in working order just after the reported blast.");
