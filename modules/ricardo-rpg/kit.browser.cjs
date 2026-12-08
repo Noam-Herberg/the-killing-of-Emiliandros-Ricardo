@@ -42,7 +42,7 @@ const url=new URL("modules/ricardo-rpg/index.html",(process.env.BASE_URL||"http:
    assert.equal((await save()).med,2);assert.equal((await save()).world.money,20);
    await p.reload();await resume();assert.equal(await b("Sell your glow-globes for 7 thrones").count(),0);
    await p.getByText("Equipment",{exact:true}).click();
-   assert(await p.getByText("Glow-globes · spent",{exact:true}).isVisible());
+   await p.getByText("Glow-globes · spent",{exact:true}).waitFor({state:"visible"});
    assert.deepEqual(errors,[]);await context.close();
   }
   {
