@@ -125,7 +125,7 @@ function go(loc){crossSelection=null;
 }
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
 function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img){const i=document.createElement("img");i.decoding="async";i.src=asset+img;i.alt="";i.className=hero?"hero":"portrait";e.append(i)}const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
-function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward,x:4,y:2,px:0,py:2};note((name==="Open Eye Cultist"&&!has("cult-access")?"The mortuary intruder":name)+" attacks!")}
+function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward,x:4,y:2,px:0,py:2};note((name==="Open Eye Cultist"&&!has("cult-access")?"The mortuary intruder":name==="Halicor Servitor"?"The annex sentry":name)+" attacks!")}
 function heal(){s.med--;s.hp=Math.min(sheet().meta.wounds,s.hp+5);note("Wounds treated.")}
 function recallDialogue(loc,fallback,speaker){
  const history=RicardoRules.dialogueHistory(s,loc);
@@ -254,9 +254,9 @@ function localPeople(){
     proseBlock(panel,[c.name+": "+p.answer],"dialogue");
     if((w.relations[id]||0)<0)proseBlock(panel,["They are unwilling to work with you after your earlier decisions."],"hint");
     else if(RicardoCompanions.ready(s,id)){
-     if(!has("companion-offer-"+id))talk("Discuss working together",()=>{flag("companion-offer-"+id);RicardoWorld.record(s,c.name,p.offer,"statement");note(c.name+": "+p.offer);});
+     if(!has("companion-offer-"+id))companionTerms(id,talk);
      else{
-      proseBlock(panel,[c.name+": "+p.offer],"dialogue");
+      proseBlock(panel,[c.name+": "+(RicardoCompanionScenes.agreement(s,id)?.reply||p.offer)],"dialogue");
       if(RicardoCompanions.eligible(s,id))talk("Invite "+c.name+" to join",()=>{if(RicardoWorld.recruit(s,id)){RicardoWorld.record(s,c.name,p.join,"statement");note(c.name+": "+p.join);}});
       else if(w.party.length>=2)proseBlock(panel,["Your party is full. You can dismiss a companion at the transit concourse."],"hint");
      }
@@ -360,9 +360,14 @@ case "bar":scene("Ricardo's bar",s.world.molly==="arrested"?"The shutters behind
 if(s.world.molly!=="arrested"&&!has("confession")){interview("bar");if(has("molly-work")&&!has("bar-alibi"))act(voice(s.id,"alibi","Ask where she was on the night of the explosion"),()=>{const a="Here, behind this counter. The shift was almost over when word came down from the mid-hive. I did not see the Captain that night. You can ask anyone who was drinking here.";acquire("bar-alibi");RicardoRules.rememberDialogue(s,"bar",voice(s.id,"alibi","Where were you that night?"),a,"Molly");RicardoWorld.record(s,"bar",a);note("Molly: "+a)})}else if(s.world.molly!=="arrested")recallDialogue("bar","Molly sits with her hands wrapped around an untouched cup. She has told you what happened. Now she waits to learn what you intend to do about it.","Molly");
 if(has("confession")&&s.world.molly==="free"){decision("protect-molly","Protect Molly from the Vipers","Molly will stay out of custody for now. She’ll give evidence if you keep her sister safe.",()=>{s.world.molly="protected";note("Molly agrees to testify if her sister is kept safe.");});decision("arrest-molly","Hand Molly over to independent investigators","Her testimony will be preserved, but you won’t be able to question her at the bar again.",()=>{s.world.molly="arrested";note("Molly is taken into custody. Her testimony is preserved.");});}act("Return to hive",()=>go("hub"));break;
 case "den":vipersChapter();break;
-case "precinct":scene("Precinct archive",s.world.events.includes("hand-transfer")
- ?"A red seal has been placed over Renzo’s old intake entry. Beyond the grille, a second securitor checks names against an annex transfer list. The original requisition is still posted on the public board. Whoever moved the remains hasn’t destroyed the paper trail."
- :"You arrive at Precinct Fortress Axi, a squat bastion behind armoured checkpoints. Servo-skulls observe the petitioners. The original requisition and the mortuary register cannot both be complete.","assets/NPCs/Enforcer.png");
+case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
+ ?"The clerk’s signed correction is pinned beside the requisition. The queue leaves a conspicuous gap in front of that grille."
+ :has("precinct-clerk-shielded")
+  ?"The clerk does not look up. An unmarked escort slip slides under the grille, face down."
+  :has("precinct-side-grille")?"Away from the queue, the clerk sits at a narrow side grille. There is an empty place on the wall where a shift roster used to hang."
+  :s.world.events.includes("hand-transfer")
+   ?"A second securitor checks names against an annex transfer list. Renzo’s line carries a red seal. The original requisition is still on the public board."
+   :"You arrive at Precinct Fortress Axi. Servo-skulls observe the petitioners. At the grille, a clerk quietly turns away a woman trying to file a missing-person report.","assets/NPCs/Enforcer.png");
 interview("precinct");act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
@@ -377,7 +382,7 @@ case "lab":
    :"Beyond the cog-and-skull seal, an object turns inside a containment frame. The room hums at the same pitch as your teeth. Halicor raises one organic hand. His servitors all stop at once.","assets/NPCs/Halicor.png");
  if(!has("labwon")&&!has("lab-access"))interview("lab");
  else recallDialogue("lab","","Magos Halicor");
- if(!has("labwon")&&has("halicor-ricardo")&&!has("vault"))
+ if(!has("labwon")&&(has("lab-assessment")||has("lab-access"))&&!has("vault"))
   act("Confront Halicor",()=>fight("Magos Halicor","assets/NPCs/Halicor.png",16,"lab","labwon"));
  if((has("labwon")||has("lab-access"))&&has("blast")&&!has("vault"))
   act("Seal the Vault",()=>{
@@ -403,12 +408,15 @@ case "ending":{
  break;
 }
 }
- if(!["mortuary","hab","board","ending"].includes(s.loc))localPeople();
+ if(!["mortuary","board","ending"].includes(s.loc))localPeople();
  if(s.loc!=="ending"&&(s.loc!=="mortuary"||has("prologue-read")||has("attacked"))){
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))investigationActions(s.loc);
   antagonistExtras(s.loc);
+  if(s.loc==="precinct")suspectArchiveActions();
+  if(s.loc==="lab"&&has("halicor-introduced"))suspectLabActions();
   if(s.loc!=="mortuary"&&s.loc!=="board")dispatchPanel();
   storyActions();
+  companionInterventions(s.loc);
   partyBanter();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);

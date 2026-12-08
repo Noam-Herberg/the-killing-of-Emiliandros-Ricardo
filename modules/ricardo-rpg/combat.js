@@ -1,7 +1,7 @@
 /* Tactical encounters use the same saved RNG as the rest of the investigation. */
 function combat(){
  const e=s.enemy;
- const name=e.name==="Open Eye Cultist"&&!has("cult-access")?"Mortuary intruder":e.name;
+ const name=e.name==="Open Eye Cultist"&&!has("cult-access")?"Mortuary intruder":e.name==="Halicor Servitor"?"Annex sentry":e.name;
  const covers=[[1,1],[2,3],[3,1]];
  const isCover=(x,y)=>covers.some(([a,b])=>x===a&&y===b);
  const covered=()=>isCover(e.px,e.py);

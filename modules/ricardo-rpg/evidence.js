@@ -30,12 +30,12 @@ const items={
  confession:["Molly's confession","Testimony","Molly admits shooting Ricardo and Renzo under Viper coercion."],
  obscura:["Obscura cache","Object","Recovered supplies, Thrones and Viper financial records."],
  "blast-contradiction":["Contradictory cause of death","Deduction","The official gas-leak account fails to explain the pre-fire projectile injury."],
- "precinct-order":["Sealed requisition","Document","The same administrative authority responsible for the transfer also restricted access to Renzo."],
+ "precinct-order":["Sealed requisition","Document","The posted order restricts access to Renzo. Its stamp and intake number can be checked against the mortuary register."],
  "precinct-clear":["Transfer discrepancy","Deduction","The hospital register and precinct requisition establish an exceptional transfer."],
  tattoo:["Renzo's tattoo","Observation","A coded sequence beside a small warehouse symbol."],
  "freight-index":["Freight district index","Document","Warehouse identifiers and bay numbers from the municipal freight register."],
  "xeno-location":["Xenotech cache coordinates","Deduction","The tattoo code matches a disused freight bay in the district index."],
- xeno:["Xenotech ledger","Document","Transactions link Ricardo to the Hand, Hamo and Halicor."],
+ xeno:["Xenotech ledger","Document","A circle of buyers shared Ricardo’s freight routes. Hamo and a Mechanicus contact named Halicor appear in the ledger, but the signatures behind several precinct transactions are only initials."],
  "study-cipher":["Field-coded inventory","Document","A list of possessions indexed by old regimental grid references."],
  "study-map":["Regimental campaign map","Object","A map annotated with the field grid used by the Purinan 442nd."],
  "study-hogan-grid":["Hogan’s remembered field grid","Testimony","You remember how the 442nd shifted its grid around the reserve stores during the Khepra campaign."],
@@ -52,7 +52,7 @@ const items={
  "ritual-counterseal":["A break in the circuit","Deduction","Isolating the loose station could break the circle before the celebrants finish their chant."],
  "lab-return":["Mechanicus return docket","Document","The docket classifies a shipment received from Ricardo as routine salvage. Its serial prefix is identical to the one in the freight ledger."],
  "lab-audit":["Mismatched consignment","Deduction","The return docket and the freight ledger give the same shipment two incompatible descriptions. The servitor’s orders could establish which claim Halicor is willing to put on record."],
- "lab-trace":["Servitor command trace","Document","A command record identifies a detonation assignment at Ricardo's hab."],
+ "lab-trace":["Servitor command trace","Document","The spool records a signed task at Ricardo’s hab. Its clock can be checked against the medical findings."],
  "lab-link":["Independent detonation","Deduction","The medical findings and command trace establish two separate events."],
  blast:["Halicor's responsibility","Deduction","Halicor ordered the detonation after Ricardo had already been shot."]
 };
@@ -105,7 +105,7 @@ const redundant={
  "blast-contradiction":s=>s.deductions?.includes("death"),
  "bar-obscura-link":s=>has(s,"bar-obscura")||has(s,"viperlead")||has(s,"confession"),
  "bar-pressure":s=>has(s,"viperlead")||has(s,"confession"),
- "precinct-clear":s=>has(s,"precinct-access"),
+ "precinct-clear":s=>has(s,"precinct-side-grille")||has(s,"precinct-access"),
  "cult-link":s=>has(s,"cult-access"),
  "lab-audit":s=>has(s,"labwon")||has(s,"lab-access"),
  "lab-link":s=>has(s,"blast"),
@@ -117,11 +117,11 @@ const challenges={
  {id:"bar-hostage",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. He sends her voice over the vox when he wants me to remember. There’s a shutter with a flaking white serpent behind the old ration depot. Start there. Bring her out before you ask me another thing about Ricardo.",out:"viperlead"},
  {id:"bar-confess",needs:["rescued"],evidence:"den-proof",reply:"She told you what she heard? Then I owe you the rest of it. I shot Ricardo. Renzo reached for his pistol before I could put mine down, and I shot him too. Rex had promised she’d be at the depot gate before the siren. I waited until the next shift. She never came. The Captain kept money and obscura behind a panel in the old storeroom. Take it, burn it, I don’t care. Just don’t let the Vipers have it.",out:"confession"}
  ],
- precinct:[{id:"hab-acknowledgment",needs:["precinct-official"],evidence:"hab-deliberate",reply:"Leave your copy on the counter. The first response detail marked one unit for examination, not the whole stack. That entry disappeared when the case was reassigned. I’ll put a fresh copy in the shift file. No, I will not put your name on it.",out:"hab-acknowledged"},{id:"precinct-access",needs:["precinct-official"],evidence:"precinct-clear",reply:"You have the hospital's copy as well? Throne preserve us. If both copies reach an auditor, I will have to explain the discrepancy. I can let you examine the remains under supervision. You will not take the original register.",out:"precinct-access"}],
+ precinct:[{id:"hab-acknowledgment",needs:["precinct-official"],evidence:"hab-deliberate",reply:"Leave your copy on the counter. The first response detail marked one unit for examination, not the whole stack. That entry disappeared when the case was reassigned. I’ll put a fresh copy in the shift file. No, I will not put your name on it.",out:"hab-acknowledged"},{id:"precinct-petition",needs:["precinct-official"],evidence:"precinct-clear",reply:"Keep your voice down. I docketed that transfer. The two copies should not be different. Come round to the side grille and I will get you into the annex, but do not ask for me by name.",out:"precinct-side-grille"}],
  cult:[{id:"cult-access",needs:["sana-deal"],evidence:"cult-link",reply:"The signet is ours. Our inner circle calls itself the Open Eye, but a thief can wear a ring. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
  lab:[
   {id:"lab-deal",needs:["halicor-ricardo"],evidence:"lab-audit",reply:"The tampering was in the classification, not the crate. I will not submit my research to an Arbites hearing over a false return docket. You may examine the command spool in my presence. Take your evidence about the hab; leave my containment controls to me.",out:"lab-access"},
-  {id:"lab-account",needs:[],any:["labwon","lab-access"],evidence:"lab-link",reply:"The records establish an independent detonation order. The projectile injury had already occurred; Halicor's operation concealed a murder he did not commit.",out:"blast"}
+  {id:"lab-account",needs:[],any:["labwon","lab-access"],evidence:"lab-link",reply:"The two clocks agree. The shooting came first, then an order to destroy the hab. The order bears Halicor’s personal seal. These were separate acts, whoever he thought he was protecting.",out:"blast"}
  ]
 };
 const reactions={
@@ -150,7 +150,7 @@ function present(s,loc,id){
  if(!available(s).some(([k])=>k===id))return {status:"invalid"};
  const c=(challenges[loc]||[]).find(x=>x.evidence===id);
  if(!c)return {status:"unrelated",reaction:reactions[loc]?.[id]};
- if(has(s,c.id)||has(s,c.out))return {status:"known"};
+ if(has(s,c.id)||has(s,c.out)||(c.id==="precinct-petition"&&has(s,"precinct-access")))return {status:"known"};
  if(!c.needs.every(k=>has(s,k))||(c.any&&!c.any.some(k=>has(s,k))))return {status:"premature"};
  if(items[c.out])collect(s,c.out);else s.flags.push(c.out);
  s.flags.push(c.id);

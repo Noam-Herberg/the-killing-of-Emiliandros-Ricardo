@@ -2,6 +2,7 @@
    Requires Playwright and Chromium (BROWSER_EXECUTABLE is optional). */
 const { chromium } = require(process.env.PW_MODULE || "playwright");
 const assert = require("node:assert/strict");
+const {voice}=require("./voices.js");
 const url = new URL("/modules/ricardo-rpg/index.html", process.env.BASE_URL || "http://127.0.0.1:8317");
 const seed=Number(process.env.RICARDO_TEST_SEED??.27);
 assert(seed>=0&&seed<1,"RICARDO_TEST_SEED must be at least 0 and below 1");
@@ -74,7 +75,7 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   assert.equal(await button("The Observatory",true).isVisible(),true);
   await click("Ricardo's bar",true);
   assert.equal(await button(/sister|Rex threatening|family pict|vox transcript/i).count(),0);
-  await click(/Tell me about the man you worked for/);
+  await click(voice(profile.id,"molly-work"),true);
   await click(/counter's account book/);
   await click(/discarded tally token/);
 
@@ -165,7 +166,7 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
    await click("Return to hive",true);
    if(!await button("Viper depot",true).isVisible()){
     await click("Precinct archive",true);
-    await click(/independent examination of the blast/);
+    await click(voice(profile.id,"precinct-official"),true);
     await click("Return to hive",true);
    }
    assert.equal(await button("Viper depot",true).isVisible(),true);
@@ -173,14 +174,27 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click(/Viper (holding site|depot)/);
   assert.equal(await button(/Call in an old favour/).count(),0);
   await click(/Watch the shutter/);
-  assert.match(await scene.innerText(),/side door/);
+  assert.match(await page.locator("#log").innerText(),/side entrance/);
   assert.equal(await button(/Call in an old favour/).isVisible(),profile===profiles.scratch);
   if(profile===profiles.scratch&&ritualMethod==="clues"&&seed===.27){
    await click(/Call in an old favour/);
-   await visible(heading("Ricardo's bar"));
    const {world:{money}}=await save();
-   assert.equal(money,20,"Scratch’s favour lets him rescue the captive without paying");
+   assert.equal(money,20,"Scratch’s favour gets him inside without paying");
   }else await click(/Buy a guard’s cooperation/);
+  await visible(heading("Inside the Viper depot"));
+  await click("Examine the watch roster",true);
+  await click("Listen at the shutters",true);
+  await click("Locate the rear holding room",true);
+  await click("Address the man with the key",true);
+  await click("Ask why Ricardo’s arrangement broke down",true);
+  await click("Ask the captive how she wants to leave",true);
+  await click(/Distract Rex and reach the shutter/);
+  for(let i=0;i<30&&(await save()).enemy;i++){
+   const st=await save();
+   if(st.hp<=5&&await button(/Use medicae kit/).isVisible())await click(/Use medicae kit/);
+   else if(st.hp<=4&&await button(/Spend fate/).isVisible())await click(/Spend fate/);
+   else await click(/Fire.*%/);
+  }
   await visible(heading("Ricardo's bar"));
   assert.equal(await button("Sister's testimony",true).count(),0);
   await click("Ask Molly’s sister what she heard",true);
@@ -252,20 +266,38 @@ async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
   assert.fail("combat took more than 30 turns");
  };
  await hub();await click("Precinct archive",true);
- if(await button(/independent examination of the blast/).isVisible())
-  await click(/independent examination of the blast/);
+ if(await button(voice(profile.id,"precinct-official"),true).isVisible())
+  await click(voice(profile.id,"precinct-official"),true);
  await present("Present to Duty securitor","Deliberate blast");
  assert.match(await scene.innerText(),/That entry disappeared/);
  await click(/posted requisition/);
  await click(/public freight register/);
  await combine("Mortuary transfer register","Sealed requisition");
  await present("Present to Duty securitor","Transfer discrepancy");
+ assert.equal(await button("Examine Renzo's remains",true).count(),0);
+ await click("Speak to the man waiting away from the queue",true);
+ assert.doesNotMatch(await scene.innerText(),/Dieter Voss/);
+ await click("Return to the clerk at the side grille",true);
+ assert.match(await scene.innerText(),/I said no such thing/);
+ if(profile===profiles.cali)await click(/Demand a signed correction/);
+ else await click(/File your own copy/);
+ await click(/Ask the observer why the shift roster/);
+ assert.match(await scene.innerText(),/Inspector Dieter Voss/);
  await click("Examine Renzo's remains",true);
  await combine("Renzo's tattoo","Freight district index");
  await click("Visit the disused freight bay",true);
  await hub();
- await click("Halicor's laboratory",true);
- await click(/What was he supplying/);
+ await click("Mechanicus annex",true);
+ await click("Ask the data-adept about Ricardo’s consignments",true);
+ await click("Examine the servitor’s identification plate",true);
+ await click("Ask the adept why the serial was replaced",true);
+ await click("Approach the service station",true);
+ if((await save()).enemy)await win();
+ await click("Request a formal audience using the ledger reference",true);
+ await click(voice(profile.id,"halicor-ricardo"),true);
+ assert.equal(await button("Confront Halicor",true).count(),0);
+ await click("Ask Halicor to review your findings from the hab",true);
+ assert.match(await scene.innerText(),/Compare dates yourself/);
  if(ritualMethod==="clues"){
   await click(/return docket on the cogitator/);
   await combine("Xenotech ledger","Mechanicus return docket");
@@ -292,7 +324,10 @@ async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
  await heal();
  await click("The Observatory",true);
  assert.doesNotMatch(await scene.innerText(),/Open Eye/);
- await click(/What sort of business did the Observatory/);
+ await click("Ask who arranged Ricardo’s invitation",true);
+ await click("Approach the man with the silver eye",true);
+ await click("Request an audience with the patron’s secretary",true);
+ await click(voice(profile.id,"sana-deal"),true);
  await click(/reception programme/);
  await combine("Eye-shaped signet","Observatory programme");
  await present("Present to Sana Vey","Identified eye emblem");

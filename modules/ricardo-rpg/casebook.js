@@ -19,11 +19,11 @@ function knownLocations(s){
  const known={
   works:has("molly-work")||has("bar-ledger"),market:has("tattoo")||has("bar-obscura"),barracks:s.id==="hogan-reams"||has("study-cipher"),
   hab:has("attacked")||has("hab-visited"),bar:true,study:true,
-  precinct:s.id==="cali-hargrove"||["records","molly-renzo","precinct-official","precinct-access","xeno"].some(has),
+  precinct:s.id==="cali-hargrove"||["hab-deliberate","records","molly-renzo","precinct-official","precinct-access","xeno"].some(has),
   cult:["hab-invite","observatory-known","sana-deal","cult-access","tome"].some(has),
   den:has("viperlead"),lab:has("xeno"),ritual:has("tome")
  };
- return locations.filter(route=>known[route.id]);
+ return locations.filter(route=>known[route.id]).map(route=>route.id==="lab"&&!has("halicor-introduced")&&!has("halicor-ricardo")?{...route,name:"Mechanicus annex"}:route);
 }
 function notes(s){
  const has=id=>s.flags.includes(id),out=[];
@@ -33,7 +33,7 @@ function notes(s){
  else
   add("The official account","The public bulletin blames a gas line. The mortuary may still have its own record.");
  if(has("hab-deliberate"))
-  add("The hab was targeted",has("hab-acknowledged")?"The duty securitor confirmed the original report was altered.":"The scene rules out an accident. That tells you nothing yet about who was responsible.",true);
+  add("The hab was targeted",has("hab-acknowledged")?"The duty securitor confirmed the original report was altered.":"The scene rules out an accident. Take that finding to the precinct, but it does not tell you who was responsible.",true);
  else if(has("attacked"))
   add("Visit the hab unit",has("hab-break")||has("hab-service")?"Compare the damage with the maintenance record on the landing.":"The public bulletin can only tell you what was filed. Look at the scene yourself.");
  if(has("bar-alibi")&&has("hab-witness")&&!has("alibi-cracked")&&!has("confession"))add("A witness contradicts Molly","The stack warden’s account places Molly away from the bar. Revisit her testimony.");
@@ -57,14 +57,17 @@ function notes(s){
   add("Ricardo’s business","Molly described the runners who used to settle up. Look around the bar for what they left behind.");
  else
   add("Ricardo’s business","Start with the person who saw who came and went from the bar.");
- if(has("hand-shadow")&&!has("dieter-warning"))add("Official intimidation","The patrol at the precinct is acting on a special instruction. Find out who issued it.");
+ if(has("precinct-side-grille")&&!has("precinct-access"))add("The clerk’s change of story",has("precinct-clerk-denial")?"You can get an escort by filing the correction yourself or insisting the clerk sign it.":"The clerk agreed to meet at the side grille. Someone has taken down the shift roster.");
+ if(has("hand-shadow")&&!has("dieter-warning"))add("Official interest","An observer at the precinct is taking an interest in the transfer. You don’t yet know why.");
  if(has("dieter-warning")&&has("xeno")&&!has("dieter-exposed")&&!has("xenodestroyed")&&!has("xenosecured"))add("The officer behind the warnings","The freight ledger may give you leverage over Voss.");
  if(has("xeno"))
-  add("The freight cache",has("lab-access")?"Halicor has offered access to the command spool. Look for a record that can be checked against the mortuary findings.":"Ricardo’s ledger names the people he supplied. Halicor can now be located.",has("blast"));
+  add("The freight cache",has("lab-access")?"Halicor has offered access to the command spool. Look for a record that can be checked against the mortuary findings.":has("lab-assessment")?"Halicor provided a return docket. Put its account next to Ricardo’s ledger before drawing conclusions.":"Ricardo’s ledger identifies a Mechanicus contact. The annex can tell you how to reach him.",has("blast"));
  else if(has("tattoo"))
   add("Renzo’s sleeve","The tattoo looks like an address code. The precinct holds records of the old freight routes.");
  else if(has("records")||has("molly-renzo")||s.id==="cali-hargrove")
   add("Renzo’s transfer","The precinct may be willing to discuss the order if you can establish where it came from.");
+ if(has("vey-contradiction")&&!has("vey-vigil-seen"))add("Two accounts at the Observatory","The sisters don’t agree about what a guest consents to. The gallery might let you see which account fits.");
+ if(has("den-captive-route")&&!has("rescued"))add("The captive’s signal","You know the signal. Decide whether to honour her own plan at the rear shutter.");
  if(has("tome"))
   add("The ritual",has("ritual-counterseal")?"The diagram shows a way to break the outer ring without taking the main stair.":"The recovered book names the Door Beneath Starlight.",has("ritualwon"));
  else if(has("cult-access"))
@@ -119,7 +122,11 @@ function outcome(s){
  else if(has("tome"))lines.push("You recovered the book, but the Open Eye still has time to act.");
  if(has("vault"))lines.push("The Vault has been sealed.");
  else if(has("labwon"))lines.push("Halicor is no longer standing between you and the Vault, but it has not been secured.");
- if(has("handExposed"))lines.push("The ledger is with independent investigators. The Hand cannot simply call it back.");
+ if(has("handExposed")){
+  lines.push("The ledger is with independent investigators. The Hand cannot simply call it back.");
+  if(has("precinct-clerk-on-record"))lines.push("The intake clerk’s signed correction is on the record too. It is the one exhibit the precinct cannot explain as hearsay.");
+  else if(has("precinct-clerk-shielded"))lines.push("The annex copy reaches the inquiry without the clerk’s name attached.");
+ }
  else if(has("xenosecured"))lines.push("The ledger is under Mechanicus seal, with your ident on the lock.");
  else if(has("xenodestroyed"))lines.push("The ledger is gone. So is a record that could have named the Hand’s partners.");
  if(has("pictPublished"))lines.push("The pict has reached the Commissariat. The past is somebody else’s case now.");

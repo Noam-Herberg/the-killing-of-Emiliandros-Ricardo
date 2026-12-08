@@ -8,6 +8,8 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 - After the mortuary, the ruined hab unit is your first opportunity to examine the official story. The damage and the public account tell different stories.
 - In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time. Spent clues move to **Filed evidence**. If a source can still support a different connection, it stays active.
 - The **Investigation board** keeps supported conclusions and their sources; filing a clue never erases it from a saved investigation.
+- Speak to potential companions before inviting them along. They want different things from the inquiry, and some can open routes that aren’t available on your own.
+- Some witness statements unlock a new way through an encounter. Establish what a person knows before deciding whose account to trust.
 - In combat, use the arrow keys on the battlefield or select an adjacent tile. Aiming costs a turn; moving or changing tactics loses the aim bonus.
 - Each character gets one local autosave. On the roster, use **Move saves to another device** to download and import a JSON backup. An import preserves matching local saves unless you explicitly replace them. A save from the original solo game is kept as the first slot for its character.
 
@@ -28,6 +30,7 @@ python3 -m http.server 8317 --bind 127.0.0.1
 
 ```sh
 node modules/ricardo-rpg/browser-smoke.cjs
+node modules/ricardo-rpg/witness-arcs.browser.cjs
 ```
 
 Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls. Set `RICARDO_ALL_CHARACTERS=1` to play the full campaign through each investigator’s personal ending.
@@ -39,4 +42,5 @@ Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed 
 - `investigation.js`: what the player can inspect and the clues that unlock it.
 - `casebook.js`: spoiler-safe notes, routes, and endings derived from flags.
 - `combat.js` and `world.js`: tactical choices and faction developments. Keep a delayed route viable when a faction moves a lead.
+- `companion-scenes.js`, `suspect-arcs.js`, `witness-arcs.js`: staged conversations and alternate routes.
 - `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.

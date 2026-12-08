@@ -182,13 +182,7 @@ function investigationActions(loc){
   inspectEvidence("bar-token","the discarded tally token","Under Ricardo's booth you find a cheap token stamped with a serpent and the initials R.V.",["molly-work"]);
   inspectEvidence("bar-photo","the worn family pict","A small photograph is tucked into the edge of a devotional print. Its inscription identifies the younger woman as Molly's sister.",["bar-obscura"]);
   inspectEvidence("bar-note","the torn vox transcript","Molly leaves the counter to deal with a customer. A torn message protrudes from beneath the till. It threatens a girl if R.V. is disappointed.",["bar-obscura"]);
-  if(has("rescued")&&!has("den-proof")&&s.world.molly!=="arrested")
-   act("Ask Molly’s sister what she heard",()=>{
-    const statement="I heard Rex on the other side of the shutter. He said two names: Ricardo and Renzo. Then he told Molly she could have me back once they were dead. After the siren I heard her outside, asking for me. They never opened the door.";
-    acquire("den-proof",statement);
-    RicardoRules.rememberDialogue(s,loc,"What did you hear Rex tell Molly?",statement,"Molly’s sister");
-    RicardoWorld.record(s,"Molly’s sister",statement,"statement");
-   });
+  witnessBar();
   if(has("confession")&&!has("obscura"))act("Follow Molly's directions to the obscura cache",()=>{acquire("obscura","Behind a false panel in a disused storeroom you find the hidden supplies and accounts.");s.world.money+=25});
  }
  if(loc==="precinct"){
@@ -209,14 +203,15 @@ function investigationActions(loc){
   inspectEvidence("cult-program","the reception programme","On the cover, a single break in the upper stroke interrupts the printed eye.",["sana-deal"]);
   inspectEvidence("cult-fragment","the damaged dataslate","You copy a fragment of the coordinate string before the attendant closes the file.",["cult-access"]);
   inspectEvidence("cult-index","the antiquities catalogue","An annotation links the repeated reference to a repository.",["cult-access"]);
+  witnessSalon();
   if(has("tome-location")&&!has("tome"))act("Search the hidden repository",()=>acquire("tome","The Mortis Abomina lies wrapped in a cloth marked with protective devotional seals."));
  }
- if(loc==="lab"&&has("halicor-ricardo")&&!has("labwon")&&!has("lab-access"))
+ if(loc==="lab"&&has("lab-assessment")&&!has("labwon")&&!has("lab-access"))
   inspectEvidence("lab-return","the return docket on the cogitator","The docket calls the shipment routine salvage. The characters in the margin look like a freight serial.");
  if(loc==="lab"&&(has("labwon")||has("lab-access"))){
   const purged=s.world.events.includes("halicor-purge");
   inspectEvidence("lab-trace",purged?"the servitor’s backup spool":"the servitor command archive",
-   purged?"Halicor wiped the local archive, but a servitor retained the execution order in its offline spool.":"A recovered command trace links Halicor to the detonation order.");
+   purged?"The local archive is empty, but the servitor still holds an old command copy. It records an operation at Ricardo’s address.":"The command trace records an operation at Ricardo’s address. The authorisation is still attached, but this log alone can’t tell you when Ricardo died.");
  }
 }
 
@@ -246,6 +241,7 @@ function vipersChapter(){
   recallDialogue("den","","Rex Varn");
   if(!has("den-rex-met"))act("Address the man with the key",()=>villainTalk("den","den-rex-met","Rex Varn",voice(s.id,"rex","Release the captive."),"You people come down here with your badges and your fine talk and think the world owes you a favour. Ricardo understood the arrangement until he decided he was too grand for it. The girl stays where she is until I decide otherwise. Now tell me why I shouldn't put you in the next room."),false);
   if(has("den-rex-met")){
+   witnessDepot();
    if(!has("den-rex-threat"))act("Ask why Ricardo’s arrangement broke down",()=>villainTalk("den","den-rex-threat","Rex Varn","What did Ricardo do to you?","He thought he could walk away from a business we built together. Left my runners hungry and my creditors knocking. I made sure the people who worked for him understood what loyalty meant. That's all you need to know."),false);
    if(has("den-rex-threat")||has("works-help"))act("Distract Rex and reach the shutter · Ag",()=>{if(test("Ag",plan.stealth)){clue("rescued","You get the captive out through the service passage.");go("bar");}else fight("Rex Varn","assets/NPCs/Rex.png",plan.rex,"bar","rescued");});
    act("Demand Rex release her",()=>fight("Rex Varn","assets/NPCs/Rex.png",plan.rex,"bar","rescued"));
@@ -258,12 +254,18 @@ function ritualChapter(){
  const done=has("ritualwon"),fortified=has("cult-alert")||s.world.events.includes("cult-fortify");
  const weak=fortified?12:8,full=fortified?16:12;
  scene("The Door Beneath Starlight",done
-  ?"The circle is broken. The chamber smells of extinguished incense and scorched stone. For the moment, the Door remains closed."
-  :"Above the celebrants, a mechanical heaven turns. Inandara Vey has stopped reading from the lectern. She knows the next words by heart. A guard studies the main stair, but the outer ring passes close to the gallery where you stand.",
+  ?has("vey-sana-breaks")
+   ?"The last celebrant slips out through the gallery. Sana leaves the door open. Inandara is still at the lectern, speaking softly to a room that no longer answers."
+   :"The circle is broken. The chamber smells of extinguished incense and scorched stone. For the moment, the Door remains closed."
+  :has("ritual-inandara")||has("inandara-introduced")
+   ?"Above the celebrants, a mechanical heaven turns. Inandara Vey has stopped reading from the lectern. She knows the next words by heart. A guard studies the main stair, but the outer ring passes close to the gallery where you stand."
+   :"A mechanical heaven turns above a woman at a lectern. You can’t see her face yet. Above the main stair, a row of dark seats overlooks a ring of brass.",
   "assets/NPCs/Inandara.png");
+ if(done&&has("vey-sana-breaks"))recallDialogue("ritual","","Sana Vey");
  if(!done){
-  if(!has("ritual-inandara"))act("Listen to the woman at the lectern",()=>villainTalk("ritual","ritual-inandara","Inandara Vey",voice(s.id,"inandara","What are you doing?"),"You have come a very long way to interrupt a prayer. The Imperium promises its faithful that suffering has a purpose. We offer something rather more tangible. My sister believes our guests deserve an explanation. I believe they deserve a revelation. Stand aside and you may witness it."),false);
+  if(!has("ritual-inandara"))act("Listen to the woman at the lectern",()=>villainTalk("ritual","ritual-inandara","Inandara Vey",voice(s.id,"inandara","What are you doing?"),"Inandara Vey. You have come a very long way to interrupt a prayer. The Imperium promises its faithful that suffering has a purpose. We offer something rather more tangible. My sister believes our guests deserve an explanation. I believe they deserve a revelation. Stand aside and you may witness it."),false);
   recallDialogue("ritual","","Inandara Vey");
+  witnessVigil();
   if(fortified)proseBlock($("scene"),["The celebrants have posted extra watchers. The main stair will be the hard way in."],"hint");
   inspectEvidence("ritual-margin","the diagram in the tome’s margin","The scribe’s diagram shows a point where the outer ring is supposed to break.");
   inspectEvidence("ritual-floor","the outer ring from the gallery","A brass station matches the break in the drawing. Its insulator is loose enough to lift.");

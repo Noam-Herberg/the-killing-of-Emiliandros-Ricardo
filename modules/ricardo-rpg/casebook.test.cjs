@@ -10,6 +10,7 @@ assert(!JSON.stringify(notes(fresh("attacked"))).includes("Open Eye"));
 assert(notes(fresh("hab-deliberate")).find(x=>x.title==="The hab was targeted").completed);
 assert(ids(fresh("sana-deal")).includes("cult"),"an existing Observatory save keeps the route");
 assert(ids(fresh("molly-renzo")).includes("precinct"));
+assert(ids(fresh("hab-deliberate")).includes("precinct"),"the hab finding leads to the precinct without a second route");
 assert(ids({...fresh(),id:"cali-hargrove"}).includes("precinct"));
 assert(!JSON.stringify(notes(fresh())).includes("Molly’s sister"));
 assert(notes(fresh("viperlead")).some(x=>x.title==="The missing sister"));
