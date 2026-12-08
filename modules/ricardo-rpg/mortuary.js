@@ -32,7 +32,7 @@ function mortuaryChapter(){
  const alarmReady=["mortuary-walked","entry-visitors","entry-comfort","entry-threat","mortuary-alarm"].some(has);
  if(!alarmReady)return;
  proseBlock($("scene"),[has("mortuary-alarm")?"The vox continues to crackle with the attendant’s unanswered calls for security.":"A voice at the entrance asks for the Captain’s personal effects. Then the attendant’s vox goes quiet."],"dialogue");
- act("Investigate the disturbance at the entrance",()=>{flag("mortuary-alarm");note("A sharp crash interrupts the litany. The attendant cries for help as an armed intruder wearing an unfamiliar eye emblem enters the corridor. Whatever they came for, they are prepared to kill for it.");fight("Open Eye Cultist","assets/NPCs/Cultist.png",8,"hub","attacked");if(has("entry-advantage"))s.enemy.px=1});
+ act("Investigate the disturbance at the entrance",()=>{flag("mortuary-alarm");note("A sharp crash interrupts the litany. The attendant cries for help as an armed intruder wearing an unfamiliar eye emblem enters the corridor. Whatever they came for, they are prepared to kill for it.");fight("Open Eye Cultist","assets/NPCs/Cultist.png",8,"hub","attacked")});
  if(has("escape-route"))act("Escape through the service passage",()=>{note("A shot rings out as you reach the service passage. You seize a discarded eye-shaped signet before slipping into the stairwell.");clue("attacked","An unidentified eye-shaped signet was dropped by the intruder during your escape.");flag("mortuary-escaped");go("hub")});
  }else{
   if(!has("hab-visited"))act("Visit Ricardo’s hab unit",()=>go("hab"),false);

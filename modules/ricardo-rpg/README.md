@@ -12,7 +12,7 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 - Some witness statements unlock a new way through an encounter. Establish what a person knows before deciding whose account to trust.
 - When a precinct filing draws a response, revisit the archive. The scene reflects whose name you put on the correction.
 - **Review case outcome** opens a private reconstruction. **Prepare a case filing** lets you select findings, corroborate each one with exhibits and decide what to circulate. You can continue investigating after a limited filing.
-- In combat, use the arrow keys on the battlefield or select an adjacent tile. Aiming costs a turn; moving or changing tactics loses the aim bonus.
+- Encounters are turn-based scenes, not grids. Read the advertised move and its likely effect, then defend, press the opponent or pursue your objective. Locations matter: fire from cover, cross the exposed lane to close in, or reach the objective. Reloading takes an exchange. Your investigator, room and prior leads give you alternatives. Old mid-fight saves keep their wounds and resources.
 - Each character gets one local autosave. On the roster, use **Move saves to another device** to download and import a JSON backup. An import preserves matching local saves unless you explicitly replace them. A save from the original solo game is kept as the first slot for its character.
 
 ## Development and checks
@@ -34,6 +34,7 @@ python3 -m http.server 8317 --bind 127.0.0.1
 node modules/ricardo-rpg/browser-smoke.cjs
 node modules/ricardo-rpg/witness-arcs.browser.cjs
 node modules/ricardo-rpg/reactions.browser.cjs
+node modules/ricardo-rpg/encounters.browser.cjs
 node modules/ricardo-rpg/verdict.browser.cjs
 ```
 
@@ -45,6 +46,6 @@ Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed 
 - `evidence.js`: evidence names, combinations, and witness responses. A deduction should open an action or support a conclusion, not just add an entry.
 - `investigation.js`: what the player can inspect and the clues that unlock it.
 - `casebook.js`: spoiler-safe notes, routes, and endings derived from flags.
-- `combat.js` and `world.js`: tactical choices and faction developments. Keep a delayed route viable when a faction moves a lead.
+- `combat.js` presents encounters; `encounters.js` owns intent, forecasts and exchange rules. `world.js` owns faction developments. Keep a delayed route viable when a faction moves a lead.
 - `companion-scenes.js`, `suspect-arcs.js`, `witness-arcs.js`: staged conversations and alternate routes.
 - `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.

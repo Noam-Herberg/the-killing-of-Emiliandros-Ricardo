@@ -16,6 +16,33 @@ const profiles={
  cali:{id:"cali-hargrove",name:"Secutor Cali Hargrove",opening:/An unofficial inquiry/}
 };
 
+async function winBattle(page,save,{strategy="objective"}={}){
+ const get=id=>page.locator('[data-encounter-action="'+id+'"]');
+ for(let i=0;i<18;i++){
+  const st=await save();
+  if(!st.enemy){assert(st.hp>0,"the investigator survived");return;}
+  if(st.hp<=4&&await get("med").isVisible()){await get("med").click();continue;}
+  if(st.hp<=3&&await get("fate").isVisible()){await get("fate").click();continue;}
+  if(strategy==="resistance"){
+   if(await get("feature").isVisible()){await get("feature").click();continue;}
+   if(!st.enemy.exchange.edge&&st.enemy.hp>3&&i%2===0){await get("guard").click();continue;}
+   if(await get("press").isVisible()){await get("press").click();continue;}
+   if(await get("assault").isVisible()){await get("assault").click();continue;}
+   if(await get("reload").isVisible()){await get("reload").click();continue;}
+   await get("forward").click();continue;
+  }
+  if(await get("feature").isVisible()){await get("feature").click();continue;}
+  if(await get("assist").isVisible()){await get("assist").click();continue;}
+  if(st.id==="scratch"&&st.enemy.exchange.zone<2&&await get("signature").isVisible()){await get("signature").click();continue;}
+  if(await get("forward").isVisible()){await get("forward").click();continue;}
+  if(await get("leverage").isVisible()){await get("leverage").click();continue;}
+  if(await get("goal").isEnabled()){await get("goal").click();continue;}
+  if(await get("signature").isVisible()){await get("signature").click();continue;}
+  await get("guard").click();
+ }
+ assert.fail("encounter took more than eighteen exchanges");
+}
+
 async function investigation(browser,width,{ritualMethod="fight",profile=profiles.scratch}={}) {
  const context = await browser.newContext({viewport:{width,height:844}});
  try {
@@ -189,12 +216,7 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Ask why Ricardo’s arrangement broke down",true);
   await click("Ask the captive how she wants to leave",true);
   await click(/Distract Rex and reach the shutter/);
-  for(let i=0;i<30&&(await save()).enemy;i++){
-   const st=await save();
-   if(st.hp<=5&&await button(/Use medicae kit/).isVisible())await click(/Use medicae kit/);
-   else if(st.hp<=4&&await button(/Spend fate/).isVisible())await click(/Spend fate/);
-   else await click(/Fire.*%/);
-  }
+  await winBattle(page,save);
   await visible(heading("Ricardo's bar"));
   assert.equal(await button("Sister's testimony",true).count(),0);
   await click("Ask Molly’s sister what she heard",true);
@@ -234,12 +256,12 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Return to character selection",true);
   await click("Resume "+profile.name,true);
   assert.match(await scene.innerText(),/3 of 4 conclusions/);
-  if(width===1280)await finishCampaign({profile,save,button,click,scene,ritualMethod});
+  if(width===1280)await finishCampaign({profile,page,save,button,click,scene,ritualMethod});
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 }
 
-async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
+async function finishCampaign({profile,page,save,button,click,scene,ritualMethod}) {
  const combine=async(a,b)=>{
   if(await button("Combine clues",true).getAttribute("aria-pressed")==="false")await click("Combine clues",true);
   await click(a,true);await click(b,true);await click("Test connection",true);
@@ -251,20 +273,7 @@ async function finishCampaign({profile,save,button,click,scene,ritualMethod}) {
  const heal=async()=>{
   if(await button(/Visit a chirurgeon/).isVisible())await click(/Visit a chirurgeon/);
  };
- const win=async()=>{
-  for(let i=0;i<30;i++){
-   const state=await save();
-   if(!state.enemy){assert(state.hp>0,"investigator survives combat");return;}
-   assert(state.hp>0,"combat should not end in death");
-   if(state.hp<=5&&await button(/Use medicae kit/).isVisible()){await click(/Use medicae kit/);continue;}
-   if(state.hp<=4&&await button(/Spend fate/).isVisible()){await click(/Spend fate/);continue;}
-   if(state.enemy.hp>=7&&await button(/Aim next shot/).isVisible()&&Math.abs(state.enemy.x-state.enemy.px)+Math.abs(state.enemy.y-state.enemy.py)>2){
-    await click(/Aim next shot/);continue;
-   }
-   await click(/Fire.*%/);
-  }
-  assert.fail("combat took more than 30 turns");
- };
+ const win=()=>winBattle(page,save,{strategy:ritualMethod==="fight"?"resistance":"objective"});
  await hub();await click("Precinct archive",true);
  if(await button(voice(profile.id,"precinct-official"),true).isVisible())
   await click(voice(profile.id,"precinct-official"),true);
@@ -465,23 +474,22 @@ async function openingBattleKeyboard(browser) {
   await button(/Descend to Saint Drusus/).click();
   await button(/Offer condolences/).click();
   await button(/Investigate the disturbance/).click();
-  const grid=page.getByRole("group",{name:"Tactical battlefield"});
-  await grid.focus();
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await grid.evaluate(el=>el===document.activeElement),true);
-  assert.match(await page.locator("#scene").innerText(),/range 2 tiles/);
+  const state=page.getByRole("region",{name:"Encounter state"});
+  assert.match(await state.innerText(),/Get the attendant clear/);
+  assert.match(await state.innerText(),/Next move/);
   assert.doesNotMatch(await page.locator("#game").innerText(),/Open Eye/);
-  await button(/Aim next shot/).click();
+  const guard=button("Hold your ground and read the room",true);
+  await guard.focus();await page.keyboard.press("Space");
+  assert.match(await state.innerText(),/Edge · 1\/2/);
   await page.reload();
   await button(/Resume saved investigation.*Hammer/).click();
-  assert.match(await page.locator("#scene").innerText(),/next shot is aimed/);
-  for(let i=0;i<15&&await grid.isVisible();i++){
-   if(await button(/Close assault/).isVisible())await button(/Close assault/).click();
-   else await button(/Fire.*%/).click();
-  }
-  assert.equal(await grid.count(),0);
+  assert.match(await state.innerText(),/Edge · 1\/2/);
+  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.hammer);
+  await winBattle(page,save);
+  assert.equal(await state.count(),0);
   assert.match(await page.locator("#scene").innerText(),/The hive/);
-  console.log("Opening combat, arrow navigation, aim and mid-fight resume passed");
+  assert((await save()).flags.includes("encounter-mortuary-objective"));
+  console.log("Opening encounter, keyboard action, mid-fight resume and rescue passed");
  }finally{await context.close();}
 }
 

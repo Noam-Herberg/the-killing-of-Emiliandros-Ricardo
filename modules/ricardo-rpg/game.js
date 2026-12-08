@@ -126,7 +126,7 @@ function go(loc){crossSelection=null;
 }
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
 function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img){const i=document.createElement("img");i.decoding="async";i.src=asset+img;i.alt="";i.className=hero?"hero":"portrait";e.append(i)}const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
-function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward,x:4,y:2,px:0,py:2};note((name==="Open Eye Cultist"&&!has("cult-access")?"The mortuary intruder":name==="Halicor Servitor"?"The annex sentry":name)+" attacks!")}
+function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward};const encounter=RicardoEncounters.normalise(s.enemy);if(reward==="attacked"&&has("entry-advantage"))encounter.edge=1;note(RicardoEncounters.job(s.enemy).name+" cuts you off.")}
 function heal(){s.med--;s.hp=Math.min(sheet().meta.wounds,s.hp+5);note("Wounds treated.")}
 function recallDialogue(loc,fallback,speaker){
  const history=RicardoRules.dialogueHistory(s,loc);
@@ -335,7 +335,7 @@ function dispatchPanel(){
  $("scene").append(section);
 }
 
-function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");save();sidebar();fieldControls();
+function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");if(s.enemy)RicardoEncounters.normalise(s.enemy);save();sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
 switch(s.loc){
