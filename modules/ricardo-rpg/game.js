@@ -53,7 +53,7 @@ function pick(focus=false){
   const article=document.createElement("article");
   article.className="roster-card";
   const b=document.createElement("button");b.className="pick";
-  const i=document.createElement("img");i.loading="lazy";i.decoding="async";i.src=asset+c.image;i.alt="";
+  const i=artPicture(c.image,{kind:"roster",lazy:true});
   const n=document.createElement("strong");n.textContent="Start "+c.name;
   const p=document.createElement("p");p.className="muted";p.id="role-"+c.id;p.textContent=c.role;
   const saved=Boolean(r.slots[c.id]);
@@ -125,7 +125,7 @@ function go(loc){crossSelection=null;
  note("Travel: "+(route?.name||({hub:"The hive",mortuary:"Saint Drusus",board:"Investigation board",ending:"Case outcome"})[loc]||loc));
 }
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
-function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img){const i=document.createElement("img");i.decoding="async";i.src=asset+img;i.alt="";i.className=hero?"hero":"portrait";e.append(i)}const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
+function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img)e.append(artPicture(img,{kind:hero?"hero":"portrait"}));const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
 function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward};const encounter=RicardoEncounters.normalise(s.enemy);if(reward==="attacked"&&has("entry-advantage")||reward==="ritualwon"&&has("kit-tarot-read"))encounter.edge=1;note(RicardoEncounters.job(s.enemy).name+" cuts you off.")}
 function heal(){s.med--;s.hp=Math.min(sheet().meta.wounds,s.hp+5);note("Wounds treated.")}
 function recallDialogue(loc,fallback,speaker){
@@ -244,7 +244,7 @@ function localPeople(){
   if(RicardoCompanions.place(s,id)!==s.loc)continue;
   const panel=document.createElement("section");panel.className="companion-encounter";
   const h=document.createElement("h3");h.textContent=RicardoCompanions.met(s,id)?c.name:"Someone nearby";panel.append(h);
-  const portrait=document.createElement("img");portrait.className="portrait";portrait.src=asset+characters.find(x=>x.id===id).image;portrait.alt="";panel.append(portrait);
+  panel.append(artPicture(characters.find(x=>x.id===id).image,{lazy:true}));
   proseBlock(panel,[p.intro]);
   const talk=(label,fn)=>{const btn=document.createElement("button");btn.textContent=label;btn.onclick=()=>takeAction(fn,false);panel.append(btn);};
   if(!RicardoCompanions.met(s,id))talk("Approach "+({hammer:"the ogryn",scratch:"the ratling","hogan-reams":"the officer","mariana-0490":"the tech-adept","ehira-quihaj":"the sanctioned psyker","cali-hargrove":"the securitor"}[id]),()=>{flag("companion-met-"+id);RicardoWorld.record(s,c.name,p.greeting,"introduction");note(c.name+": "+p.greeting);});
@@ -286,7 +286,8 @@ function equipmentList(sh){
   return !item?name:item.spent?name+" · spent":name+(item.consumable?" · one use":" · contextual");
  });
 }
-function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=document.createElement("img");img.className="portrait";img.loading="lazy";img.decoding="async";img.src=asset+c.image;img.alt=c.name;$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",equipmentList(sh)],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);$("sidebar").append(d)}}
+function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=artPicture(c.image,{alt:c.name,lazy:true});$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",equipmentList(sh)],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);function fill(){if(d.querySelector("ul"))return;const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);}
+if(d.open)fill();d.addEventListener("toggle",()=>{if(d.open)fill();});$("sidebar").append(d)}}
 function fieldControls(deskAvailable=false){
  const root=$("field-controls");
  const status=document.createElement("p");status.className="meter";

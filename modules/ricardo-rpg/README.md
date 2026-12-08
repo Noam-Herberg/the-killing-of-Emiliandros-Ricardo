@@ -37,6 +37,7 @@ node modules/ricardo-rpg/witness-arcs.browser.cjs
 node modules/ricardo-rpg/reactions.browser.cjs
 node modules/ricardo-rpg/encounters.browser.cjs
 node modules/ricardo-rpg/kit.browser.cjs
+node modules/ricardo-rpg/art.browser.cjs
 node modules/ricardo-rpg/verdict.browser.cjs
 ```
 
@@ -52,3 +53,16 @@ Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed 
 - `companion-scenes.js`, `suspect-arcs.js`, `witness-arcs.js`: staged conversations and alternate routes.
 - `kit.js`: sheet-based gear, trade choices and item-use rules.
 - `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.
+
+
+## Art and caching
+
+The original archive PNGs are the source art. The solo game selects a size-matched, lossless WebP rendition for each display slot and falls back to the original PNG if necessary. This leaves the artwork at its original quality where it is shown, rather than downloading full print-sized art for every small portrait.
+
+```sh
+python modules/ricardo-rpg/tools/build-art.py         # after changing artwork (Pillow with WebP)
+python modules/ricardo-rpg/tools/version-static.py    # after editing served JS/CSS
+python modules/ricardo-rpg/tools/version-static.py --check
+```
+
+The art generator verifies the decoded WebP is identical to the resized source pixels. Individual content hashes keep unchanged scripts and styles cached between updates.

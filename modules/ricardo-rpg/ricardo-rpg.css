@@ -140,3 +140,5 @@
 .kit-action button{width:100%;padding:.5rem .65rem}
 #scene .kit-action p{margin:.2em 0 .4em}
 .encounter-kit-choice button{border-color:#a48a5f}
+/* A picture wrapper should not change the original crop, float or grid sizing. */
+.panel picture,.roster-card picture{display:contents}
