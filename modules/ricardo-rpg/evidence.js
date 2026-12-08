@@ -6,6 +6,7 @@ const items={
  "works-account":["Timekeeper’s account","Testimony","Runners demanded payment for deliveries that never crossed the gate."],
  "market-freight":["Broker’s freight slips","Document","Obsolete freight bay identifiers are indexed against actual addresses."],
  "barracks-grid":["442nd supply chart","Document","The old regiment’s grid uses Ricardo’s offset notation."],
+ "hab-spool":["Original maintenance spool","Object","The original servitor reading from the stack warden. It records a working supply line after the blast."],
  "hab-witness":["Stack warden’s account","Testimony","The warden remembers Molly leaving Ricardo’s landing before the alarm. She recognised her from earlier deliveries."],
 
  bulletin:["Official incident bulletin","Document","The hab explosion was attributed to a ruptured gas line."],

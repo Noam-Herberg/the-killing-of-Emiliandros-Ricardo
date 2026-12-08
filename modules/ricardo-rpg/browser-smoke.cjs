@@ -99,6 +99,8 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await visible(heading("Ricardo’s hab unit"));
   assert.match(await scene.innerText(),/Someone made sure/);
   await click("Return to hive",true);
+  await click("Get the warden out",true);
+  await click("Confirm: Get the warden out",true);
   assert.equal(await button("The Observatory",true).isVisible(),true);
   await click("Ricardo's bar",true);
   assert.equal(await button(/sister|Rex threatening|family pict|vox transcript/i).count(),0);

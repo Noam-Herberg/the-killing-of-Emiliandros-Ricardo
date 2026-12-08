@@ -12,12 +12,14 @@ const choices={
  publication:{private:"File under seal with the independent inquiry",redacted:"Also circulate the precinct evidence with private names removed",full:"Also circulate the precinct evidence and unredacted ledger"}
 };
 const witnesses={
- molly:{label:"Include Molly’s confession under seal",ready:s=>has(s,"confession")&&["protected","arrested"].includes(s.world?.molly)},
- sister:{label:"Include the depot witness’s statement without her name",ready:s=>has(s,"den-proof")&&has(s,"den-sister-request")},
- clerk:{label:"Include the clerk’s signed testimony under seal",ready:s=>(has(s,"voss-signed-testimony")||has(s,"precinct-clerk-on-record"))&&!protectedClerk(s)},
- archive:{label:"Include the annex copy without naming its source",ready:s=>protectedClerk(s)}
+ warden:{claim:"blast",label:"Include the stack warden’s statement under seal",ready:s=>has(s,"hab-warden-statement")},
+ molly:{claim:"murder",label:"Include Molly’s confession under seal",ready:s=>has(s,"confession")&&["protected","arrested"].includes(s.world?.molly)},
+ sister:{claim:"murder",label:"Include the depot witness’s statement without her name",ready:s=>has(s,"den-proof")&&has(s,"den-sister-request")},
+ clerk:{claim:"coverup",label:"Include the clerk’s signed testimony under seal",ready:s=>(has(s,"voss-signed-testimony")||has(s,"precinct-clerk-on-record"))&&!protectedClerk(s)},
+ archive:{claim:"coverup",label:"Include the annex copy without naming its source",ready:s=>protectedClerk(s)}
 };
 const exhibitLabels={
+ "hab-spool":"The original maintenance spool, registered under seal",
  body:"Medicae record of the projectile wound",
  confession:"Finding supported by Molly’s confession",
  "den-proof":"Corroboration from the depot interview",
@@ -85,7 +87,7 @@ function exhibits(s,key,level){
   if(level==="coercion")return filter([["body","confession","den-proof"]]);
  }
  if(key==="blast"){
-  if(level==="deliberate")return filter([["hab-deliberate"],["hab-acknowledged"],["blast"]]);
+  if(level==="deliberate")return filter([["hab-deliberate"],["hab-acknowledged"],...(has(s,"hab-cordon-receipt")?[["hab-spool"]]:[]),["blast"]]);
   if(level==="halicor")return has(s,"lab-trace")?filter([["body","lab-trace"]]):filter([["body","blast"]]);
  }
  if(key==="coverup"){
@@ -102,7 +104,7 @@ function options(s){
   coverup:routeValues(choices.coverup,["none",...(info.coverup!=="open"&&exhibits(s,"coverup","irregular").length?["irregular"]:[]),...(info.coverup==="proved"&&exhibits(s,"coverup","office").length?["office"]:[])]),
   publication:routeValues(choices.publication,["private",...(info.coverup==="proved"&&info.exposed==="none"?["redacted"]:[]),
    ...(info.coverup==="proved"&&info.exposed!=="full"&&usableOriginal(s)?["full"]:[])]),
-  exhibits:routeValues(exhibitLabels,Object.keys(exhibitLabels).filter(id=>has(s,id))),
+  exhibits:routeValues(exhibitLabels,Object.keys(exhibitLabels).filter(id=>has(s,id)&&(id!=="hab-spool"||has(s,"hab-cordon-receipt")))),
   witnesses:Object.entries(witnesses).filter(([,row])=>row.ready(s)).map(([id,row])=>[id,row.label])
  };
 }
@@ -119,6 +121,7 @@ const lines={
  full:"The precinct material and original ledger are circulated without redactions. Associates named in the ledger are exposed; the sealed witness statements are not part of that release."
 };
 const witnessLines={
+ warden:"The stack warden’s statement corroborates the service reading. Her identity remains under seal.",
  molly:"Molly’s confession is attached under seal.",
  sister:"The witness from the depot agrees to put her account on the record without her name attached.",
  clerk:"The clerk’s signed account is attached under seal.",
@@ -139,9 +142,7 @@ function prepare(s,raw){
  if(allClaims.some(k=>r[k]!=="none"&&!exhibits(s,k,r[k]).some(pattern=>pattern.every(id=>r.exhibits.includes(id))))||
    r.exhibits.some(id=>!possible.has(id)))
   return {status:"invalid",reason:"Choose supporting exhibits for each finding. Remove exhibits that don’t address those findings."};
- if(r.witnesses.some(id=>!valid.witnesses.some(([key])=>key===id))||
-  (r.witnesses.some(id=>id==="molly"||id==="sister")&&r.murder==="none")||
-  (r.witnesses.some(id=>id==="clerk"||id==="archive")&&r.coverup==="none"))
+ if(r.witnesses.some(id=>!valid.witnesses.some(([key])=>key===id)||r[witnesses[id].claim]==="none"))
   return {status:"invalid",reason:"Only attach testimony available for the findings you’ve selected."};
  if(reports(s).some(old=>JSON.stringify(old)===JSON.stringify(r)))return {status:"duplicate",reason:"That exact finding is already on the record."};
  return {status:"ready",record:r,...describe(r)};
@@ -154,7 +155,7 @@ function file(s,raw){
  if(result.record.publication==="full"&&!has(s,"handExposed"))s.flags.push("handExposed");
  return {...result,status:"filed"};
 }
-const api={fields,options,exhibits,status,prepare,file,latest,history};
+const api={fields,options,exhibits,status,prepare,file,latest,history,witnessClaim:id=>witnesses[id]?.claim};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else root.RicardoVerdict=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
@@ -217,24 +218,32 @@ function verdictActions(){
   const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.name="exhibits";checkbox.value=id;
   wrapper.append(checkbox,document.createTextNode(" "+label));exhibits.append(wrapper);exhibitChecks.push({id,wrapper,checkbox});
  }
- function refreshExhibits(){
+ function refreshAttachments(){
   const data=new FormData(form);
   const allowed=new Set(["murder","blast","coverup"].flatMap(k=>RicardoVerdict.exhibits(s,k,data.get(k)).flat()));
   for(const {id,wrapper,checkbox} of exhibitChecks){wrapper.hidden=!allowed.has(id);if(wrapper.hidden)checkbox.checked=false;}
+  if(witnessGroup){
+   for(const {id,wrapper,checkbox} of witnessChecks){
+    wrapper.hidden=data.get(RicardoVerdict.witnessClaim(id))==="none";
+    if(wrapper.hidden)checkbox.checked=false;
+   }
+   witnessGroup.hidden=witnessChecks.every(x=>x.wrapper.hidden);
+  }
  }
  form.append(exhibits);
- refreshExhibits();
- for(const el of form.querySelectorAll("select"))el.addEventListener("change",refreshExhibits);
+ const witnessChecks=[];let witnessGroup=null;
  if(options.witnesses.length){
-  const group=document.createElement("fieldset");
+  const group=document.createElement("fieldset");witnessGroup=group;
   const heading=document.createElement("legend");heading.textContent="Witnesses and sources";group.append(heading);
   for(const [id,label] of options.witnesses){
    const wrapper=document.createElement("label");
    const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.name="witnesses";checkbox.value=id;
-   wrapper.append(checkbox,document.createTextNode(" "+label));group.append(wrapper);
+   wrapper.append(checkbox,document.createTextNode(" "+label));group.append(wrapper);witnessChecks.push({id,wrapper,checkbox});
   }
   form.append(group);
  }
+ refreshAttachments();
+ for(const el of form.querySelectorAll("select"))el.addEventListener("change",refreshAttachments);
  const review=document.createElement("button");review.type="submit";review.textContent="Review filing";form.append(review);
  const preview=document.createElement("section");preview.tabIndex=-1;preview.setAttribute("aria-live","polite");form.append(preview);
  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="File this finding";confirm.hidden=true;form.append(confirm);

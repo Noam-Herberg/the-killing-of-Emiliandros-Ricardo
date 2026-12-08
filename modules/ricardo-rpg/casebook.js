@@ -36,6 +36,8 @@ function notes(s){
   add("The hab was targeted",has("hab-acknowledged")?"The duty securitor confirmed the original report was altered.":"The scene rules out an accident. Take that finding to the precinct, but it does not tell you who was responsible.",true);
  else if(has("attacked"))
   add("Visit the hab unit",has("hab-break")||has("hab-service")?"Compare the damage with the maintenance record on the landing.":"The public bulletin can only tell you what was filed. Look at the scene yourself.");
+ if(has("hab-warden-safe")&&!has("hab-warden-statement"))add("The stack warden is waiting","Look near the shuttered shrine in the transit concourse.");
+ if(has("hab-spool")&&!has("hab-cordon-receipt"))add("An original exhibit","Ask the precinct clerk to register the spool under seal before filing it.");
  if(has("bar-alibi")&&has("hab-witness")&&!has("alibi-cracked")&&!has("confession"))add("A witness contradicts Molly","The stack warden’s account places Molly away from the bar. Revisit her testimony.");
  if(has("alibi-cracked")&&!has("confession"))add("Molly’s missing interval","She has admitted leaving the bar, but has not explained why. This does not establish guilt.");
  if(has("molly-work")&&!has("bar-obscura")&&!has("works-account"))add("The service gate","The manufactorum timekeeper may remember the Captain’s runners.");

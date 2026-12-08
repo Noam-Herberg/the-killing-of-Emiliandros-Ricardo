@@ -72,7 +72,7 @@ function pick(focus=false){
  if(focus)$("select").querySelector("h2").focus();
 }
 function actionState(){
- return [s.loc,s.entry,s.enemy?.name,s.hp<=0,has("prologue-read")].join("|");
+ return [s.loc,s.entry,s.enemy?.name,s.hp<=0,has("prologue-read"),RicardoHab.active(s)].join("|");
 }
 function takeAction(fn,cost){
  const before=actionState();
@@ -352,7 +352,7 @@ const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==e
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
 switch(s.loc){
 case "board":board();break;
-case "hab":habChapter();break;
+case "hab":habChapter();if(RicardoHab.active(s))return;break;
 case "works":case "market":case "barracks":districtChapter(s.loc);break;
 case "mortuary":if(!has("prologue-read")&&!has("attacked")&&s.turn===0)prologue();else mortuaryChapter();break;
 case "hub":
@@ -367,6 +367,7 @@ case "hub":
  if(s.med>0&&s.hp<sheet().meta.wounds)act("Treat your wounds",heal);
  if(!has("body")||!has("records"))act("Return to the mortuary records",()=>{s.entry="records";go("mortuary");});
  act("Review case outcome",()=>go("ending"),false);
+ habAftermath("hub");
  caseNotes($("scene"));
  break;
 case "bar":scene("Ricardo's bar",s.world.molly==="arrested"?"The shutters behind the bar are closed. Molly has been taken into custody; her statement remains in your journal.":"The air is thick with lho smoke and the sour smell of recyc. A defaced devotional print of the Emperor hangs beside a row of amasec bottles. Ricardo’s usual booth is empty. Molly watches you approach, one hand resting on the counter.","assets/NPCs/Molly.png");
@@ -381,7 +382,7 @@ case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
   :s.world.events.includes("hand-transfer")
    ?"A second securitor checks names against an annex transfer list. Renzo’s line carries a red seal. The original requisition is still on the public board."
    :"You arrive at Precinct Fortress Axi. Servo-skulls observe the petitioners. At the grille, a clerk quietly turns away a woman trying to file a missing-person report.","assets/NPCs/Enforcer.png");
-interview("precinct");vossReactionScene();act("Return to hive",()=>go("hub"));break;
+interview("precinct");habAftermath("precinct");vossReactionScene();act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
 case "cult":if(antagonistPrelude("cult"))break;scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
