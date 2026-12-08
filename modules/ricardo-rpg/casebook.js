@@ -59,6 +59,10 @@ function notes(s){
   add("Ricardo’s business","Start with the person who saw who came and went from the bar.");
  if(has("precinct-side-grille")&&!has("precinct-access"))add("The clerk’s change of story",has("precinct-clerk-denial")?"You can get an escort by filing the correction yourself or insisting the clerk sign it.":"The clerk agreed to meet at the side grille. Someone has taken down the shift roster.");
  if(has("hand-shadow")&&!has("dieter-warning"))add("Official interest","An observer at the precinct is taking an interest in the transfer. You don’t yet know why.");
+ if(has("voss-review-due")&&!has("voss-review-answered")&&!has("handExposed"))
+  add("A precinct review",has("precinct-clerk-on-record")?"The signed correction brought the clerk into the review. Return to the archive to find out what they’re being asked.":"The unsigned copy is being challenged. The requisition and mortuary register can establish its provenance.");
+ if(has("voss-signed-testimony")||has("voss-transfer-proven"))
+  add("The premature transfer","The review put the timing on record. It can support an argument about the cover-up.",true);
  if(has("dieter-warning")&&has("xeno")&&!has("dieter-exposed")&&!has("xenodestroyed")&&!has("xenosecured"))add("The officer behind the warnings","The freight ledger may give you leverage over Voss.");
  if(has("xeno"))
   add("The freight cache",has("lab-access")?"Halicor has offered access to the command spool. Look for a record that can be checked against the mortuary findings.":has("lab-assessment")?"Halicor provided a return docket. Put its account next to Ricardo’s ledger before drawing conclusions.":"Ricardo’s ledger identifies a Mechanicus contact. The annex can tell you how to reach him.",has("blast"));
@@ -124,11 +128,14 @@ function outcome(s){
  else if(has("labwon"))lines.push("Halicor is no longer standing between you and the Vault, but it has not been secured.");
  if(has("handExposed")){
   lines.push("The ledger is with independent investigators. The Hand cannot simply call it back.");
-  if(has("precinct-clerk-on-record"))lines.push("The intake clerk’s signed correction is on the record too. It is the one exhibit the precinct cannot explain as hearsay.");
-  else if(has("precinct-clerk-shielded"))lines.push("The annex copy reaches the inquiry without the clerk’s name attached.");
+  if(has("voss-clerk-protected"))lines.push("The intake clerk does not have to testify. The original filing, if signed, remains on record.");
+  else if(has("voss-signed-testimony"))lines.push("The intake clerk stood by the correction in person. Their identity is now in the review minutes.");
+  else if(has("precinct-clerk-on-record"))lines.push("The intake clerk’s signed correction was already on the public record.");
+  else if(has("precinct-clerk-shielded"))lines.push("The independent inquiry has the clerk’s correction without a name attached.");
  }
- else if(has("xenosecured"))lines.push("The ledger is under Mechanicus seal, with your ident on the lock.");
- else if(has("xenodestroyed"))lines.push("The ledger is gone. So is a record that could have named the Hand’s partners.");
+ else if(has("ledger-redacted"))lines.push("Investigators have a redacted ledger extract; the withheld entries remain outside the case.");
+ if(!has("handExposed")&&has("xenosecured"))lines.push("The ledger is under Mechanicus seal, with your ident on the lock.");
+ else if(!has("handExposed")&&has("xenodestroyed"))lines.push("The ledger is gone. So is a record that could have named the Hand’s partners.");
  if(has("pictPublished"))lines.push("The pict has reached the Commissariat. The past is somebody else’s case now.");
  else if(has("pictdestroyed"))lines.push("There is no recording left for the Commissariat to find.");
  const personal=({

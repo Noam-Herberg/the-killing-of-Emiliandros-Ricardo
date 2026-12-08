@@ -95,7 +95,7 @@ function act(label,fn,cost=true){
  if(/^(Return to (the )?(hive|mortuary)|Continue investigating|Review case outcome)/.test(label))b.classList.add("secondary-action");
  b.onclick=()=>takeAction(fn,cost);$("actions").append(b);
 }
-function decision(id,label,detail,commit){
+function decision(id,label,detail,commit,cost=true){
  if(pendingDecision&&pendingDecision!==id)return;
  if(pendingDecision!==id){
   act(label,()=>{pendingDecision=id;},false);
@@ -104,10 +104,11 @@ function decision(id,label,detail,commit){
  const explanation=document.createElement("p");
  explanation.className="decision-notice";explanation.textContent=detail;
  $("actions").append(explanation);
- act("Confirm: "+label,()=>{pendingDecision=null;commit();});
+ act("Confirm: "+label,()=>{pendingDecision=null;commit();},cost);
  act("Keep the decision open",()=>{pendingDecision=null;},false);
 }
 function go(loc){crossSelection=null;
+ if(RicardoVoss.armOnLeaving(s,loc))note("A notice from the precinct review desk reaches you as you leave the archive. Ask for the review officer when you next return.");
  pendingDecision=null;evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;s.evidenceNotice="";s.boardFeedback="";s.loc=loc;
  if(loc==="hab")flag("hab-visited");
  if(!["hub","ending","board","hab"].includes(loc)){
@@ -349,7 +350,7 @@ case "hub":
  act("Open investigation board",()=>go("board"),false);
  if(s.world.money>=8&&s.hp<sheet().meta.wounds)
   act("Visit a chirurgeon · 8 thrones",()=>{if(RicardoWorld.spend(s,8)){s.hp=sheet().meta.wounds;note("Your injuries are treated.");}});
- if(has("xeno")&&!has("xenodestroyed")&&!has("handExposed")&&!has("xenosecured"))
+ if(has("xeno")&&!has("xenodestroyed")&&!has("handExposed")&&!has("xenosecured")&&!RicardoPartyDispute.pending(s))
   decision("transmit-ledger","Transmit the ledger to independent investigators","Once copies leave your hands, the record can’t be suppressed. This will expose the Hand.",()=>{flag("handExposed");note("Copies of the ledger are beyond the Hand’s reach.");});
  if(s.med>0&&s.hp<sheet().meta.wounds)act("Treat your wounds",heal);
  if(!has("body")||!has("records"))act("Return to the mortuary records",()=>{s.entry="records";go("mortuary");});
@@ -368,7 +369,7 @@ case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
   :s.world.events.includes("hand-transfer")
    ?"A second securitor checks names against an annex transfer list. Renzo’s line carries a red seal. The original requisition is still on the public board."
    :"You arrive at Precinct Fortress Axi. Servo-skulls observe the petitioners. At the grille, a clerk quietly turns away a woman trying to file a missing-person report.","assets/NPCs/Enforcer.png");
-interview("precinct");act("Return to hive",()=>go("hub"));break;
+interview("precinct");vossReactionScene();act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
 case "cult":if(antagonistPrelude("cult"))break;scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
@@ -403,7 +404,9 @@ case "ritual":ritualChapter();break;
 case "ending":{
  const ending=RicardoCasebook.outcome(s);
  scene(ending.title,ending.lines.join("\n\n"));
+ proseBlock($("scene"),["This is your reconstruction. What the inquiry can act on depends on what you file."],"hint");
  proseBlock($("scene"),["Personal objective: "+(ending.personal?"achieved.":"unfulfilled.")+" "+objectives[s.id]],"dialogue");
+ verdictActions();
  act("Continue investigating",()=>go("hub"),false);
  break;
 }
@@ -417,6 +420,7 @@ case "ending":{
   if(s.loc!=="mortuary"&&s.loc!=="board")dispatchPanel();
   storyActions();
   companionInterventions(s.loc);
+  partyDispute(s.loc);
   partyBanter();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);

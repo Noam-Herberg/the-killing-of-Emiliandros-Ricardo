@@ -10,6 +10,8 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 - The **Investigation board** keeps supported conclusions and their sources; filing a clue never erases it from a saved investigation.
 - Speak to potential companions before inviting them along. They want different things from the inquiry, and some can open routes that aren’t available on your own.
 - Some witness statements unlock a new way through an encounter. Establish what a person knows before deciding whose account to trust.
+- When a precinct filing draws a response, revisit the archive. The scene reflects whose name you put on the correction.
+- **Review case outcome** opens a private reconstruction. **Prepare a case filing** lets you select findings, corroborate each one with exhibits and decide what to circulate. You can continue investigating after a limited filing.
 - In combat, use the arrow keys on the battlefield or select an adjacent tile. Aiming costs a turn; moving or changing tactics loses the aim bonus.
 - Each character gets one local autosave. On the roster, use **Move saves to another device** to download and import a JSON backup. An import preserves matching local saves unless you explicitly replace them. A save from the original solo game is kept as the first slot for its character.
 
@@ -31,6 +33,8 @@ python3 -m http.server 8317 --bind 127.0.0.1
 ```sh
 node modules/ricardo-rpg/browser-smoke.cjs
 node modules/ricardo-rpg/witness-arcs.browser.cjs
+node modules/ricardo-rpg/reactions.browser.cjs
+node modules/ricardo-rpg/verdict.browser.cjs
 ```
 
 Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls. Set `RICARDO_ALL_CHARACTERS=1` to play the full campaign through each investigator’s personal ending.
