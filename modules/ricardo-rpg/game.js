@@ -126,7 +126,7 @@ function go(loc){crossSelection=null;
 }
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
 function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img){const i=document.createElement("img");i.decoding="async";i.src=asset+img;i.alt="";i.className=hero?"hero":"portrait";e.append(i)}const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
-function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward};const encounter=RicardoEncounters.normalise(s.enemy);if(reward==="attacked"&&has("entry-advantage"))encounter.edge=1;note(RicardoEncounters.job(s.enemy).name+" cuts you off.")}
+function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward};const encounter=RicardoEncounters.normalise(s.enemy);if(reward==="attacked"&&has("entry-advantage")||reward==="ritualwon"&&has("kit-tarot-read"))encounter.edge=1;note(RicardoEncounters.job(s.enemy).name+" cuts you off.")}
 function heal(){s.med--;s.hp=Math.min(sheet().meta.wounds,s.hp+5);note("Wounds treated.")}
 function recallDialogue(loc,fallback,speaker){
  const history=RicardoRules.dialogueHistory(s,loc);
@@ -279,12 +279,23 @@ function partyBanter(){
  }
  $("scene").append(panel);
 }
-function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=document.createElement("img");img.className="portrait";img.loading="lazy";img.decoding="async";img.src=asset+c.image;img.alt=c.name;$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",sh.gear],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);$("sidebar").append(d)}}
+function equipmentList(sh){
+ const tagged=new Map(RicardoKit.list(s).map(item=>[item.name,item]));
+ return sh.gear.map(name=>{
+  const item=tagged.get(name);
+  return !item?name:item.spent?name+" · spent":name+(item.consumable?" · one use":" · contextual");
+ });
+}
+function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=document.createElement("img");img.className="portrait";img.loading="lazy";img.decoding="async";img.src=asset+c.image;img.alt=c.name;$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",equipmentList(sh)],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);$("sidebar").append(d)}}
 function fieldControls(deskAvailable=false){
  const root=$("field-controls");
  const status=document.createElement("p");status.className="meter";
  status.textContent=getChar().name+" · "+s.hp+"/"+sheet().meta.wounds+" wounds · "+s.world.money+" thrones";
  root.replaceChildren(status);
+ if($("kit-heading")){
+  const jump=document.createElement("button");jump.textContent="Check useful kit";
+  jump.onclick=()=>$("kit-heading").focus();root.append(jump);
+ }
  if(deskAvailable){
   const jump=document.createElement("button");
   jump.textContent="Go to evidence";
@@ -422,6 +433,7 @@ case "ending":{
   companionInterventions(s.loc);
   partyDispute(s.loc);
   partyBanter();
+  kitScene();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);
   fieldControls(Boolean($("evidence-heading")));

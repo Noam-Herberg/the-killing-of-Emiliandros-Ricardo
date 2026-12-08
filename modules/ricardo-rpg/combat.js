@@ -45,7 +45,7 @@ function combat(){
   }else if(result.outcome==="defeat"){s.enemy=null;advance();}
  }
  for(const action of RicardoEncounters.choices(s,sheet())){
-  const wrap=document.createElement("div");wrap.className="encounter-choice";
+  const wrap=document.createElement("div");wrap.className="encounter-choice"+(action.item?" encounter-kit-choice":"");
   const button=document.createElement("button");
   button.textContent=action.label;button.dataset.encounterAction=action.id;button.disabled=action.blocked;
   const details=document.createElement("span");details.className="hint";details.id="encounter-detail-"+action.id;

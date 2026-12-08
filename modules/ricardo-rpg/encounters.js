@@ -1,6 +1,7 @@
 /* Deterministic exchange rules. Every choice previews its cost before committing. */
 (function(root){
 "use strict";
+const kit=typeof module==="object"&&module.exports?require("./kit.js"):root.RicardoKit;
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const jobs={
  "Open Eye Cultist":{
@@ -81,6 +82,7 @@ function normalise(e){
  for(const [k,cap] of [["beat",99999],["edge",2],["progress",job(e).need-1],["zone",2],["shots",2]])
   x[k]=clamp(Number.isInteger(x[k])?x[k]:0,0,cap);
  for(const k of ["feature","signature","leverage","assist","sidearm"])x[k]=x[k]===true;
+ x.gear=Array.isArray(x.gear)?[...new Set(x.gear.filter(y=>typeof y==="string"))].slice(0,16):[];
  x.last=typeof x.last==="string"?x.last:"";
  e.exchange=x;
  return x;
@@ -152,6 +154,7 @@ function choices(s,sh){
  }
  if(s.med>0&&s.hp<sh.meta.wounds)use("med","Apply a medicae kit","Recover up to 5 Wounds. Absorb 1 Wound of the response.",{med:1,heal:5,guard:1,text:"You seal the wound and get your feet back under you."});
  if(s.fate>0&&s.hp<sh.meta.wounds)use("fate","Spend Fate to stay standing","Recover up to 4 Wounds. Absorb 2 Wounds of the response.",{fate:1,heal:4,guard:2,text:"One chance. You take it."});
+ for(const a of kit.inFight(s,sh,j,x))use(a.id,a.label,a.detail,a);
  return built.map(c=>{
   const location=position(e,c.zone);
   const gain=Math.min(Math.max(0,j.need-x.progress-(location.zone===2?0:1)),c.progress||0);
@@ -164,7 +167,7 @@ function choices(s,sh){
 function step(s,sh,id){
  if(!s.enemy||s.hp<=0)return null;
  const e=s.enemy,x=normalise(e),j=job(e),action=intent(e),c=choices(s,sh).find(c=>c.id===id);
- if(!c||c.blocked)return null;
+ if(!c||c.blocked||(c.item&&!kit.consumeFight(s,x,c.item)))return null;
  if(c.med)s.med--;if(c.fate)s.fate--;
  if(c.ammo)x.shots--;if(c.reload)x.shots=2;if(c.sidearm)x.sidearm=true;
  if(c.zone!==undefined)x.zone=c.zone;
