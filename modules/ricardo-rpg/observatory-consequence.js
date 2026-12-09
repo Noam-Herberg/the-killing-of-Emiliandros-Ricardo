@@ -62,7 +62,7 @@ function observatoryConsequences(loc){
     ()=>{if(O.choose(s,"public"))villainTalk("cult","obs-petition-receipt","Orris, the archive porter",
      "Send the names with the signed sheet. I’ll answer for the petition.","Then the visitor will come for them in daylight. That will matter. But some of these patrons own the buildings they rent. Their names will still be on that list next week, when you and the visitor are gone.");});
    decision("obs-warn-guarantors","Give the register to Orris so he can warn them privately",
-    "Orris can find the people without naming them in public. He will destroy the signed sheet before the Observatory calls for it. No official inspection can be forced on your copy alone.",
+    "Orris can find the people without naming them in public. He will destroy the signed sheet. Meet him at the gallery before you intervene in the vigil; no inspection can be forced on your copy alone.",
     ()=>{if(O.choose(s,"private"))villainTalk("cult","obs-witness-route","Orris, the archive porter",
      "Speak to them first. No names in the public file.","I know where to knock without making a scene. Meet me at the gallery once the visitors have left. After that there won't be a paper I can ask you to take to an official.");});
   }

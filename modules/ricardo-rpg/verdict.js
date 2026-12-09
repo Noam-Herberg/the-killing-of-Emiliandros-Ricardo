@@ -33,7 +33,7 @@ const exhibitLabels={
  "lab-trace":"The recovered servitor command trace",
  records:"The mortuary transfer register",
  "precinct-clear":"The discrepancy in the requisition",
- "transfer-cracked":"The duty securitor’s correction",
+ "transfer-cracked":"Evidence of a prematurely authorised transfer",
  "voss-transfer-proven":"The independently corroborated office transfer",
  "voss-signed-testimony":"The finding corroborated by the signed correction",
  "dieter-exposed":"The account linking the freight records to the precinct"

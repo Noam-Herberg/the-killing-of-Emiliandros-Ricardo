@@ -19,3 +19,11 @@ assert(denFight.world.events.includes("viper-transfer"),"leave without the hosta
 const unaware=state();
 assert(W.tick(unaware,20).length===0,"do not reveal hidden developments before the player discovers the factions");
 assert(unaware.world.events.includes("halicor-purge")&&unaware.world.events.includes("viper-transfer"),"world still reacts offscreen");
+
+const inside={...state(),loc:"den",flags:["viperlead","den-entered","den-roster","den-cell-found","den-rex-met","den-rex-threat","den-captive-route"]};
+W.tick(inside,12);
+assert(!inside.world.events.includes("viper-transfer"),"a successful entry isn't immediately erased by its own tick");
+inside.loc="hub";W.tick(inside);
+assert(inside.world.events.includes("viper-transfer"),"the Vipers move if the investigator leaves");
+assert(!inside.flags.some(f=>["den-entered","den-roster","den-cell-found"].includes(f)),"old physical access does not move to the new building");
+assert(inside.flags.includes("den-captive-route")&&inside.flags.includes("den-rex-threat"),"learned conversations still count");

@@ -166,6 +166,8 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Viper leverage",true);
   await click("Present selected evidence",true);
   assert.match(await scene.innerText(),/The girl in the pict is my sister/);
+  assert.equal(await button("Hostage location",true).count(),0,"a travel lead is not something to present to its author");
+  await click("Combine clues",true);
   assert.equal(await button("Hostage location",true).isVisible(),true);
 
   await page.reload();

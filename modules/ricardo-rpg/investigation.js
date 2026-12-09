@@ -22,6 +22,10 @@ function evidenceDesk(loc){
  const canPresent=Boolean(evidenceSpeakers[loc])&&(loc!=="bar"||s.world.molly!=="arrested");
  if(!canPresent)evidenceMode="combine";
  const analysing=loc==="lab"&&(has("lab-access")||has("labwon"));
+ const activeIds=new Set(available.map(([id])=>id));
+ const presentIds=new Set(canPresent?[...available,...archive].filter(([id])=>RicardoEvidence.canPresent(s,loc,id)).map(([id])=>id):[]);
+ const pool=[...available,...archive.filter(([id])=>presentIds.has(id))];
+ const inMode=id=>(evidenceMode==="combine"?activeIds:presentIds).has(id);
  const modeButtons=new Map();
  for(const mode of canPresent?["combine","present"]:["combine"]){
   const b=document.createElement("button");
@@ -47,9 +51,9 @@ function evidenceDesk(loc){
  box.append(searchStatus);
  const grid=document.createElement("div");
  grid.className="evidence-grid";
- evidenceSelection=evidenceSelection.filter(k=>available.some(([id])=>id===k));
+ evidenceSelection=evidenceSelection.filter(inMode);
  const cards=new Map();
- for(const [id,[title,type,detail]] of available){
+ for(const [id,[title,type,detail]] of pool){
   const shell=document.createElement("article");
   shell.className="evidence-card-shell";
   const b=document.createElement("button");
@@ -61,7 +65,7 @@ function evidenceDesk(loc){
   shell.append(small,b,p);
   b.onclick=()=>{
    if(evidenceSelection.includes(id))evidenceSelection=evidenceSelection.filter(k=>k!==id);
-   else evidenceSelection=[...evidenceSelection,id].slice(evidenceMode==="combine"?-2:-1);
+   else if(inMode(id))evidenceSelection=[...evidenceSelection,id].slice(evidenceMode==="combine"?-2:-1);
    evidenceMessage="";
    // Update controls in place: rebuilding the desk loses keyboard focus and scroll.
    updateDesk();
@@ -96,7 +100,7 @@ function evidenceDesk(loc){
   filed.append(summary);
   const explain=document.createElement("p");
   explain.className="hint";
-  explain.textContent="These sources are still on record but have no further use on the evidence desk.";
+  explain.textContent="These sources are still on record. A witness may have a specific response to a filed clue.";
   filed.append(explain);
   const list=document.createElement("dl");
   for(const [, [title,type,detail]] of archive){
@@ -106,22 +110,27 @@ function evidenceDesk(loc){
   }
   filed.append(list);box.append(filed);
  }
- if(!available.length){controls.hidden=true;searchBar.hidden=true;grid.hidden=true;selection.hidden=true;submit.hidden=true;}
+ if(!pool.length){controls.hidden=true;searchBar.hidden=true;grid.hidden=true;selection.hidden=true;submit.hidden=true;}
  function filterCards(){
   const words=evidenceFilter.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let count=0;
   for(const [id,{shell}] of cards){
    const text=RicardoEvidence.items[id].join(" ").toLowerCase();
-   shell.hidden=!words.every(word=>text.includes(word));
+   shell.hidden=!inMode(id)||!words.every(word=>text.includes(word));
    if(!shell.hidden)count++;
   }
-  searchStatus.textContent=!available.length?"No active evidence.":"Active: "+(words.length?count+" of ":"")+available.length+" "+(available.length===1?"clue":"clues");
+  const total=evidenceMode==="combine"?activeIds.size:presentIds.size;
+  searchStatus.textContent=!total
+   ?evidenceMode==="combine"?"No active evidence.":"Nothing on record to put to this witness right now."
+   :(evidenceMode==="combine"?"Active: ":"Relevant here: ")+(words.length?count+" of ":"")+total+" "+(total===1?"clue":"clues");
+  grid.hidden=!total;selection.hidden=!total;submit.hidden=!total;
+  searchBar.hidden=!total;
  }
  search.oninput=()=>{evidenceFilter=search.value;grid.scrollTop=0;filterCards();};
- filterCards();
  function updateDesk(){
+  filterCards();
   const combining=evidenceMode==="combine",limit=combining?2:1;
-  hint.textContent=!available.length?"Follow a lead in your case notes to find something new.":combining
+  hint.textContent=combining&&!activeIds.size?"Follow a lead in your case notes to find something new.":combining
    ?"Select two related clues. Testing a connection doesn’t advance time."
    :analysing?"Select one piece of evidence to check against the records."
     :"Select one piece of evidence to put to "+evidenceSpeakers[loc]+".";
@@ -164,6 +173,7 @@ function evidenceDesk(loc){
   }
   evidenceSelection=[];
   if(changed){
+   pendingDecision=null;
    const scroll=evidenceFilter?0:grid.scrollTop;
    evidenceFilter="";
    render();
@@ -184,10 +194,10 @@ function publicObservatoryProgramme(){
 }
 function investigationActions(loc){
  if(loc==="bar"){
-  if(!has("molly-work"))proseBlock($("scene"),["The runners’ accounts are stacked under Molly’s hand. Ricardo’s booth by the stair is empty."],"hint");
+  if(!has("molly-work")&&!RicardoMolly.route(s))proseBlock($("scene"),["The runners’ accounts are stacked under Molly’s hand. Ricardo’s booth by the stair is empty."],"hint");
   else if(!has("bar-obscura")&&!has("confession"))proseBlock($("scene"),["Molly lets you leaf through the counter book. The part of the booth they used to settle up is still littered with change."],"hint");
   else if(!has("confession")&&(!has("bar-photo")||!has("bar-note")))proseBlock($("scene"),["Molly lets you behind the counter. A pict is tucked into the devotional print, and a strip of vox-paper hangs below the till."],"hint");
-  inspectEvidence("bar-ledger","the counter's account book","The G–17 entries have been crossed through. A later demand repeats the number in a different hand; someone has stamped a coiled serpent beside it.",["molly-work"]);
+  if(!RicardoMolly.route(s))inspectEvidence("bar-ledger","the counter's account book","The G–17 entries have been crossed through. A later demand repeats the number in a different hand; someone has stamped a coiled serpent beside it.",["molly-work"]);
   inspectEvidence("bar-token","the discarded tally token","Under Ricardo’s booth you find a cheap counter stamped with a serpent and R.V. The reverse reads G–17, PAY ON DEMAND, shift 118.",["molly-work"]);
   inspectEvidence("bar-photo","the worn family pict","A small pict is tucked into the edge of a devotional print. You turn it over: ‘To Molly, from your little Wren.’",["bar-obscura"]);
   inspectEvidence("bar-note","the torn vox transcript","A torn transcript protrudes from under the till. ‘R.V. expects payment,’ it reads. ‘Cross us again and your little Wren will wish you hadn’t.’",["bar-obscura"]);

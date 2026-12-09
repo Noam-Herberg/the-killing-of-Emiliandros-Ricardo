@@ -24,18 +24,28 @@ function armOnLeaving(s,next){
  if(s.loc!=="precinct"||next==="precinct"||!branch(s)||!has(s,"dieter-warning")||has(s,"voss-review-due")||has(s,"voss-review-answered")||has(s,"handExposed"))return false;
  s.flags.push("voss-review-due");return true;
 }
-function pending(s){return has(s,"voss-review-due")&&!has(s,"voss-review-answered")&&!has(s,"handExposed")?branch(s):null}
+const hasIndependent=s=>has(s,"records")&&has(s,"precinct-order");
+function pending(s){
+ if(!has(s,"voss-review-due")||has(s,"handExposed"))return null;
+ if(!has(s,"voss-review-answered"))return branch(s);
+ // A reserved copy still exists. Corroborating it later is not reopening the
+ // original summons or trading away the identity of its source.
+ if(branch(s)==="shielded"&&has(s,"voss-clerk-protected")&&!has(s,"voss-transfer-proven")&&hasIndependent(s))
+  return "supplement";
+ return null;
+}
 function choices(s){
  const side=pending(s);
- const independent=has(s,"records")&&has(s,"precinct-order");
+ const independent=hasIndependent(s);
  if(side==="named")return ["stand",...(independent?["substitute"]:[])];
  if(side==="shielded")return [...(independent?["match"]:[]),"reserve"];
+ if(side==="supplement")return ["match"];
  return [];
 }
 function answer(s,id){
  if(s.loc!=="precinct"||!choices(s).includes(id))return null;
  const option=response[id];
- s.flags.push("voss-review-answered",...option.out);
+ for(const flag of ["voss-review-answered",...option.out])if(!has(s,flag))s.flags.push(flag);
  return {...option,question:lines[id][keys.indexOf(s.id)]||option.label};
 }
 const api={armOnLeaving,pending,choices,answer,response};
@@ -45,8 +55,10 @@ if(typeof module==="object"&&module.exports)module.exports=api;else root.Ricardo
 function vossReactionScene(){
  const side=RicardoVoss.pending(s);
  if(!side)return;
- const h=document.createElement("h3");h.textContent=side==="named"?"The clerk’s summons":"Your copy is challenged";$("scene").append(h);
- const opening=side==="named"
+ const h=document.createElement("h3");h.textContent=side==="supplement"?"A copy you can now corroborate":side==="named"?"The clerk’s summons":"Your copy is challenged";$("scene").append(h);
+ const opening=side==="supplement"
+  ?"You kept the copy rather than name the clerk. Now the mortuary register and the requisition can be checked against it in their own right."
+  :side==="named"
   ?"The intake clerk sits on the wrong side of the grille. Their signed correction lies in front of a review officer. Voss hasn't come. He has sent a list of questions, all of them about the clerk."
   :"Nobody has called in the intake clerk. Instead an officer steps out as soon as you produce your copy. The order is to refuse it unless you can establish where the transfer reference came from.";
  proseBlock($("scene"),[opening],"dialogue");

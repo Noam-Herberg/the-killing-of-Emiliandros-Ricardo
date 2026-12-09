@@ -25,3 +25,13 @@ const missing=state("dieter-warning","precinct-clerk-shielded","voss-review-due"
 assert.deepEqual(V.choices(missing),["reserve"]);
 assert(V.answer(missing,"reserve"));assert(missing.flags.includes("voss-clerk-protected"));
 assert(!missing.flags.includes("voss-transfer-proven"));
+missing.flags.push("records");
+assert.equal(V.pending(missing),null,"an uncorroborated copy remains private");
+missing.flags.push("precinct-order");
+assert.equal(V.pending(missing),"supplement");
+assert.deepEqual(V.choices(missing),["match"]);
+assert(V.answer(missing,"match"));
+assert.equal(V.pending(missing),null);
+assert(missing.flags.includes("voss-transfer-proven")&&missing.flags.includes("voss-clerk-protected"));
+assert(!missing.flags.includes("voss-signed-testimony"));
+assert.equal(missing.flags.filter(flag=>flag==="voss-review-answered").length,1);

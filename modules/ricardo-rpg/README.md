@@ -7,7 +7,7 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 - Follow a character’s prologue, then use the hive map to travel to leads you’ve found. Check the **Investigation board** to review case notes and work through supported conclusions.
 - After the mortuary, the ruined hab unit is your first opportunity to examine the official story. The damage and the public account tell different stories.
 - In the opening, **Other approaches** keeps additional conversations and routes nearby without putting them on the main action list. The first concourse visit calls out two starting leads; **More locations** still contains every known destination. Dossiers, logs, notes and stats can be opened when you need them.
-- In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time. Spent clues move to **Filed evidence**. If a source can still support a different connection, it stays active.
+- In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. This view shows clues the current witness can respond to, including any still-relevant filed evidence. Searching and testing combinations do not advance time. Spent clues move to **Filed evidence**. If a source can still support a different connection, it stays active.
 - At the transit concourse, **Consult the Emperor’s Tarot** for up to three optional hints per investigator save. The candle shrine offers questions about leads you’ve already uncovered; revisiting a reading is free and nothing advances the world clock.
 - The **Investigation board** keeps supported conclusions and their sources; filing a clue never erases it from a saved investigation.
 - Speak to potential companions before inviting them along. They want different things from the inquiry, and some can open routes that aren’t available on your own.
@@ -49,6 +49,8 @@ node modules/ricardo-rpg/score.browser.cjs
 node modules/ricardo-rpg/tarot.browser.cjs
 node modules/ricardo-rpg/district-inquiry.browser.cjs
 node modules/ricardo-rpg/districts-atmosphere.browser.cjs
+node modules/ricardo-rpg/cleanup.browser.cjs
+node modules/ricardo-rpg/late-fail-forward.browser.cjs
 node modules/ricardo-rpg/molly-consequence.browser.cjs
 node modules/ricardo-rpg/market-consequence.browser.cjs
 node modules/ricardo-rpg/observatory-consequence.browser.cjs

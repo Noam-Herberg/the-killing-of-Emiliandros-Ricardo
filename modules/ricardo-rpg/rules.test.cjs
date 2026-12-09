@@ -17,3 +17,19 @@ const foe=enemyTactics("Rex Varn");
 require("node:assert/strict").equal(enemyChance(foe,true,2,0),22);
 require("node:assert/strict").equal(enemyChance(foe,true,1,0),47);
 require("node:assert/strict").equal(targetNumber(85,40,0),95);
+
+{
+ const legacy=R.fresh("scratch",{meta:{wounds:12,fate:2}});
+ legacy.flags.push("kit-use-old-warehouse","market-freight","tattoo");
+ legacy.clues.push("Broker’s freight slips: old map artefact");
+ R.normalize(legacy,{meta:{wounds:12,fate:2}});
+ assert(legacy.flags.includes("xeno-location"));
+ assert(!legacy.flags.includes("market-freight"));
+ legacy.flags.push("market-freight");
+ R.normalize(legacy,{meta:{wounds:12,fate:2}});
+ assert(legacy.flags.includes("market-freight"),"can pick up authentic slips afterwards");
+ const committed=R.fresh("scratch",{meta:{wounds:12,fate:2}});
+ committed.flags.push("kit-use-old-warehouse","market-freight","market-attestation-signed");
+ R.normalize(committed,{meta:{wounds:12,fate:2}});
+ assert(committed.flags.includes("market-freight"),"do not rewrite already committed outcomes");
+}

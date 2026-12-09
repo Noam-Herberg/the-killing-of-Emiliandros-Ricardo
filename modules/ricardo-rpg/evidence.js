@@ -83,19 +83,22 @@ const recipes=[
 ];
 for(const r of recipes)if(!items[r.out]&&r.title&&r.detail)items[r.out]=[r.title,"Deduction",r.detail];
 const has=(s,k)=>s.flags.includes(k);
+const mollyClosed=s=>has(s,"confession")||s.world?.molly==="arrested";
+const vossNeedsCopies=s=>has(s,"voss-review-due")&&!has(s,"voss-review-answered")&&!has(s,"handExposed");
+const usable=(s,id)=>Object.hasOwn(items,id)&&has(s,id)&&!(id==="pict"&&has(s,"pictdestroyed"))&&!(id==="xeno"&&has(s,"xenodestroyed"));
 function collect(s,k){if(!items[k]||has(s,k))return false;s.flags.push(k);s.clues.push(items[k][0]+": "+items[k][2]);return true}
-function available(s){return Object.entries(items).filter(([id])=>has(s,id)&&!(id==="pict"&&has(s,"pictdestroyed"))&&!(id==="xeno"&&has(s,"xenodestroyed")))}
-function combine(s,a,b){if(a===b||!available(s).some(([k])=>k===a)||!available(s).some(([k])=>k===b))return {status:"invalid"};const r=recipes.find(x=>x.needs.includes(a)&&x.needs.includes(b));if(!r)return {status:"unrelated"};if(!collect(s,r.out))return {status:"known",id:r.out};return {status:"success",id:r.out}}
+function available(s){return Object.entries(items).filter(([id])=>usable(s,id))}
+function combine(s,a,b){if(a===b||!usable(s,a)||!usable(s,b))return {status:"invalid"};const r=recipes.find(x=>x.needs.includes(a)&&x.needs.includes(b));if(!r)return {status:"unrelated"};if(!collect(s,r.out))return {status:"known",id:r.out};return {status:"success",id:r.out}}
 // Store every source as a flag. The desk is a view onto unfinished work, not a
 // second inventory. Archived sources still support the board and old saves.
 const fieldUses={
- "hab-witness":s=>!has(s,"alibi-cracked")&&!has(s,"confession"),
- records:s=>!has(s,"transfer-cracked")&& !has(s,"xeno"),
- visitors:s=>s.id==="ehira-quihaj"&&!has(s,"molly-ehira")&&!has(s,"confession"),
- "hab-invite":s=>!has(s,"cult-access"),
- "hab-deliberate":s=>!has(s,"hab-acknowledged")&&!has(s,"blast"),
- "bar-token":s=>s.id==="scratch"&&!has(s,"rescued"),
- "bar-alibi":s=>!has(s,"confession"),
+ "hab-witness":s=>!mollyClosed(s)&&!has(s,"alibi-cracked"),
+ records:s=>!has(s,"transfer-cracked")||vossNeedsCopies(s),
+ "precinct-order":vossNeedsCopies,
+ visitors:s=>!mollyClosed(s)&&s.id==="ehira-quihaj"&&!has(s,"molly-ehira"),
+ "hab-invite":s=>!has(s,"cult-access")&&!has(s,"cult-link"),
+ "bar-token":s=>s.id==="scratch"&&!has(s,"den-entered")&&!has(s,"rescued"),
+ "bar-alibi":s=>!mollyClosed(s)&&!has(s,"alibi-cracked"),
  "bar-obscura":s=>!has(s,"viperlead")&&!has(s,"confession"),
  viperlead:s=>!has(s,"rescued"),
  rescued:s=>!has(s,"confession"),
@@ -109,8 +112,8 @@ const fieldUses={
 };
 const redundant={
  "blast-contradiction":s=>s.deductions?.includes("death"),
- "bar-obscura-link":s=>has(s,"bar-obscura")||has(s,"viperlead")||has(s,"confession"),
- "bar-pressure":s=>has(s,"viperlead")||has(s,"confession"),
+ "bar-obscura-link":s=>mollyClosed(s)||has(s,"bar-obscura")||has(s,"viperlead"),
+ "bar-pressure":s=>mollyClosed(s)||has(s,"viperlead")||has(s,"rescued"),
  "precinct-clear":s=>has(s,"precinct-side-grille")||has(s,"precinct-access"),
  "cult-link":s=>has(s,"cult-access"),
  "lab-audit":s=>has(s,"labwon")||has(s,"lab-access"),
@@ -160,14 +163,32 @@ const reactions={
   body:"The medicae findings establish an injury. They do not, on their own, identify who ordered the blast."
  }
 };
+function complete(s,c){
+ return has(s,c.id)||has(s,c.out)||Boolean(redundant[c.evidence]?.(s));
+}
+// A reaction is only offered while it can still illuminate a live question.
+const reactionClosed={
+ bar:{
+  "bar-ledger":"bar-obscura","bar-token":"bar-obscura","works-chit":"bar-obscura","works-account":"bar-obscura",
+  "bar-photo":"viperlead","bar-note":"viperlead","hab-witness":"alibi-cracked"
+ },
+ precinct:{records:"precinct-access","precinct-order":"precinct-access"},
+ cult:{attacked:"cult-access","cult-program":"cult-access","hab-invite":"cult-access","cult-fragment":"tome-location","cult-index":"tome-location"},
+ lab:{"lab-trace":"blast",xeno:"lab-access","lab-return":"lab-access",body:"blast"}
+};
+function canPresent(s,loc,id){
+ if((loc==="bar"&&mollyClosed(s))||!usable(s,id))return false;
+ const c=(challenges[loc]||[]).find(entry=>entry.evidence===id);
+ return c?!complete(s,c):Object.hasOwn(reactions[loc]||{},id)&&!has(s,reactionClosed[loc]?.[id]);
+}
 function present(s,loc,id){
- if(!available(s).some(([k])=>k===id))return {status:"invalid"};
+ if(!usable(s,id)||(loc==="bar"&&s.world?.molly==="arrested"))return {status:"invalid"};
  const c=(challenges[loc]||[]).find(x=>x.evidence===id);
  if(!c){
   const response=reactions[loc]?.[id];
   return {status:"unrelated",reaction:typeof response==="function"?response(s):response};
  }
- if(has(s,c.id)||has(s,c.out)||(c.id==="precinct-petition"&&has(s,"precinct-access")))return {status:"known"};
+ if(complete(s,c))return {status:"known"};
  if(!c.needs.every(k=>has(s,k))||(c.any&&!c.any.some(k=>has(s,k))))return {status:"premature",reaction:c.premature};
  if(items[c.out])collect(s,c.out);else s.flags.push(c.out);
  s.flags.push(c.id);
@@ -182,13 +203,15 @@ function inventory(s,deductions=[]){
   if(!has(s,r.out)&&!redundant[r.out]?.(s)&&r.needs.every(exists))
    for(const id of r.needs)open.add(id);
  for(const c of Object.values(challenges).flat())
-  if(!has(s,c.id)&&!has(s,c.out)&&!redundant[c.evidence]?.(s))open.add(c.evidence);
+  if(!complete(s,c))open.add(c.evidence);
  for(const d of deductions){
   if(s.deductions?.includes(d.id))continue;
-  for(const id of [...d.needs,...(d.oneOf||[])])open.add(id);
+  for(const id of d.needs)open.add(id);
+  const chosen=(d.oneOf||[]).find(id=>usable.has(id));
+  for(const id of chosen?[chosen]:(d.oneOf||[]))open.add(id);
  }
  for(const [id,stillUseful] of Object.entries(fieldUses))if(stillUseful(s))open.add(id);
  return {active:sources.filter(([id])=>open.has(id)),archive:sources.filter(([id])=>!open.has(id))};
 }
-const api={items,recipes,challenges,collect,available,inventory,combine,present};if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoEvidence=api;
+const api={items,recipes,challenges,collect,available,inventory,combine,present,canPresent};if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoEvidence=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

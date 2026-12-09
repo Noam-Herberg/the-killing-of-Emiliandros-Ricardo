@@ -38,7 +38,14 @@ function random(s){const w=init(s);w.seed=(Math.imul(w.seed,1664525)+1013904223)
 function tick(s,n=1){const w=init(s);w.time+=n;const messages=[];function event(id,at,blocked,msg){if(w.time>=at&&!blocked&&!w.events.includes(id)){w.events.push(id);if(msg)messages.push(msg)}}
 event("hand-transfer",8,has(s,"precinct-access")||has(s,"xeno")||has(s,"handExposed"),has(s,"records")||has(s,"precinct-official")?"Intercept: Renzo’s transfer has been amended to a sealed archive.":"");
 event("viper-warning",9,!has(s,"viperlead")||has(s,"rescued")||w.events.includes("viper-transfer"),"Street report: Viper runners are checking the ration depot exits. The holding site may not stay put.");
-event("viper-transfer",11,has(s,"rescued")||(s.loc==="den"&&Boolean(s.enemy)),has(s,"viperlead")?"Street report: the Vipers have relocated their hostage to a guarded depot.":"");
+const moving=w.time>=11&&!w.events.includes("viper-transfer")&&!has(s,"rescued")
+ &&!(s.loc==="den"&&(s.enemy||has(s,"den-entered")));
+if(moving){
+ // Physical access and observations from the old depot do not travel with the captive.
+ const local=new Set(["den-lookout","den-scouted","den-entered","den-roster","den-voice","den-cell-found","den-watch-distraction"]);
+ s.flags=s.flags.filter(id=>!local.has(id));
+ event("viper-transfer",11,false,has(s,"viperlead")?"Street report: the Vipers have moved their hostage. You’ll need to find the new depot’s entrance and holding room; what people told you still stands.":"");
+}
 event("cult-fortify",14,has(s,"ritualwon"),has(s,"tome")?"Intercept: the ritual chamber has been fortified.":"");
 event("halicor-purge",17,has(s,"blast")||has(s,"labwon"),has(s,"halicor-ricardo")?"Mechanicus relay: the local command records are gone. Check the servitor’s spool.":"");
 return messages}

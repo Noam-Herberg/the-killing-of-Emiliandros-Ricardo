@@ -53,6 +53,28 @@ const url=new URL("modules/ricardo-rpg/index.html",(process.env.BASE_URL||"http:
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(errors,[]);await context.close();
   }
+  {
+   const {context,b,click,save,errors}=await start("scratch","precinct",["attacked","tattoo"]);
+   await click("Plot Renzo’s freight mark on your underhive maps");
+   assert((await save()).flags.includes("xeno-location"));
+   assert(!(await save()).flags.includes("market-freight"),"Scratch did not manufacture a Brill exhibit");
+   await click("Visit the disused freight bay");
+   assert((await save()).flags.includes("xeno"));
+   await click("Return to hive");
+   await click("Underhive market");
+   assert.equal(await b("Ask Brill to sign the freight copy").count(),0);
+   await click("Ask about Ricardo’s trade");
+   await click("Examine · the broker’s freight slips");
+   assert(await b("Ask Brill to sign the freight copy").isVisible());
+   assert.deepEqual(errors,[]);await context.close();
+  }
+  {
+   const {context,click,save,errors}=await start("cali-hargrove","precinct",["attacked","records","precinct-official","koenig-link"]);
+   await click("Compare the transfer with your notes on Koenig");
+   const result=await save();
+   assert(result.flags.includes("transfer-cracked")&&!result.flags.includes("precinct-order"));
+   assert.deepEqual(errors,[]);await context.close();
+  }
   console.log("Mobile kit: useful-kit jump, auspex clue, irreversible barter, stimm and save/reload");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

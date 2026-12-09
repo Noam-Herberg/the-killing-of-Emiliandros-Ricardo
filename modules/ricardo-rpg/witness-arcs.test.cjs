@@ -25,3 +25,12 @@ test("the sisters are not exposed before comparing both accounts and observing t
  assert(W.canAppeal(state("vey-vigil-seen","ritual-counterseal")));
  assert(!W.canAppeal(state("vey-vigil-seen","ritual-counterseal","ritualwon")));
 });
+test("consent to keep the depot witness anonymous can be sought after the confession",()=>{
+ for(const molly of ["protected","arrested"]){
+  const s={...state("rescued","den-proof","confession"),world:{molly}};
+  assert(W.canRequestWitness(s));
+  s.flags.push("den-sister-request");
+  assert(!W.canRequestWitness(s));
+ }
+ assert(!W.canRequestWitness(state("rescued")));
+});

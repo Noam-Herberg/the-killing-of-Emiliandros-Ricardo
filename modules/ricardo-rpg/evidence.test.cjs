@@ -57,7 +57,7 @@ assert.equal(E.present(s,"precinct","hab-deliberate").status,"success");
 assert(!active("hab-deliberate"));
 assert.equal(E.combine(s,"bar-ledger","bar-token").status,"success");
 assert(!active("bar-ledger")&&active("bar-token"));
-s.flags.push("rescued");
+s.flags.push("den-entered");
 assert(!active("bar-token"));
 assert.equal(E.combine(s,"study-cipher","study-map").status,"success");
 assert(!active("study-cipher")&&!active("study-map")&&!active("study-hogan-grid"));
@@ -106,3 +106,28 @@ assert(!s.flags.includes("bar-token"),"the workshop route works without touching
 assert.doesNotMatch(E.items["xeno-location"].join(" "),/xenotech|artefact/i);
 assert.doesNotMatch(E.items.attacked.join(" "),/Open Eye|Observatory/i);
 assert.doesNotMatch(E.items["bar-pressure"].join(" "),/Molly’s sister/i);
+
+// A source can still serve another question, but a finished route cannot take
+// the player through already completed dialogue or outcomes.
+s={...fresh(),id:"scratch",world:{molly:"protected"}};
+for(const id of ["bar-alibi","hab-witness","records","precinct-order","bar-pressure","lab-audit","body","hab-deliberate"])E.collect(s,id);
+assert(E.canPresent(s,"bar","hab-witness"));
+assert(!E.canPresent(s,"bar","body"),"do not list unrelated evidence in presentation mode");
+assert(E.canPresent(s,"bar","bar-pressure"),"give a useful response even when the interview is premature");
+s.flags.push("alibi-cracked","rescued","labwon","halicor-ricardo","blast","precinct-access","xeno");
+assert(!active("bar-alibi")&&!active("hab-witness")&&!active("bar-pressure"));
+assert(!E.canPresent(s,"bar","hab-witness")&&!E.canPresent(s,"bar","bar-pressure"));
+assert.equal(E.present(s,"lab","lab-audit").status,"known","defeating Halicor takes the place of negotiating access");
+assert(!active("lab-audit")&&!E.canPresent(s,"lab","lab-audit"));
+assert(active("records"),"a later freight discovery does not retire an unresolved precinct challenge");
+assert(active("hab-deliberate")&&E.canPresent(s,"precinct","hab-deliberate"),"Halicor’s finding doesn’t replace putting the earlier report on record at the precinct");
+s.flags.push("transfer-cracked");
+assert(!active("records"));
+s.flags.push("voss-review-due");
+assert(active("records")&&active("precinct-order"),"the Voss review brings the older paperwork back into play");
+s.flags.push("voss-review-answered");
+assert(!active("records"));
+assert(E.available(s).some(([id])=>id==="records"),"verdicts and old saves keep their sources");
+s.world.molly="arrested";
+assert(!E.canPresent(s,"bar","bar-pressure"));
+assert.equal(E.present(s,"bar","bar-pressure").status,"invalid");

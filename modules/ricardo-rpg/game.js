@@ -81,6 +81,8 @@ function takeAction(fn,cost){
  const old=$("actions"),action=old.contains(focused)?focused:null;
  const index=action?Array.from(old.querySelectorAll("button")).indexOf(action):-1;
  const label=action?.textContent;
+ // Any new action abandons an unconfirmed choice. Its own callback can open another.
+ pendingDecision=null;
  fn();
  if(cost)advance();
  render();
@@ -302,13 +304,7 @@ function partyBanter(){
  }
  $("scene").append(panel);
 }
-function equipmentList(sh){
- const tagged=new Map(RicardoKit.list(s).map(item=>[item.name,item]));
- return sh.gear.map(name=>{
-  const item=tagged.get(name);
-  return !item?name:item.spent?name+" · spent":name+(item.consumable?" · one use":" · contextual");
- });
-}
+function equipmentList(sh){return sh.gear.map(name=>RicardoKit.describe(s,name));}
 function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=artPicture(c.image,{alt:c.name,lazy:true});$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}const attributes=openingDisclosure("stats","Investigator stats",$("sidebar"));attributes.append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",equipmentList(sh)],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??false;d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);function fill(){if(d.querySelector("ul"))return;const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);}
 if(d.open)fill();d.addEventListener("toggle",()=>{if(d.open)fill();});$("sidebar").append(d)}}
 function fieldControls(deskAvailable=false,kitAvailable=false){

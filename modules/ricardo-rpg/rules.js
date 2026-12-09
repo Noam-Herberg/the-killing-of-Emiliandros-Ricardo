@@ -7,6 +7,16 @@ const entryAreas=["reception","chamber","records","service"];
 function fresh(id,sh){return normalize({version:1,id,loc:"mortuary",hp:sh.meta.wounds,fate:sh.meta.fate,med:2,flags:[],clues:[],log:["You arrive at Saint Drusus Memorial Hospital."],enemy:null,turn:0},sh)}
 function normalize(s,sh){if(!s||s.version!==1||!locations.has(s.loc)||!sh||!Array.isArray(s.flags)||!Array.isArray(s.clues)||!Array.isArray(s.log)||!Number.isFinite(s.hp)||!Number.isFinite(s.med)||!Number.isFinite(s.fate))return null;
 s.hp=clamp(s.hp,0,sh.meta.wounds);s.med=Math.max(0,s.med);s.fate=Math.max(0,s.fate);s.turn=Math.max(0,Number(s.turn)||0);s.pressure=Math.max(0,Number(s.pressure)||0);s.deductions=Array.isArray(s.deductions)?[...new Set(s.deductions.filter(id=>typeof id==="string"))]:[];s.entry=entryAreas.includes(s.entry)?s.entry:"reception";s.trust=clamp(Number(s.trust)||0,-3,3);s.log=s.log.slice(0,200);
+// The original Scratch map use incorrectly created a third party's document.
+if(s.flags.includes("kit-use-old-warehouse")&&!s.flags.includes("legacy-map-document-checked")){
+ const committed=["market-attestation-signed","market-source-protected","market-chain-verified","market-route-verified"].some(id=>s.flags.includes(id));
+ if(s.flags.includes("market-freight")&&!committed){
+  s.flags=s.flags.filter(id=>id!=="market-freight");
+  s.clues=s.clues.filter(line=>typeof line!=="string"||!line.startsWith("Broker’s freight slips:"));
+  if(!s.flags.includes("xeno-location"))s.flags.push("xeno-location");
+ }
+ s.flags.push("legacy-map-document-checked");
+}
 if(s.enemy){const e=s.enemy;if(!locations.has(e.next)||!Number.isFinite(e.hp)||!Number.isFinite(e.max)||e.hp<=0||e.max<=0)return null;for(const [k,v] of Object.entries({x:4,y:2,px:0,py:2}))e[k]=clamp(Number.isFinite(e[k])?Math.round(e[k]):v,0,4)}
 return s}
 const has=(s,k)=>s.flags.includes(k);

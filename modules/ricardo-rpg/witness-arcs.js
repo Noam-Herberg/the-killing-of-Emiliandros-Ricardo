@@ -14,6 +14,9 @@ function proof(s){
   ?"Rex told Molly to kill Ricardo and Renzo. He promised the shutter would be open by the siren. I heard her come back and ask for me, still thinking he'd keep his bargain. He never meant to. His watch had orders to move me long before that. That's the part I want written down."
   :"I heard Rex through the shutter. He gave Molly two names: Ricardo and Renzo. He said I would be let out after the siren. She came back for me. I know she did, because she kept calling through the door. They never opened it. Let me see what you've written before you show her.";
 }
+function canRequestWitness(s){
+ return has(s,"den-proof")&&!has(s,"den-sister-request");
+}
 function salon(s){
  if(!has(s,"inandara-introduced")||!has(s,"cult-access"))return [];
  return ["sana","inandara"].filter(id=>!has(s,"vey-"+id+"-account"));
@@ -27,13 +30,13 @@ function vigil(s){
 function canAppeal(s){
  return ["vey-vigil-seen","ritual-counterseal"].every(id=>has(s,id))&&!has(s,"ritualwon");
 }
-const api={route,proof,salon,compareVey,vigil,canAppeal};
+const api={route,proof,canRequestWitness,salon,compareVey,vigil,canAppeal};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.RicardoWitness=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
 
 function witnessBar(){
- if(s.world.molly==="arrested")return;
- const statement=RicardoWitness.proof(s);
+ const inCustody=s.world.molly==="arrested";
+ const statement=!inCustody&&RicardoWitness.proof(s);
  if(statement)
   act("Ask Molly’s sister what she heard",()=>{
    acquire("den-proof",statement);
@@ -42,8 +45,13 @@ function witnessBar(){
     statement,"Molly’s sister");
    RicardoWorld.record(s,"Molly’s sister",statement,"statement");
   });
- if(has("den-proof")&&!has("den-sister-request")&&!has("confession"))
-  act("Ask what she wants you to do with her statement",()=>villainTalk("bar","den-sister-request","Molly’s sister","This is your account. Who do you want to hear it?","Molly, first. Let her hear that I came out because I asked you to help, not because Rex made good on a promise. After that, if the precinct wants something, they can learn to ask instead of coming for me in the night."),false);
+ if(RicardoWitness.canRequestWitness(s))
+  act(inCustody?"Ask the independent investigators to pass a message to Molly’s sister":"Ask what she wants you to do with her statement",()=>{
+   if(inCustody)note("The investigators pass your question to Molly’s sister at her own lodging. Her reply comes back in a sealed envelope.");
+   villainTalk("bar","den-sister-request",inCustody?"Molly’s sister (written reply)":"Molly’s sister",
+   "This is your account. Who do you want to hear it?",
+   has("confession")?"Molly knows it came from me, doesn't she? You can put what I said in the file, but leave my name out. The next time anyone comes to my door, I want it to be because I asked them to."
+    :"Molly, first. Let her hear that I came out because I asked you to help, not because Rex made good on a promise. After that, you can put my account in the file without my name. If the precinct wants more, they can learn to ask.");},false);
 }
 
 function witnessDepot(){

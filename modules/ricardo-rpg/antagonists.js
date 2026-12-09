@@ -7,6 +7,10 @@ function antagonistPrelude(loc){
   publicObservatoryProgramme();
   if(!has("cult-reception"))act("Ask who arranged Ricardo’s invitation",()=>villainTalk(loc,"cult-reception","Attendant","Who was expecting the Captain?","One of our patrons commissioned a private acquisition. The Captain missed his appointment. I can give you no names."),false);
   if(has("cult-reception")&&!has("cult-agent"))act("Approach the man with the silver eye",()=>villainTalk(loc,"cult-agent","Masked guest","You wear an unusual insignia.","A token of fellowship. Nothing more. The dead officer was expected to honour an agreement. If you have come in his place, you should speak to our patron's secretary. Do not mistake a borrowed invitation for membership."),false);
+  if(s.id==="ehira-quihaj"&&has("cult-reception")&&has("warp-impression")&&!has("cult-agent"))
+   act("Follow the attendant you recognised from the mortuary",()=>{
+    villainTalk("cult","sana-introduced","Attendant","You were at Saint Drusus. I remember the way you stood apart from the others.","You saw me? Then I needn’t pretend we aren’t talking about the same man. Come with me. The secretary can hear you without the room listening in.");
+   },false);
   if(has("cult-agent"))act("Request an audience with the patron’s secretary",()=>{flag("sana-introduced");note("A servant finally introduces you to Sana Vey.");},false);
   act("Return to hive",()=>go("hub"));return true;
  }
