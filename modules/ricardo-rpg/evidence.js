@@ -2,69 +2,71 @@
 (function(root){
 "use strict";
 const items={
- "works-chit":["Manufactorum gate chit","Document","A serpent tally appears beside a cancelled delivery reference."],
- "works-account":["Timekeeper’s account","Testimony","Runners demanded payment for deliveries that never crossed the gate."],
- "market-freight":["Broker’s freight slips","Document","Obsolete freight bay identifiers are indexed against actual addresses."],
- "barracks-grid":["442nd supply chart","Document","The old regiment’s grid uses Ricardo’s offset notation."],
- "hab-spool":["Original maintenance spool","Object","The original servitor reading from the stack warden. It records a working supply line after the blast."],
+ "works-chit":["Manufactorum gate chit","Document","The last gate chit for Ricardo’s G–17 run is stamped CANCELLED, shift 114. A serpent tally is punched beside the account number."],
+ "works-account":["Timekeeper’s account","Testimony","Edda remembers a runner rattling the canteen grille for G–17’s payment, even though Ricardo had cancelled the run."],
+ "market-freight":["Broker’s freight slips","Document","The old loaders’ slips list disused bays by code. K–4 is marked behind the abandoned freight scales."],
+ "barracks-grid":["442nd supply chart","Document","The Khepra supply chart uses the 442nd’s shifted field grid. Grid C–9 lines up with an old reserve store."],
+ "hab-spool":["Original maintenance spool","Object","The stack warden’s original servitor log records a working stack main and an external override at Unit 12."],
  "hab-witness":["Stack warden’s account","Testimony","The warden remembers Molly leaving Ricardo’s landing before the alarm. She recognised her from earlier deliveries."],
 
- bulletin:["Official incident bulletin","Document","The hab explosion was attributed to a ruptured gas line."],
- "hab-break":["Blast confined to one unit","Observation","The neighbouring units still stand. The damage is concentrated on Ricardo’s rooms, not where the official bulletin put it."],
- "hab-service":["Unaffected supply line","Observation","A maintenance servitor recorded a working supply line just after the explosion. The unit’s fire brought the servitor to the landing, not a fault in the line."],
- "hab-deliberate":["Deliberate blast","Deduction","The damage and the service record contradict the accident report. Someone targeted Ricardo’s hab unit. This does not tell you who, or what killed him."],
+ bulletin:["Official incident bulletin","Document","A rupture in the stack’s gas main is put down as both the cause of the blast and the cause of Ricardo’s death. The bulletin records no other injury."],
+ "hab-break":["Blast confined to one unit","Observation","The neighbouring frames are square and the shared gas main is undamaged. The damage begins and ends at Ricardo’s door: Unit 12."],
+ "hab-service":["Unaffected supply line","Observation","The servitor logged a live stack main and an external override at Unit 12, just before the alarm. Nothing else on the landing registered a fault."],
+ "hab-deliberate":["Deliberate blast","Deduction","The override and the damage are both confined to Unit 12. The shared line did not rupture. Someone targeted Ricardo’s hab, but this does not establish who, or what killed him."],
  "hab-invite":["Invitation to the Observatory","Document","A forwarding copy for Ricardo gives a reception address and shows an eye stamped in silver."],
- body:["Medicae findings","Forensics","A projectile wound predates the fire."],
- records:["Mortuary transfer register","Document","Renzo's remains were requisitioned by the securitors before ordinary intake."],
- attacked:["Eye-shaped signet","Object","Recovered during the attack at Saint Drusus. Its design is distinctive but not yet identified."],
+ body:["Medicae findings","Forensics","The medicae records a fatal projectile wound and places it before the first fire alarm. The clock is the hive’s shift clock."],
+ records:["Mortuary transfer register","Document","Intake M–31 is Renzo. The mortuary recorded his transfer to securitor custody at the first bell, before routine intake closed."],
+ attacked:["Eye-shaped signet","Object","Recovered during the attack at Saint Drusus. The engraved eye has a deliberate break in its upper stroke; the design is not yet identified."],
  visitors:["Attendant's account","Testimony","Well-dressed visitors were interested in Ricardo's possessions rather than his remains."],
- "bar-ledger":["Cancelled delivery entries","Document","A series of payments to runners ends abruptly. A later entry demands settlement."],
- "bar-token":["Serpent-marked tally token","Object","A serpent mark and the initials R.V. are stamped into a cheap metal counter."],
+ "bar-ledger":["Cancelled delivery entries","Document","Ricardo stopped payments for the G–17 run at shift 114. A demand stamped with a serpent tally was entered four shifts later."],
+ "bar-token":["Serpent-marked tally token","Object","The cheap metal counter has a serpent tally and R.V. on one face. On the other: G–17, PAY ON DEMAND, shift 118."],
  "bar-alibi":["Molly's account","Testimony","She claims she remained at the bar throughout the night of Ricardo's death."],
- "bar-photo":["Family pict","Object","A worn pict of Molly with another young woman. The back reads: For my sister."],
- "bar-note":["Threatening vox transcript","Document","A torn message reads: R.V. expects payment. Remember what happens to the girl if you disappoint us."],
+ "bar-photo":["Family pict","Object","A worn pict shows Molly beside a young woman. On the back: ‘To Molly, from your little Wren.’"],
+ "bar-note":["Threatening vox transcript","Document","A torn message reads: ‘R.V. expects payment. Cross us again and your little Wren will wish you hadn’t.’"],
  "bar-obscura":["Molly's explanation","Testimony","Ricardo terminated his obscura arrangement with Rex Varn."],
- "bar-pressure":["Viper leverage","Deduction","The family pict identifies the girl mentioned in the message. Someone is threatening Molly through her sister."],
+ "bar-pressure":["Viper leverage","Deduction","The voice on the transcript and the note on the pict both use the name Wren. The threat is aimed at someone close to Molly, likely family. Ask Molly rather than guessing who."],
  viperlead:["Hostage location","Lead","Molly identifies the Viper holding site and asks for her sister to be returned safely."],
  "den-proof":["Sister's testimony","Testimony","She confirms the Vipers held her and used threats to compel Molly's obedience."],
  rescued:["Hostage freed","Event","Molly's sister has been freed from Viper custody."],
  confession:["Molly's confession","Testimony","Molly admits shooting Ricardo and Renzo under Viper coercion."],
  obscura:["Obscura cache","Object","Recovered supplies, Thrones and Viper financial records."],
- "blast-contradiction":["Contradictory cause of death","Deduction","The official gas-leak account fails to explain the pre-fire projectile injury."],
- "precinct-order":["Sealed requisition","Document","The posted order restricts access to Renzo. Its stamp and intake number can be checked against the mortuary register."],
- "precinct-clear":["Transfer discrepancy","Deduction","The hospital register and precinct requisition establish an exceptional transfer."],
- tattoo:["Renzo's tattoo","Observation","A coded sequence beside a small warehouse symbol."],
- "freight-index":["Freight district index","Document","Warehouse identifiers and bay numbers from the municipal freight register."],
- "xeno-location":["Xenotech cache coordinates","Deduction","The tattoo code matches a disused freight bay in the district index."],
- xeno:["Xenotech ledger","Document","A circle of buyers shared Ricardo’s freight routes. Hamo and a Mechanicus contact named Halicor appear in the ledger, but the signatures behind several precinct transactions are only initials."],
- "study-cipher":["Field-coded inventory","Document","A list of possessions indexed by old regimental grid references."],
- "study-map":["Regimental campaign map","Object","A map annotated with the field grid used by the Purinan 442nd."],
- "study-hogan-grid":["Hogan’s remembered field grid","Testimony","You remember how the 442nd shifted its grid around the reserve stores during the Khepra campaign."],
- "pict-location":["Military cache coordinates","Deduction","Matching the inventory and campaign map identifies a sealed locker."],
+ "blast-contradiction":["Contradictory cause of death","Deduction","The bulletin says the blast killed Ricardo. The medicae places a fatal projectile wound before the fire, so the official account cannot explain his death."],
+ "precinct-order":["Sealed requisition","Document","A posted order for M–31 restricts access to Renzo. It says custody begins at the third bell, when intake and release were complete."],
+ "precinct-clear":["Transfer discrepancy","Deduction","Both records name M–31, but the mortuary transferred him at the first bell and the precinct says it took custody at the third. Someone took Renzo early or rewrote the time."],
+ tattoo:["Renzo's tattoo","Observation","K–4 is inked beside a small freight-scale mark inside Renzo’s sleeve."],
+ "freight-index":["Freight district index","Document","The register maps the old freight codes to current landmarks. K–4 was a bay behind the freight scales, now listed as disused."],
+ "xeno-location":["Disused freight bay coordinates","Deduction","Renzo’s tattoo matches the code for a disused bay behind the old freight scales. It tells you where to look, not what was stored there."],
+ xeno:["Xenotech ledger","Document","The ledger marks consignment H–27 for Halicor as prohibited artefacts. Hamo appears on other freight entries, but several signatures behind the precinct transactions are only initials."],
+ "study-cipher":["Field-coded inventory","Document","A list of possessions uses old 442nd references in place of addresses. One line reads ‘sealed locker, C–9’."],
+ "study-map":["Regimental campaign map","Object","On the 442nd’s Khepra campaign map, the shifted grid puts C–9 at a reserve store."],
+ "study-hogan-grid":["Hogan’s remembered field grid","Testimony","You remember the offset in the 442nd’s Khepra grid: C–9 was the reserve store, one square west of its civil location."],
+ "pict-location":["Military cache coordinates","Deduction","The 442nd grid puts the sealed locker listed at C–9 in the old reserve store."],
  pict:["Military pict recording","Object","Footage implicates Hogan in the disposal of Commissar Henrietta's body."],
  "cult-program":["Observatory programme","Document","A reception programme bears an eye with a break in its upper stroke."],
  "cult-link":["Identified eye emblem","Deduction","The break in the stroke is identical on the signet and the programme. The attacker carried the Observatory’s mark."],
- "cult-fragment":["Damaged dataslate fragment","Object","A damaged file contains a partial coordinate string and a repeated catalogue reference."],
- "cult-index":["Antiquities catalogue","Document","An annotated entry supplies the missing catalogue reference."],
- "tome-location":["Tome cache coordinates","Deduction","The fragment and catalogue identify the hidden repository."],
+ "cult-fragment":["Damaged dataslate fragment","Object","Asset 8–19: the fragment still shows the vault tier, but the aisle is missing."],
+ "cult-index":["Antiquities catalogue","Document","The margin beside asset 8–19 lists a storage aisle instead of a page number."],
+ "tome-location":["Tome cache coordinates","Deduction","Asset 8–19 matches in both records. The surviving tier and the handwritten aisle identify a repository, not a reading room."],
  tome:["Mortis Abomina","Object","A forbidden manuscript containing references to the Door Beneath Starlight."],
- "ritual-margin":["Tome’s marginal diagram","Document","A scribe has circled the point where the outer marks meet. The line is broken at one station."],
- "ritual-floor":["Broken station in the circle","Observation","One brass station on the outer ring has a loose insulator. Its mark matches the break in the scribe’s diagram."],
+ "ritual-margin":["Tome’s marginal diagram","Document","At the junction on the drawing, the scribe has drawn a broken star and scored a gap through the outer ring."],
+ "ritual-floor":["Broken station in the circle","Observation","A loose piece at the gallery-side station bears an engraved broken star. It bridges a gap in the outer ring."],
  "ritual-counterseal":["A break in the circuit","Deduction","Isolating the loose station could break the circle before the celebrants finish their chant."],
- "lab-return":["Mechanicus return docket","Document","The docket classifies a shipment received from Ricardo as routine salvage. Its serial prefix is identical to the one in the freight ledger."],
+ "lab-return":["Mechanicus return docket","Document","The Mechanicus return for consignment H–27 classifies Ricardo’s delivery as routine salvage."],
  "lab-audit":["Mismatched consignment","Deduction","The return docket and the freight ledger give the same shipment two incompatible descriptions. The servitor’s orders could establish which claim Halicor is willing to put on record."],
- "lab-trace":["Servitor command trace","Document","The spool records a signed task at Ricardo’s hab. Its clock can be checked against the medical findings."],
- "lab-link":["Independent detonation","Deduction","The medical findings and command trace establish two separate events."],
+ "lab-trace":["Servitor command trace","Document","An order against Ricardo’s address is signed with Halicor’s seal. The servitor’s shift-clock entry places the detonation at the first fire alarm."],
+ "lab-link":["Independent detonation","Deduction","Both records use the hive shift clock. The fatal wound came first; the signed detonation order was executed at the alarm. Ricardo was already dead when the hab burned."],
  blast:["Halicor's responsibility","Deduction","Halicor ordered the detonation after Ricardo had already been shot."]
 };
 const recipes=[
  {needs:["works-chit","works-account"],out:"bar-obscura-link"},
  {needs:["bar-ledger","works-chit"],out:"bar-obscura-link"},
+ {needs:["bar-ledger","works-account"],out:"bar-obscura-link"},
+ {needs:["works-chit","bar-token"],out:"bar-obscura-link"},
  {needs:["tattoo","market-freight"],out:"xeno-location"},
  {needs:["study-cipher","barracks-grid"],out:"pict-location"},
  {needs:["bulletin","body"],out:"blast-contradiction"},
  {needs:["hab-break","hab-service"],out:"hab-deliberate"},
- {needs:["bar-ledger","bar-token"],out:"bar-obscura-link",title:"A dispute over payments",detail:"The tally mark turns up on cancelled deliveries and on the demand for payment. Someone wanted Ricardo to make good on a closed account."},
+ {needs:["bar-ledger","bar-token"],out:"bar-obscura-link",title:"A dispute over payments",detail:"Someone was still trying to collect on Ricardo’s cancelled G–17 run. The pressure to settle continued even after the deliveries had stopped."},
  {needs:["bar-photo","bar-note"],out:"bar-pressure"},
  {needs:["records","precinct-order"],out:"precinct-clear"},
  {needs:["tattoo","freight-index"],out:"xeno-location"},
@@ -114,14 +116,14 @@ const redundant={
 };
 const challenges={
  bar:[
- {id:"bar-business",needs:["molly-work"],evidence:"bar-obscura-link",reply:"Keep that token off the counter. The Captain paid Rex Varn and his Vipers to move obscura through the manufactorum gates. Then the packets stopped, but the demands didn’t. Rex sent a runner every shift until Ricardo threw one of them out. If anyone asks, I showed you the drinks ledger and nothing else.",out:"bar-obscura"},
- {id:"bar-hostage",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. He sends her voice over the vox when he wants me to remember. There’s a shutter with a flaking white serpent behind the old ration depot. Start there. Bring her out before you ask me another thing about Ricardo.",out:"viperlead"},
+ {id:"bar-business",premature:"Molly: Before we discuss the accounts, tell me what you want to know about the Captain.",needs:["molly-work"],evidence:"bar-obscura-link",reply:"Keep that token off the counter. The Captain paid Rex Varn and his Vipers to move obscura through the manufactorum gates. Then the packets stopped, but the demands didn’t. Rex sent a runner every shift until Ricardo threw one of them out. If anyone asks, I showed you the drinks ledger and nothing else.",out:"bar-obscura"},
+ {id:"bar-hostage",premature:"Molly: Before you start on my family, tell me what you’ve worked out about the payments. I want to know how much you understand.",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. He sends her voice over the vox when he wants me to remember. There’s a shutter with a flaking white serpent behind the old ration depot. Start there. Bring her out before you ask me another thing about Ricardo.",out:"viperlead"},
  {id:"bar-confess",needs:["rescued"],evidence:"den-proof",reply:"She told you what she heard? Then I owe you the rest of it. I shot Ricardo. Renzo reached for his pistol before I could put mine down, and I shot him too. Rex had promised she’d be at the depot gate before the siren. I waited until the next shift. She never came. The Captain kept money and obscura behind a panel in the old storeroom. Take it, burn it, I don’t care. Just don’t let the Vipers have it.",out:"confession"}
  ],
- precinct:[{id:"hab-acknowledgment",needs:["precinct-official"],evidence:"hab-deliberate",reply:"Leave your copy on the counter. The first response detail marked one unit for examination, not the whole stack. That entry disappeared when the case was reassigned. I’ll put a fresh copy in the shift file. No, I will not put your name on it.",out:"hab-acknowledged"},{id:"precinct-petition",needs:["precinct-official"],evidence:"precinct-clear",reply:"Keep your voice down. I docketed that transfer. The two copies should not be different. Come round to the side grille and I will get you into the annex, but do not ask for me by name.",out:"precinct-side-grille"}],
- cult:[{id:"cult-access",needs:["sana-deal"],evidence:"cult-link",reply:"The signet is ours. Our inner circle calls itself the Open Eye, but a thief can wear a ring. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
+ precinct:[{id:"hab-acknowledgment",premature:"Duty securitor: Ask about the official examination first. I’m not going to discuss an unofficial finding across a public grille.",needs:["precinct-official"],evidence:"hab-deliberate",reply:"Leave your copy on the counter. The first response detail marked one unit for examination, not the whole stack. That entry disappeared when the case was reassigned. I’ll put a fresh copy in the shift file. No, I will not put your name on it.",out:"hab-acknowledged"},{id:"precinct-petition",premature:"Duty securitor: Ask me what our office’s official position is first. Then we can talk about what’s on that sheet.",needs:["precinct-official"],evidence:"precinct-clear",reply:"Keep your voice down. I docketed that transfer. The two copies should not be different. Come round to the side grille and I will get you into the annex, but do not ask for me by name.",out:"precinct-side-grille"}],
+ cult:[{id:"cult-access",premature:"Sana Vey: You come here with a signet and never ask what the Captain came here to buy. Let’s start there.",needs:["sana-deal"],evidence:"cult-link",reply:"The signet is ours. Our inner circle calls itself the Open Eye, but a thief can wear a ring. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
  lab:[
-  {id:"lab-deal",needs:["halicor-ricardo"],evidence:"lab-audit",reply:"The tampering was in the classification, not the crate. I will not submit my research to an Arbites hearing over a false return docket. You may examine the command spool in my presence. Take your evidence about the hab; leave my containment controls to me.",out:"lab-access"},
+  {id:"lab-deal",premature:"Halicor: You haven’t asked me what I actually received from the Captain. Make your inquiry in the proper order.",needs:["halicor-ricardo"],evidence:"lab-audit",reply:"The tampering was in the classification, not the crate. I will not submit my research to an Arbites hearing over a false return docket. You may examine the command spool in my presence. Take your evidence about the hab; leave my containment controls to me.",out:"lab-access"},
   {id:"lab-account",needs:[],any:["labwon","lab-access"],evidence:"lab-link",reply:"The two clocks agree. The shooting came first, then an order to destroy the hab. The order bears Halicor’s personal seal. These were separate acts, whoever he thought he was protecting.",out:"blast"}
  ]
 };
@@ -152,10 +154,11 @@ function present(s,loc,id){
  const c=(challenges[loc]||[]).find(x=>x.evidence===id);
  if(!c)return {status:"unrelated",reaction:reactions[loc]?.[id]};
  if(has(s,c.id)||has(s,c.out)||(c.id==="precinct-petition"&&has(s,"precinct-access")))return {status:"known"};
- if(!c.needs.every(k=>has(s,k))||(c.any&&!c.any.some(k=>has(s,k))))return {status:"premature"};
+ if(!c.needs.every(k=>has(s,k))||(c.any&&!c.any.some(k=>has(s,k))))return {status:"premature",reaction:c.premature};
  if(items[c.out])collect(s,c.out);else s.flags.push(c.out);
  s.flags.push(c.id);
- return {status:"success",challenge:c};
+ const reply=c.id==="bar-business"&&!has(s,"bar-token")?c.reply.replace("Keep that token off the counter.","Keep those notes off the counter."):c.reply;
+ return {status:"success",challenge:{...c,reply}};
 }
 function inventory(s,deductions=[]){
  const sources=available(s),usable=new Set(sources.map(([id])=>id));

@@ -20,31 +20,31 @@ function list(s){
 }
 const field=[
  {id:"trace-structure",item:"magnoculars",loc:"hab",unless:["hab-break"],label:"Study the neighbouring hab units with your magnoculars",evidence:"hab-break",
-  line:"The next landing is untouched. On the magnified view even the unburned washing hangs straight. The damage stopped at Ricardo’s rooms."},
+  line:"The magnoculars show the next landing untouched. The shared gas main runs right through it. Only the frame around Unit 12 is torn open."},
  {id:"ask-quartermaster",item:"regiment-vox",loc:"study",needs:["study-cipher"],unless:["pict-location","barracks-grid","study-hogan-grid"],label:"Call the quartermaster on your micro-bead",evidence:"barracks-grid",
-  line:"She still knows the grid by heart. When you read out the first square, she interrupts to correct the offset. Ricardo was using the reserve stores’ grid all along."},
+  line:"She interrupts when you say C–9. ‘On civvie paper? No, sir. That’s 442nd grid. Put it one square east, by the reserve store.’"},
  {id:"trade-lho",item:"lho",loc:"market",needs:["market-intro"],label:"Trade your lho-sticks for a medicae kit",trade:true,med:1,
   line:"Brill finds a medicae seal that hasn’t been broken. He pockets the lho-sticks without counting them."},
  {id:"tie-decoy",item:"chains",loc:"den",any:["den-scouted","works-help"],unless:["den-entered","rescued"],label:"Use the cargo chains to make a diversion",out:"den-entered",
   line:"Hammer lets an empty rack announce itself to the whole corridor. While the lookout goes to see who made the noise, Hammer goes through the inner shutter."},
  {id:"split-ration",item:"ration",loc:"works",needs:["works-intro"],unless:["works-account"],label:"Share your ration tin with Edda and ask about the runners",evidence:"works-account",
-  line:"Edda splits the tin with the woman behind her. When she comes back, she tells Hammer which runners kept coming for wages after Ricardo closed the account."},
+  line:"Edda splits the tin with the woman behind her. When she comes back, she tells Hammer which runners still came for the G–17 money after that run was cancelled."},
  {id:"check-hab",item:"auspex",loc:"hab",unless:["hab-service"],label:"Use your auspex to check whether the supply line failed",evidence:"hab-service",
-  line:"The line still registers a continuous service signal. The recorded fault is in the hab’s own file, not in the line reading."},
+  line:"The auspex wakes a cached diagnostic. At the alarm the stack main was still live, but an external override was accepted at Unit 12 just beforehand."},
  {id:"audit-return",item:"cogitator",loc:"lab",needs:["xeno","lab-return"],unless:["lab-audit","lab-access","labwon","xenodestroyed"],label:"Compare the ledger and return docket on your cogitator",evidence:"lab-audit",
-  line:"The machine places the two descriptions side by side. One serial, one consignment, two mutually incompatible accounts. You keep the comparison, not just the raw entries."},
+  line:"The machine places the two entries for H–27 side by side: prohibited artefacts in the ledger, routine salvage in the return. You keep the comparison, not just the raw entries."},
  {id:"observance",item:"unguents",loc:"lab",needs:["lab-dispatch"],unless:["lab-sentry-cleared","halicor-introduced"],label:"Offer your sacred unguents to the data-adept",out:"lab-sentry-cleared",
   line:"The adept accepts the seal of observance and takes custody of the sentry herself. ‘You can ask the Magos your questions. I will not answer for him.’"},
  {id:"old-warehouse",item:"maps",loc:"precinct",needs:["tattoo"],unless:["market-freight","xeno-location"],label:"Check Renzo’s freight mark against your underhive maps",evidence:"market-freight",
-  line:"The tattoo is using the old freight labels, not the new ones in the precinct register. You unfold the loader’s copy you bought years ago and lay it beside your sketch."},
+  line:"You unfold your loaders’ map and lay it beside your sketch. K–4 is on the old sheet, behind the disused freight scales."},
  {id:"trade-globes-money",item:"globes",loc:"market",needs:["market-intro"],label:"Sell your glow-globes for 7 thrones",trade:true,money:7,
   line:"Brill tests both globes under the counter. He puts down seven thrones and moves them towards you with one finger."},
  {id:"trade-globes-med",item:"globes",loc:"market",needs:["market-intro"],label:"Trade your glow-globes for a medicae kit",trade:true,med:1,
   line:"The globes will light Brill’s stall through the next outage. He gives you a sealed kit instead of coin."},
  {id:"read-chit",item:"goggles",loc:"bar",needs:["molly-work"],unless:["bar-token","bar-obscura"],label:"Use your infra-goggles to look beneath Ricardo’s booth",evidence:"bar-token",
-  line:"Something metal catches in the far corner beyond the chair leg. The mark is a serpent, with the initials R.V."},
+  line:"Something metal catches beyond the chair leg. One face bears a serpent and R.V. The other is stamped G–17, PAY ON DEMAND, shift 118."},
  {id:"read-catalogue",item:"scrolls",loc:"cult",needs:["cult-access","cult-fragment"],unless:["cult-index","tome-location"],label:"Check the catalogue reference against your data-scrolls",evidence:"cult-index",
-  line:"The catalogue shelfmark is a private one, but you recognise the system from court acquisitions. The copied reference points to a repository, not an author."},
+  line:"Your court acquisition notes have an older copy of the asset list. Asset 8–19 has a storage aisle pencilled in beside its shelfmark."},
  {id:"sit-with-tarot",item:"tarot",loc:"ritual",needs:["tome"],unless:["ritualwon"],label:"Consult the Emperor’s Tarot from the gallery",out:"kit-tarot-read",
   line:"The Door and the Divided Choir. It proves nothing, but it reminds you to look where a voice could stop carrying, not at the woman speaking loudest. You’ll start any encounter here with 1 Edge."},
  {id:"burn-incense",item:"incense",loc:"hub",corruption:true,label:"Burn your psy-suppressant incense",purge:2,
@@ -54,7 +54,7 @@ const field=[
  {id:"certified-copy",item:"recorder",loc:"precinct",needs:["precinct-official","precinct-clear"],unless:["precinct-side-grille","precinct-access"],label:"Use your pict recorder to lodge the two contradictory copies",out:"precinct-side-grille",
   line:"The duty officer stops talking as soon as the recorder lights up. The clerk gestures around the corner: if you want the escort, come to the side grille."},
  {id:"photo-landing",item:"visor",loc:"hab",unless:["hab-break"],label:"Compare the hab doors through your photo-visor",evidence:"hab-break",
-  line:"Frame by frame, the neighbouring doors line up. Only Ricardo's threshold has disappeared. It’s something the desk report ought to have noticed."}
+  line:"The visor aligns the door frames with the numbered stops along the stack main. The pipe is intact. Only the threshold at Unit 12 has disappeared."}
 ];
 function atScene(s){
  if(s.enemy)return [];

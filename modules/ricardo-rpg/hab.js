@@ -63,24 +63,11 @@ function habWardenAccount(location){
  RicardoWorld.record(s,"Stack warden",line,"statement");
 }
 
-function habIllustration(){
- const img=document.createElement("img");
- img.src="art/hab-landing.webp";
- img.srcset="art/hab-landing-small.webp 550w, art/hab-landing.webp 1100w";
- img.sizes="(max-width: 650px) calc(100vw - 52px), (max-width: 1080px) calc(67vw - 75px), 644px";
- img.width=1100;
- img.height=733;
- img.alt="A charred doorway opens beside an intact hab door, with washing hanging over the misty landing.";
- img.className="hab-illustration";
- img.decoding="async";
- $("scene").firstElementChild.prepend(img);
-}
-
 function habChapter(){
  const result=RicardoHab.outcome(s);
  if(RicardoHab.active(s)){
   scene("The cordon is closing","The lift bell rings twice. Boots on the landing below. ‘Remain by your doors for the record.’\n\nThe stack warden presses the servitor’s blackened spool into your hand. You’ve already copied the reading. This is the original. She looks towards the stair. ‘If they ask, I never opened the service hatch. If they ask twice, I’ll say whatever they write down.’");
-  habIllustration();
+  sceneIllustration("hab");
   for(const id of s.world.party){
    const line=RicardoHab.advice[id];
    const person=characters.find(c=>c.id===id);
@@ -106,11 +93,11 @@ function habChapter(){
   :has("hab-deliberate")?"Someone made sure that this unit would burn. The neighbours’ washing still hangs across the landing. Whoever did it was interested in Ricardo’s rooms alone."
   :"The lift refuses to stop at Ricardo’s level, so you climb the last flight. A kettle whistles behind a neighbour’s door. Across the landing a wax seal swings from its cord, attached to nothing. Where Ricardo’s door used to be there is a dark rectangle, open to the weather.";
  scene("Ricardo’s hab unit",text);
- habIllustration();
+ sceneIllustration("hab");
  if(!result&&!has("hab-landlady")){
   act("Speak to the stack warden",()=>{
    flag("hab-landlady");
-   const line="I was in Twelve when it went. They told us the line had ruptured. Then the maintenance servitor came through asking why I’d filed a fire report when the line was still working. You try explaining the difference to one of those things.";
+   const line="I was in Eleven when Twelve went. They told us the line had ruptured. Then the maintenance servitor came through asking why I’d filed a fire report when the line was still working. You try explaining the difference to one of those things.";
    RicardoRules.rememberDialogue(s,"hab","What did you see that night?",line,"Stack warden");
    RicardoWorld.record(s,"Stack warden",line,"statement");note("Stack warden: "+line);
   },false);
@@ -118,8 +105,8 @@ function habChapter(){
  if((!result&&has("hab-landlady")||result==="exhibit"&&has("hab-cordon-receipt"))&&!has("hab-witness"))
   act("Ask whether anyone left Ricardo’s rooms before the alarm",()=>habWardenAccount("hab"),false);
  recallDialogue("hab","","Stack warden");
- inspectEvidence("hab-break","the ruined doorway","The destruction stops at the edge of Ricardo’s rooms. The other units’ doors are scorched, but their frames are still square.");
- inspectEvidence("hab-service","the maintenance servitor’s record","The service log puts the supply line in working order just after the reported blast.");
+ inspectEvidence("hab-break","the ruined doorway","The destruction stops at Unit 12. The neighbouring frames are scorched but square. The shared main is still intact.");
+ inspectEvidence("hab-service","the maintenance servitor’s record","The servitor logged a working main and an external override at Unit 12 just before the alarm. No other unit reported a fault.");
  if(!has("hab-invite"))
   act("Check the stack warden’s undelivered post",()=>{
    acquire("hab-invite","A rain-spotted copy of a reception invitation gives the Observatory’s address. A silver eye is stamped below Ricardo’s name.");

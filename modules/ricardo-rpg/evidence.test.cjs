@@ -66,3 +66,42 @@ E.collect(s,"pict");
 assert(!active("pict-location"));
 assert.equal(E.combine(s,"bar-photo","bar-note").status,"success");
 assert(!active("bar-photo")&&!active("bar-note")&&active("bar-pressure"));
+
+// Every investigative recipe exposes a shared reference or a visible contradiction
+// in the two cards themselves, not just in the answer awarded afterwards.
+const legible={
+ "works-chit|works-account":[/G–17/i,/G–17/i],
+ "bar-ledger|works-chit":[/G–17/i,/G–17/i],
+ "bar-ledger|works-account":[/G–17/i,/G–17/i],
+ "works-chit|bar-token":[/CANCELLED/i,/PAY ON DEMAND/i],
+ "tattoo|market-freight":[/K–4/i,/K–4/i],
+ "study-cipher|barracks-grid":[/C–9/i,/C–9/i],
+ "bulletin|body":[/cause of Ricardo’s death/i,/fatal projectile wound/i],
+ "hab-break|hab-service":[/Unit 12/i,/Unit 12/i],
+ "bar-ledger|bar-token":[/G–17/i,/G–17/i],
+ "bar-photo|bar-note":[/Wren/i,/Wren/i],
+ "records|precinct-order":[/M–31.+first bell/i,/M–31.+third bell/i],
+ "tattoo|freight-index":[/K–4/i,/K–4/i],
+ "study-cipher|study-map":[/C–9/i,/C–9/i],
+ "study-cipher|study-hogan-grid":[/C–9/i,/C–9/i],
+ "attacked|cult-program":[/break in its upper stroke/i,/break in its upper stroke/i],
+ "cult-fragment|cult-index":[/8–19/i,/8–19/i],
+ "xeno|lab-return":[/H–27.+prohibited/i,/H–27.+routine salvage/i],
+ "body|lab-trace":[/shift clock/i,/shift-clock/i],
+ "ritual-margin|ritual-floor":[/broken star/i,/broken star/i],
+};
+for(const {needs} of E.recipes){
+ const patterns=legible[needs.join("|")];
+ assert(patterns,"Each recipe needs a readable bridge: "+needs.join(" & "));
+ needs.forEach((id,i)=>assert.match(E.items[id][2],patterns[i],id));
+}
+s=fresh();
+for(const id of ["works-chit","works-account"])E.collect(s,id);
+assert.equal(E.combine(s,"works-chit","works-account").status,"success");
+assert.match(E.present(s,"bar","bar-obscura-link").reaction,/tell me what you want to know/);
+s.flags.push("molly-work");
+assert.match(E.present(s,"bar","bar-obscura-link").challenge.reply,/Keep those notes off the counter/);
+assert(!s.flags.includes("bar-token"),"the workshop route works without touching the bar token");
+assert.doesNotMatch(E.items["xeno-location"].join(" "),/xenotech|artefact/i);
+assert.doesNotMatch(E.items.attacked.join(" "),/Open Eye|Observatory/i);
+assert.doesNotMatch(E.items["bar-pressure"].join(" "),/Molly’s sister/i);

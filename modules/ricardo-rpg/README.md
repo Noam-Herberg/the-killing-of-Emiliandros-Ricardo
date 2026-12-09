@@ -7,6 +7,7 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 - Follow a character’s prologue, then use the hive map to travel to leads you’ve found. Check the **Investigation board** to review case notes and work through supported conclusions.
 - After the mortuary, the ruined hab unit is your first opportunity to examine the official story. The damage and the public account tell different stories.
 - In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time. Spent clues move to **Filed evidence**. If a source can still support a different connection, it stays active.
+- At the transit concourse, **Consult the Emperor’s Tarot** for up to three optional hints per investigator save. The candle shrine offers questions about leads you’ve already uncovered; revisiting a reading is free and nothing advances the world clock.
 - The **Investigation board** keeps supported conclusions and their sources; filing a clue never erases it from a saved investigation.
 - Speak to potential companions before inviting them along. They want different things from the inquiry, and some can open routes that aren’t available on your own.
 - Some witness statements unlock a new way through an encounter. Establish what a person knows before deciding whose account to trust.
@@ -42,6 +43,7 @@ node modules/ricardo-rpg/art.browser.cjs
 node modules/ricardo-rpg/verdict.browser.cjs
 node modules/ricardo-rpg/hab.browser.cjs
 node modules/ricardo-rpg/score.browser.cjs
+node modules/ricardo-rpg/tarot.browser.cjs
 ```
 
 Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls. Set `RICARDO_ALL_CHARACTERS=1` to play the full campaign through each investigator’s personal ending.
@@ -55,6 +57,7 @@ Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed 
 - `combat.js` presents encounters; `encounters.js` owns intent, forecasts and exchange rules. `world.js` owns faction developments. Keep a delayed route viable when a faction moves a lead.
 - `companion-scenes.js`, `suspect-arcs.js`, `witness-arcs.js`: staged conversations and alternate routes.
 - `hab.js`: the landing, deterministic kit/companion options for the cordon, and follow-up scenes. The outcome persists as flags; filing rules live in `verdict.js`.
+- `tarot.js`: spoiler-gated guidance and viewable reading history. Keep readings tied to a known lead rather than awarding new evidence or revealing a full solution.
 - `kit.js`: sheet-based gear, trade choices and item-use rules.
 - `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.
 
@@ -71,4 +74,4 @@ python modules/ricardo-rpg/tools/version-static.py --check
 
 The art generator verifies the decoded WebP is identical to the resized source pixels. Individual content hashes keep unchanged scripts and styles cached between updates.
 
-The solo-only hab landing illustration is separate from the archive art. It comes in two WebP sizes, requested only when the investigator visits the landing.
+The solo-only hab landing and precinct illustrations are separate from the archive art. Each has two WebP sizes, requested only on visiting that location. The precinct’s ambient vox layer is procedural and only plays with Music enabled.

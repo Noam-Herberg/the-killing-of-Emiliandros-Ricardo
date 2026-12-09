@@ -158,7 +158,7 @@ function evidenceDesk(loc){
     advance();changed=true;
    }else evidenceMessage=r.status==="known"
     ?"This evidence is already on the record."
-    :r.status==="premature"?"This looks relevant, but you’re missing part of the witness’s account."
+    :r.status==="premature"?(r.reaction||"This looks relevant, but you’re missing part of the witness’s account.")
     :r.reaction||"This doesn’t address the current question.";
   }
   evidenceSelection=[];
@@ -178,40 +178,40 @@ function evidenceDesk(loc){
 }
 function investigationActions(loc){
  if(loc==="bar"){
-  inspectEvidence("bar-ledger","the counter's account book","The last obscura delivery entries have been crossed through. A later demand is written in a different hand.",["molly-work"]);
-  inspectEvidence("bar-token","the discarded tally token","Under Ricardo's booth you find a cheap token stamped with a serpent and the initials R.V.",["molly-work"]);
-  inspectEvidence("bar-photo","the worn family pict","A small photograph is tucked into the edge of a devotional print. Its inscription identifies the younger woman as Molly's sister.",["bar-obscura"]);
-  inspectEvidence("bar-note","the torn vox transcript","Molly leaves the counter to deal with a customer. A torn message protrudes from beneath the till. It threatens a girl if R.V. is disappointed.",["bar-obscura"]);
+  inspectEvidence("bar-ledger","the counter's account book","The G–17 entries have been crossed through. A later demand repeats the number in a different hand; someone has stamped a coiled serpent beside it.",["molly-work"]);
+  inspectEvidence("bar-token","the discarded tally token","Under Ricardo’s booth you find a cheap counter stamped with a serpent and R.V. The reverse reads G–17, PAY ON DEMAND, shift 118.",["molly-work"]);
+  inspectEvidence("bar-photo","the worn family pict","A small pict is tucked into the edge of a devotional print. You turn it over: ‘To Molly, from your little Wren.’",["bar-obscura"]);
+  inspectEvidence("bar-note","the torn vox transcript","A torn transcript protrudes from under the till. ‘R.V. expects payment,’ it reads. ‘Cross us again and your little Wren will wish you hadn’t.’",["bar-obscura"]);
   witnessBar();
   if(has("confession")&&!has("obscura"))act("Follow Molly's directions to the obscura cache",()=>{acquire("obscura","Behind a false panel in a disused storeroom you find the hidden supplies and accounts.");s.world.money+=25});
  }
  if(loc==="precinct"){
-  inspectEvidence("precinct-order","the posted requisition","A sealed administrative copy bears the same transfer reference as the hospital register.",["precinct-official"]);
-  inspectEvidence("freight-index","the public freight register","The index lists old warehouse identifiers and their corresponding bay numbers.",["precinct-official"]);
-  if(has("precinct-access")&&!has("tattoo"))act("Examine Renzo's remains",()=>acquire("tattoo",s.world.events.includes("hand-transfer")?"An escort gives you a minute at the annex slab. Beneath Renzo’s sleeve you make out a tattoo laid out like a freight code.":"Beneath Renzo’s sleeve is a tattoo that looks more like a location code than devotional imagery."));
-  if(has("xeno-location")&&!has("xeno"))act("Visit the disused freight bay",()=>acquire("xeno","Inside a sealed container you find xenotech artefacts and a detailed transaction ledger."));
+  inspectEvidence("precinct-order","the posted requisition","The posted requisition is for intake M–31. It records custody passing at the third bell, after routine release.",["precinct-official"]);
+  inspectEvidence("freight-index","the public freight register","Several bays are listed under their old codes. The index gives landmarks rather than street names.",["precinct-official"]);
+  if(has("precinct-access")&&!has("tattoo"))act("Examine Renzo's remains",()=>acquire("tattoo",s.world.events.includes("hand-transfer")?"An escort gives you a minute at the annex slab. Inside Renzo’s sleeve the ink reads K–4, beside a tiny set of freight scales.":"Inside Renzo’s sleeve the ink reads K–4, beside a tiny set of freight scales."));
+  if(has("xeno-location")&&!has("xeno"))act("Visit the disused freight bay",()=>acquire("xeno","Inside a sealed container you find prohibited artefacts and a transaction ledger. Someone has listed each consignment separately."));
  }
  if(loc==="study"){
-  inspectEvidence("study-cipher","the coded inventory","The entries use old Guard field references rather than ordinary addresses.");
-  inspectEvidence("study-map","the regimental campaign map","The grid annotations match the style of the inventory. Ricardo has circled a handful of reference points.");
+  inspectEvidence("study-cipher","the coded inventory","Ricardo listed a sealed locker at C–9. The inventory heading gives a regiment rather than a street address: Purinan 442nd.");
+  inspectEvidence("study-map","the regimental campaign map","The map carries the old 442nd field grid. Rectangles mark stores, one at C–9.");
   if(s.id==="hogan-reams"&&has("study-cipher")&&!has("study-hogan-grid"))
    act("Reconstruct the 442nd’s old field grid",()=>acquire("study-hogan-grid",
-    "Supply taught you to offset each reference one square west of the stated grid. Ricardo kept using the trick after Khepra."),false);
+    "The 442nd displaced the grid at Khepra so the enemy couldn’t read its maps. You remember which set of stores lay at C–9."),false);
   if(has("pict-location")&&!has("pict"))act("Open the identified military locker",()=>acquire("pict","A sealed locker contains campaign trophies and a pict recording of Commissar Henrietta's death."));
  }
  if(loc==="cult"){
   inspectEvidence("cult-program","the reception programme","On the cover, a single break in the upper stroke interrupts the printed eye.",["sana-deal"]);
-  inspectEvidence("cult-fragment","the damaged dataslate","You copy a fragment of the coordinate string before the attendant closes the file.",["cult-access"]);
-  inspectEvidence("cult-index","the antiquities catalogue","An annotation links the repeated reference to a repository.",["cult-access"]);
+  inspectEvidence("cult-fragment","the damaged dataslate","You copy the surviving tier next to asset 8–19. The aisle field is corrupted.",["cult-access"]);
+  inspectEvidence("cult-index","the antiquities catalogue","A storage aisle has been pencilled into the margin of asset 8–19.",["cult-access"]);
   witnessSalon();
   if(has("tome-location")&&!has("tome"))act("Search the hidden repository",()=>acquire("tome","The Mortis Abomina lies wrapped in a cloth marked with protective devotional seals."));
  }
  if(loc==="lab"&&has("lab-assessment")&&!has("labwon")&&!has("lab-access"))
-  inspectEvidence("lab-return","the return docket on the cogitator","The docket calls the shipment routine salvage. The characters in the margin look like a freight serial.");
+  inspectEvidence("lab-return","the return docket on the cogitator","Consignment H–27 is written beside Ricardo’s name and stamped routine salvage.");
  if(loc==="lab"&&(has("labwon")||has("lab-access"))){
   const purged=s.world.events.includes("halicor-purge");
   inspectEvidence("lab-trace",purged?"the servitor’s backup spool":"the servitor command archive",
-   purged?"The local archive is empty, but the servitor still holds an old command copy. It records an operation at Ricardo’s address.":"The command trace records an operation at Ricardo’s address. The authorisation is still attached, but this log alone can’t tell you when Ricardo died.");
+   purged?"The local archive is empty. The servitor kept an earlier copy: Ricardo’s address, a detonation at the fire alarm, and a signed authorisation.":"The shift-clock log records the detonation at Ricardo’s address at the fire alarm. It carries an authorisation, not a time of death.");
  }
 }
 
@@ -267,8 +267,8 @@ function ritualChapter(){
   recallDialogue("ritual","","Inandara Vey");
   witnessVigil();
   if(fortified)proseBlock($("scene"),["The celebrants have posted extra watchers. The main stair will be the hard way in."],"hint");
-  inspectEvidence("ritual-margin","the diagram in the tome’s margin","The scribe’s diagram shows a point where the outer ring is supposed to break.");
-  inspectEvidence("ritual-floor","the outer ring from the gallery","A brass station matches the break in the drawing. Its insulator is loose enough to lift.");
+  inspectEvidence("ritual-margin","the diagram in the tome’s margin","A broken star marks a scored gap in the outer ring on the drawing.");
+  inspectEvidence("ritual-floor","the outer ring from the gallery","The gallery-side station bears a broken star. A loose piece of brass bridges a gap beside it.");
   function breakCircle(stat,buff,success){
    if(test(stat,buff)){
     clue("ritualwon",success);note(success);

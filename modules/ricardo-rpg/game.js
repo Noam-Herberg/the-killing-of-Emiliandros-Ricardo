@@ -44,6 +44,7 @@ function openGame(){crossSelection=null;
  $("select").hidden=true;$("game").hidden=false;render();focusScene();
 }
 function pick(focus=false){
+ RicardoScore.setLocation(null);
  $("game").hidden=true;$("select").hidden=false;
  const r=getSaves(),last=characters.find(c=>c.id===r.activeId);
  $("export-saves").disabled=!last;
@@ -72,7 +73,7 @@ function pick(focus=false){
  if(focus)$("select").querySelector("h2").focus();
 }
 function actionState(){
- return [s.loc,s.entry,s.enemy?.name,s.hp<=0,has("prologue-read"),RicardoHab.active(s)].join("|");
+ return [s.loc,s.entry,s.enemy?.name,s.hp<=0,has("prologue-read"),RicardoHab.active(s),RicardoTarot.remaining(s)].join("|");
 }
 function takeAction(fn,cost){
  const before=actionState();
@@ -111,7 +112,7 @@ function go(loc){crossSelection=null;
  if(RicardoVoss.armOnLeaving(s,loc))note("A notice from the precinct review desk reaches you as you leave the archive. Ask for the review officer when you next return.");
  pendingDecision=null;evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;s.evidenceNotice="";s.boardFeedback="";s.loc=loc;
  if(loc==="hab")flag("hab-visited");
- if(!["hub","ending","board","hab"].includes(loc)){
+ if(!["hub","ending","board","hab","tarot"].includes(loc)){
   s.pressure=(s.pressure||0)+1;
   if(s.pressure===5)note("Intercept: securitor patrols have doubled around the transit routes.");
   if(s.pressure>=12&&!has("ritualwon")&&!has("cult-alert")){
@@ -122,7 +123,7 @@ function go(loc){crossSelection=null;
   }
  }
  const route=RicardoCasebook.knownLocations(s).find(x=>x.id===loc);
- note("Travel: "+(route?.name||({hub:"The hive",mortuary:"Saint Drusus",board:"Investigation board",ending:"Case outcome"})[loc]||loc));
+ note("Travel: "+(route?.name||({hub:"The hive",mortuary:"Saint Drusus",board:"Investigation board",ending:"Case outcome",tarot:"The candle shrine"})[loc]||loc));
 }
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
 function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img)e.append(artPicture(img,{kind:hero?"hero":"portrait"}));const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
@@ -347,11 +348,12 @@ function dispatchPanel(){
  $("scene").append(section);
 }
 
-function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");if(s.enemy)RicardoEncounters.normalise(s.enemy);save();sidebar();fieldControls();
+function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");if(s.enemy)RicardoEncounters.normalise(s.enemy);RicardoScore.setLocation(s.hp>0?s.loc:null);save();sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
 switch(s.loc){
 case "board":board();break;
+case "tarot":tarotChapter();return;
 case "hab":habChapter();if(RicardoHab.active(s))return;break;
 case "works":case "market":case "barracks":districtChapter(s.loc);break;
 case "mortuary":if(!has("prologue-read")&&!has("attacked")&&s.turn===0)prologue();else mortuaryChapter();break;
@@ -359,6 +361,7 @@ case "hub":
  scene("The hive","The transit concourse opens onto a maze of hab stacks, shrines and manufactorum tunnels. A vox preacher urges the faithful to report sedition. Nobody seems to be listening.");
  const [actNumber,actName,actHint]=RicardoStory.actTitle(s);proseBlock($("scene"),["Act "+actNumber+" · "+actName,actHint],"hint");
  hiveMap();
+ act("Consult the Emperor’s Tarot",()=>go("tarot"),false);
  act("Open investigation board",()=>go("board"),false);
  if(s.world.money>=8&&s.hp<sheet().meta.wounds)
   act("Visit a chirurgeon · 8 thrones",()=>{if(RicardoWorld.spend(s,8)){s.hp=sheet().meta.wounds;note("Your injuries are treated.");}});
@@ -381,7 +384,8 @@ case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
   :has("precinct-side-grille")?"Away from the queue, the clerk sits at a narrow side grille. There is an empty place on the wall where a shift roster used to hang."
   :s.world.events.includes("hand-transfer")
    ?"A second securitor checks names against an annex transfer list. Renzo’s line carries a red seal. The original requisition is still on the public board."
-   :"You arrive at Precinct Fortress Axi. Servo-skulls observe the petitioners. At the grille, a clerk quietly turns away a woman trying to file a missing-person report.","assets/NPCs/Enforcer.png");
+   :"At Precinct Fortress Axi, the queue moves when the grille buzzes and stops when the vox repeats a name. The clerk slides a missing-person form back untouched. Nobody behind the woman meets her eye.");
+sceneIllustration("precinct");
 interview("precinct");habAftermath("precinct");vossReactionScene();act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;

@@ -121,6 +121,8 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   assert.equal(await desk.getByRole("heading").evaluate(el=>el===document.activeElement),true);
   const search=desk.getByRole("searchbox");
   await search.fill("serpent");
+  assert.equal(await button("Cancelled delivery entries",true).isVisible(),true,"the ledger now makes its shared stamp readable");
+  await search.fill("cheap metal");
   assert.equal(await button("Cancelled delivery entries",true).count(),0);
   assert.equal(await button("Serpent-marked tally token",true).isVisible(),true);
   await search.clear();

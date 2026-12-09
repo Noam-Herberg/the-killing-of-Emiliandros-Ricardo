@@ -34,7 +34,7 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    await click(/Resume saved/,false);
    assert.deepEqual(pictures,[],"hab art is not loaded at the concourse");
    await click("Ricardo’s hab unit");
-   await page.waitForFunction(()=>document.querySelector(".hab-illustration")?.naturalWidth>0);
+   await page.waitForFunction(()=>document.querySelector(".location-hab")?.naturalWidth>0);
    assert(pictures.some(u=>u.includes(width===390?"hab-landing-small.webp":"hab-landing.webp")));
    await click("Return to hive");
    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"The cordon is closing");
