@@ -151,6 +151,7 @@ function evidenceDesk(loc){
    const id=evidenceSelection[0],r=RicardoEvidence.present(s,loc,id);
    if(r.status==="success"){
     const c=r.challenge;
+    RicardoMolly.arm(s,c.id);
     RicardoRules.rememberDialogue(s,loc,(analysing?"[Analyse: ":"[Present: ")+RicardoEvidence.items[id][0]+"]",c.reply,analysing?"Command spool":evidenceSpeakers[loc]);
     RicardoWorld.record(s,loc,c.reply,"statement");
     note((analysing?"Command spool":evidenceSpeakers[loc])+": "+c.reply);

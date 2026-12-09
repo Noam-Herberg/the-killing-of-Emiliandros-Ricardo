@@ -12,6 +12,7 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 - Speak to potential companions before inviting them along. They want different things from the inquiry, and some can open routes that aren’t available on your own.
 - Some witness statements unlock a new way through an encounter. Establish what a person knows before deciding whose account to trust.
 - When a precinct filing draws a response, revisit the archive. The scene reflects whose name you put on the correction.
+- The bar, market, and Observatory can react to how you pursue a lead. Decisions can change who helps, what survives in the record, and which follow-up scenes you see. A private reconstruction can still be completed when an optional witness or exhibit is lost.
 - **Review case outcome** opens a private reconstruction. **Prepare a case filing** lets you select findings, corroborate each one with exhibits and decide what to circulate. You can continue investigating after a limited filing.
 - Encounters are turn-based scenes, not grids. Read the advertised move and its likely effect, then defend, press the opponent or pursue your objective. Locations matter: fire from cover, cross the exposed lane to close in, or reach the objective. Reloading takes an exchange. Your investigator, room and prior leads give you alternatives. Old mid-fight saves keep their wounds and resources.
 - **Useful kit here** shows contextual uses for gear. Equipment lists remaining supplies; confirmed trades and consumable uses persist. Some items offer individual puzzle routes or combat options.
@@ -46,6 +47,9 @@ node modules/ricardo-rpg/score.browser.cjs
 node modules/ricardo-rpg/tarot.browser.cjs
 node modules/ricardo-rpg/district-inquiry.browser.cjs
 node modules/ricardo-rpg/districts-atmosphere.browser.cjs
+node modules/ricardo-rpg/molly-consequence.browser.cjs
+node modules/ricardo-rpg/market-consequence.browser.cjs
+node modules/ricardo-rpg/observatory-consequence.browser.cjs
 ```
 
 Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls. Set `RICARDO_ALL_CHARACTERS=1` to play the full campaign through each investigator’s personal ending.
@@ -59,6 +63,7 @@ Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed 
 - `combat.js` presents encounters; `encounters.js` owns intent, forecasts and exchange rules. `world.js` owns faction developments. Keep a delayed route viable when a faction moves a lead.
 - `companion-scenes.js`, `suspect-arcs.js`, `witness-arcs.js`: staged conversations and alternate routes.
 - `hab.js`: the landing, deterministic kit/companion options for the cordon, and follow-up scenes. The outcome persists as flags; filing rules live in `verdict.js`.
+- `molly-consequence.js`, `market-consequence.js`, `observatory-consequence.js`: locally authored choices and later effects, stored in the existing save flags.
 - `tarot.js`: spoiler-gated guidance and viewable reading history. Keep readings tied to a known lead rather than awarding new evidence or revealing a full solution.
 - `kit.js`: sheet-based gear, trade choices and item-use rules.
 - `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.

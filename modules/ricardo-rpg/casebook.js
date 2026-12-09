@@ -38,6 +38,7 @@ function notes(s){
   add("Visit the hab unit",has("hab-break")||has("hab-service")?"Compare the damage with the maintenance record on the landing.":"The public bulletin can only tell you what was filed. Look at the scene yourself.");
  if(has("hab-warden-safe")&&!has("hab-warden-statement"))add("The stack warden is waiting","Look near the shuttered shrine in the transit concourse.");
  if(has("hab-spool")&&!has("hab-cordon-receipt"))add("An original exhibit","Ask the precinct clerk to register the spool under seal before filing it.");
+ if(has("molly-collector-follow")&&!has("molly-collection-traced")&&!has("confession"))add("Who paid for the book?","Ask Edda at the manufactorum canteen before you go back to Molly.");
  if(has("bar-alibi")&&has("hab-witness")&&!has("alibi-cracked")&&!has("confession"))add("A witness contradicts Molly","The stack warden’s account places Molly away from the bar. Revisit her testimony.");
  if(has("alibi-cracked")&&!has("confession"))add("Molly’s missing interval","She has admitted leaving the bar, but has not explained why. This does not establish guilt.");
  if(has("molly-work")&&!has("bar-obscura")&&!has("works-account"))add("The service gate","The manufactorum timekeeper may remember the Captain’s runners.");
@@ -82,6 +83,8 @@ function notes(s){
   add("The Observatory","Look for a match to the eye on the signet before accusing anyone.");
  else if(has("attacked"))
   add("The eye-shaped signet","A piece of jewellery is all you have. The mortuary attendant said the visitors wanted Ricardo’s effects.");
+ if(has("market-attestation-signed")&&!has("market-chain-verified"))add("Brill’s signed copy","Once you have the cache ledger, ask the precinct review clerk to check Brill’s copy against the voucher.");
+ if(has("market-source-protected")&&!has("market-route-verified"))add("Brill’s anonymous copy","The public freight index and the cache ledger can verify the route without naming Brill.");
  if(has("pict"))
   add("The hidden recording","What happens to the recording is now your decision.",has("pictdestroyed")||has("pictPublished"));
  else if(has("study-cipher")||has("study-map"))
@@ -119,7 +122,7 @@ function outcome(s){
  ];
  if(has("rescued")){
   if(s.world?.molly==="protected")
-   lines.push("Molly and her sister leave the bar behind. Her testimony survives, and for now the Vipers have lost their hold on both of them.");
+   lines.push(has("molly-collector-press")?"Molly and her sister leave the bar behind. She lets your account stand but won’t put her name on a statement after what happened at the booth.":"Molly and her sister leave the bar behind. Her testimony survives, and for now the Vipers have lost their hold on both of them.");
   else if(s.world?.molly==="arrested")
    lines.push("Molly is in custody. Her sister is free, but what the authorities do with the testimony is out of your hands.");
   else lines.push("Molly’s sister is free. What happens to Molly herself is still undecided.");
@@ -138,6 +141,9 @@ function outcome(s){
  else if(has("ledger-redacted"))lines.push("Investigators have a redacted ledger extract; the withheld entries remain outside the case.");
  if(!has("handExposed")&&has("xenosecured"))lines.push("The ledger is under Mechanicus seal, with your ident on the lock.");
  else if(!has("handExposed")&&has("xenodestroyed"))lines.push("The ledger is gone. So is a record that could have named the Hand’s partners.");
+ if(has("market-chain-verified"))lines.push("An independent voucher backs the precinct freight charge. Brill and his family have left the stall behind.");
+ else if(has("market-attestation-signed"))lines.push("Brill signed the freight copy and left the market. The precinct was never asked to verify it.");
+ else if(has("market-route-verified"))lines.push("The public register backs the route to K–4 without putting Brill’s name on a copy.");
  if(has("pictPublished"))lines.push("The pict has reached the Commissariat. The past is somebody else’s case now.");
  else if(has("pictdestroyed"))lines.push("There is no recording left for the Commissariat to find.");
  const personal=({

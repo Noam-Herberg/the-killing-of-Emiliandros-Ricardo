@@ -57,7 +57,7 @@ const field=[
   line:"The visor aligns the door frames with the numbered stops along the stack main. The pipe is intact. Only the threshold at Unit 12 has disappeared."}
 ];
 function atScene(s){
- if(s.enemy)return [];
+ if(s.enemy||s.loc==="market"&&has(s,"market-brill-withdrawn"))return [];
  return field.filter(row=>owns(s,row.item)&&s.loc===row.loc&&!spent(s,row.item)&&!has(s,"kit-use-"+row.id)
   &&(!row.out||!has(s,row.out))&&(!row.evidence||!has(s,row.evidence))
   &&(!row.corruption||(s.world?.corruption||0)>0)

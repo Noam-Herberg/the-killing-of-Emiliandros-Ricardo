@@ -15,6 +15,10 @@ function districtChapter(loc){
   if(has("viperlead")&&!has("works-help")&&!has("rescued"))act("Ask Edda about the old ration depot",()=>{flag("works-help");note("Edda describes the relief watch and a service entrance. You can use this when approaching the holding site.");},false);
  }
  if(loc==="market"){
+  if(has("market-brill-withdrawn")){
+   scene("Underhive market","Beneath the transit pylons, Brill’s usual corner has gone dark. Someone is selling locks across the aisle. Nobody is selling keys.");
+   act("Return to hive",()=>go("hub"),false);return;
+  }
   scene("Underhive market","Beneath the transit pylons, traders sell reclaimed filters, saints' medals and lengths of cable stripped from dead machines. A boy carries a cage of pale sump creatures through the crowd. A fence named Brill watches your hands rather than your face.");
   recallDialogue(loc,"Brill: Nothing here is stolen. Nothing here is new, either. That's the beauty of salvage.","Brill");
   districtTalk(loc,"Brill","market-intro","Ask about Ricardo’s trade","Did Ricardo buy from you?","Not from me. He dealt in things that could buy this entire market. There was a freight broker who used to come down here to hire loaders. Never gave his real name. I kept the delivery slips because he had a habit of forgetting what he owed.");

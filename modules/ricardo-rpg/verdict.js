@@ -13,12 +13,16 @@ const choices={
 };
 const witnesses={
  warden:{claim:"blast",label:"Include the stack warden’s statement under seal",ready:s=>has(s,"hab-warden-statement")},
- molly:{claim:"murder",label:"Include Molly’s confession under seal",ready:s=>has(s,"confession")&&["protected","arrested"].includes(s.world?.molly)},
+ molly:{claim:"murder",label:"Include Molly’s confession under seal",ready:s=>has(s,"confession")&&(s.world?.molly==="arrested"||s.world?.molly==="protected"&&!has(s,"molly-collector-press"))},
  sister:{claim:"murder",label:"Include the depot witness’s statement without her name",ready:s=>has(s,"den-proof")&&has(s,"den-sister-request")},
  clerk:{claim:"coverup",label:"Include the clerk’s signed testimony under seal",ready:s=>(has(s,"voss-signed-testimony")||has(s,"precinct-clerk-on-record"))&&!protectedClerk(s)},
  archive:{claim:"coverup",label:"Include the annex copy without naming its source",ready:s=>protectedClerk(s)}
 };
 const exhibitLabels={
+ "market-chain-verified":"Verified freight voucher tying the precinct account to K–4",
+ "market-route-verified":"Anonymous freight extract verifying the route to K–4",
+ "bar-signed-demand":"The signed demand for Molly’s account book",
+ "bar-collection-docket":"The paid collection docket from the canteen",
  "hab-spool":"The original maintenance spool, registered under seal",
  body:"Medicae record of the projectile wound",
  confession:"Finding supported by Molly’s confession",
@@ -84,7 +88,7 @@ function exhibits(s,key,level){
  if(key==="murder"){
   if(level==="wound")return filter([["body"]]);
   if(level==="killer")return filter([["body","confession"]]);
-  if(level==="coercion")return filter([["body","confession","den-proof"]]);
+  if(level==="coercion")return filter([["body","confession","den-proof"],["body","confession","den-proof","bar-signed-demand"],["body","confession","den-proof","bar-collection-docket"]]);
  }
  if(key==="blast"){
   if(level==="deliberate")return filter([["hab-deliberate"],["hab-acknowledged"],...(has(s,"hab-cordon-receipt")?[["hab-spool"]]:[]),["blast"]]);
@@ -92,7 +96,10 @@ function exhibits(s,key,level){
  }
  if(key==="coverup"){
   if(level==="irregular")return filter([["records"],["precinct-clear"],["transfer-cracked"],["voss-transfer-proven"],["voss-signed-testimony"]]);
-  if(level==="office")return filter([["voss-transfer-proven"],["voss-signed-testimony"],...(corroborated(s)?[["records","dieter-exposed"]]:[])]);
+  if(level==="office"){
+   const main=[["voss-transfer-proven"],["voss-signed-testimony"],...(corroborated(s)?[["records","dieter-exposed"]]:[])];
+   return filter(main.flatMap(ids=>[ids,[...ids,"market-chain-verified"],[...ids,"market-route-verified"]]));
+  }
  }
  return [];
 }

@@ -221,6 +221,10 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click("Ask the captive how she wants to leave",true);
   await click(/Distract Rex and reach the shutter/);
   await winBattle(page,save);
+  if(await heading("Someone in Ricardo’s booth").isVisible()){
+   await click("Order a drink and let Molly deny knowing you",true);
+   await click("Confirm: Order a drink and let Molly deny knowing you",true);
+  }
   await visible(heading("Ricardo's bar"));
   assert.equal(await button("Sister's testimony",true).count(),0);
   await click("Ask Molly’s sister what she heard",true);

@@ -1,0 +1,37 @@
+const assert=require("node:assert/strict");
+const M=require("./market-consequence.js");
+const state=(flags=[],loc="market")=>({loc,flags:[...flags]});
+assert(!M.pending(state()));
+assert(!M.pending(state(["market-freight"],"hub")));
+for(const existing of ["handExposed","xenosecured","xenodestroyed"]){
+ const old=state(["market-freight",existing]);
+ assert.equal(M.choose(old,"sign"),null);
+ assert(!old.flags.includes("market-brill-withdrawn"),"old decisions must not incur new consequences");
+}
+const signed=state(["market-freight","market-intro","tattoo"]);
+assert(M.pending(signed));
+assert.equal(M.choose(signed,"invalid"),null);
+assert(M.choose(signed,"sign"));
+assert(signed.flags.includes("market-brill-withdrawn")&&signed.flags.includes("market-attestation-signed"));
+assert(signed.flags.includes("market-freight")&&signed.flags.includes("tattoo"),"closing the stall cannot erase route clues");
+assert.equal(M.choose(signed,"protect"),null);
+signed.loc="precinct";
+assert.equal(M.review(signed),null);
+signed.flags.push("precinct-official","xeno");
+assert.equal(M.review(signed),"chain");
+assert(M.verify(signed,"chain"));
+assert.equal(M.review(signed),null);
+assert(signed.flags.includes("market-chain-verified"));
+assert(!signed.flags.includes("handExposed")&&!signed.flags.includes("voss-transfer-proven"),"market corroboration is not an indictment");
+const protectedSource=state(["market-freight"]);
+assert(M.choose(protectedSource,"protect"));
+assert(!protectedSource.flags.includes("market-brill-withdrawn"));
+protectedSource.loc="precinct";
+protectedSource.flags.push("xeno","precinct-official");
+assert.equal(M.review(protectedSource),null,"anonymous evidence requires extra independent work");
+protectedSource.flags.push("freight-index");
+assert.equal(M.review(protectedSource),"route");
+assert.equal(M.verify(protectedSource,"chain"),null);
+assert(M.verify(protectedSource,"route"));
+assert(protectedSource.flags.includes("market-route-verified"));
+assert(!protectedSource.flags.includes("market-chain-verified"));

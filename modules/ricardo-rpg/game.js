@@ -73,7 +73,7 @@ function pick(focus=false){
  if(focus)$("select").querySelector("h2").focus();
 }
 function actionState(){
- return [s.loc,s.entry,s.enemy?.name,s.hp<=0,has("prologue-read"),RicardoHab.active(s),RicardoTarot.remaining(s)].join("|");
+ return [s.loc,s.entry,s.enemy?.name,s.hp<=0,has("prologue-read"),RicardoHab.active(s),RicardoMolly.active(s),RicardoTarot.remaining(s)].join("|");
 }
 function takeAction(fn,cost){
  const before=actionState();
@@ -109,6 +109,7 @@ function decision(id,label,detail,commit,cost=true){
  act("Keep the decision open",()=>{pendingDecision=null;},false);
 }
 function go(loc){crossSelection=null;
+ if(RicardoMolly.leave(s,loc))note("As you leave the bar, a runner stops at the window and looks straight at Ricardo’s booth.");
  if(RicardoVoss.armOnLeaving(s,loc))note("A notice from the precinct review desk reaches you as you leave the archive. Ask for the review officer when you next return.");
  pendingDecision=null;evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;s.evidenceNotice="";s.boardFeedback="";s.loc=loc;
  if(loc==="hab")flag("hab-visited");
@@ -367,7 +368,7 @@ switch(s.loc){
 case "board":board();break;
 case "tarot":tarotChapter();return;
 case "hab":habChapter();if(RicardoHab.active(s))return;break;
-case "works":case "market":case "barracks":districtChapter(s.loc);break;
+case "works":case "market":case "barracks":districtChapter(s.loc);mollyAftermath(s.loc);marketConsequence(s.loc);break;
 case "mortuary":if(!has("prologue-read")&&!has("attacked")&&s.turn===0)prologue();else mortuaryChapter();break;
 case "hub":
  scene("The hive","The transit concourse opens onto a maze of hab stacks, shrines and manufactorum tunnels. A vox preacher urges the faithful to report sedition. Nobody seems to be listening.");
@@ -385,12 +386,14 @@ case "hub":
  habAftermath("hub");
  caseNotes($("scene"));
  break;
-case "bar":scene("Ricardo's bar",s.world.molly==="arrested"
+case "bar":if(mollyCollectorScene()||mollyWaitingScene())return;
+scene("Ricardo's bar",s.world.molly==="arrested"
  ?"The shutters behind the bar are closed. Molly has been taken into custody; her statement remains in your journal."
  :has("confession")?"Someone has turned the devotional print to face the wall. Molly sits behind the counter. Ricardo’s booth is still empty."
  :"The brass tally on Ricardo’s booth still says RESERVED. Someone has wiped his table but left the ring where his glass sat. Behind the counter, under a defaced devotional print, Molly is polishing the same glass twice.");
+mollyAftermath("bar");
 if(s.world.molly!=="arrested"&&!has("confession")){interview("bar");if(has("molly-work")&&!has("bar-alibi"))act(voice(s.id,"alibi","Ask where she was on the night of the explosion"),()=>{const a="Here, behind this counter. The shift was almost over when word came down from the mid-hive. I did not see the Captain that night. You can ask anyone who was drinking here.";acquire("bar-alibi");RicardoRules.rememberDialogue(s,"bar",voice(s.id,"alibi","Where were you that night?"),a,"Molly");RicardoWorld.record(s,"bar",a);note("Molly: "+a)})}else if(s.world.molly!=="arrested")recallDialogue("bar","Molly sits with her hands wrapped around an untouched cup. She has told you what happened. Now she waits to learn what you intend to do about it.","Molly");
-if(has("confession")&&s.world.molly==="free"){decision("protect-molly","Protect Molly from the Vipers","Molly will stay out of custody for now. She’ll give evidence if you keep her sister safe.",()=>{s.world.molly="protected";note("Molly agrees to testify if her sister is kept safe.");});decision("arrest-molly","Hand Molly over to independent investigators","Her testimony will be preserved, but you won’t be able to question her at the bar again.",()=>{s.world.molly="arrested";note("Molly is taken into custody. Her testimony is preserved.");});}act("Return to hive",()=>go("hub"));break;
+if(has("confession")&&s.world.molly==="free"){decision("protect-molly","Protect Molly from the Vipers",has("molly-collector-press")?"Molly will stay out of custody. What she told you stays in your notes; she won’t attach a signed statement.":"Molly will stay out of custody for now. She’ll give evidence if you keep her sister safe.",()=>{s.world.molly="protected";note(has("molly-collector-press")?"Molly accepts protection, but refuses a signed statement.":"Molly agrees to testify if her sister is kept safe.");});decision("arrest-molly","Hand Molly over to independent investigators","Her testimony will be preserved, but you won’t be able to question her at the bar again.",()=>{s.world.molly="arrested";note("Molly is taken into custody. Her testimony is preserved.");});}act("Return to hive",()=>go("hub"));break;
 case "den":vipersChapter();break;
 case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
  ?"The clerk’s signed correction is pinned beside the requisition. The queue leaves a conspicuous gap in front of that grille."
@@ -400,14 +403,14 @@ case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
   :s.world.events.includes("hand-transfer")
    ?"A second securitor checks names against an annex transfer list. Renzo’s line carries a red seal. The original requisition is still on the public board."
    :"At Precinct Fortress Axi, the queue moves when the grille buzzes and stops when the vox repeats a name. The clerk slides a missing-person form back untouched. Nobody behind the woman meets her eye.");
-interview("precinct");habAftermath("precinct");vossReactionScene();act("Return to hive",()=>go("hub"));break;
+interview("precinct");habAftermath("precinct");vossReactionScene();marketConsequence("precinct");act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
 case "cult":if(antagonistPrelude("cult"))break;
 scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory",has("cult-access")
  ?"A servant unhooks a velvet rope. Beyond it, the records of the house are laid out beneath painted stars. Sana keeps one gloved finger on the corner of a damaged dataslate until you agree not to take it."
  :"A servant carries two glasses of spiced amasec past a wall of painted stars. Sana raises a hand. One glass is taken away. ‘The Captain preferred the seat you’re standing beside. I suppose he won’t need it.’");
-interview("cult");act("Return to hive",()=>go("hub"));break;
+interview("cult");observatoryConsequences("cult");act("Return to hive",()=>go("hub"));break;
 case "lab":
  if(antagonistPrelude("lab"))break;
  scene("Halicor's laboratory",has("labwon")
@@ -434,12 +437,13 @@ case "lab":
   decision("erase-ledger","Erase the xenotech ledger","The record tying the Hand to Ricardo’s transactions will be gone. You can still investigate Halicor’s role in the blast.",()=>{flag("xenodestroyed");note("The ledger is erased.");});
  act("Return to hive",()=>go("hub"));
  break;
-case "ritual":ritualChapter();break;
+case "ritual":ritualChapter();observatoryConsequences("ritual");break;
 case "ending":{
  const ending=RicardoCasebook.outcome(s);
  scene(ending.title,ending.lines.join("\n\n"));
  proseBlock($("scene"),["This is your reconstruction. What the inquiry can act on depends on what you file."],"hint");
  proseBlock($("scene"),["Personal objective: "+(ending.personal?"achieved.":"unfulfilled.")+" "+objectives[s.id]],"dialogue");
+ observatoryConsequences("ending");
  verdictActions();
  act("Continue investigating",()=>go("hub"),false);
  break;
