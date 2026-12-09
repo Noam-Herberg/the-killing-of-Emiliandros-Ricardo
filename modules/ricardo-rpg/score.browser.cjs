@@ -1,3 +1,4 @@
+const {clickOpening}=require("./opening-test-helpers.cjs");
 /* Run against a served repo with Playwright and Chromium. */
 const {chromium}=require(process.env.PW_MODULE||"playwright");
 const assert=require("node:assert/strict");
@@ -78,7 +79,7 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    await music.click();
    await page.waitForFunction(()=>window.scoreProbe.starts===2&&window.scoreProbe.read()>.003);
    assert.equal(await page.evaluate(()=>window.scoreProbe.contexts),1,"the same context is reused");
-   const click=(name,exact=true)=>page.getByRole("button",{name,exact}).click();
+   const click=(name,exact=true)=>clickOpening(page,name,exact);
    await click(/Descend to Saint Drusus/);
    await click("Go to intake office");
    await click(/Compare the transfer register/);

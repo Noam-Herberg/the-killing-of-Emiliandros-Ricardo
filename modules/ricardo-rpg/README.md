@@ -6,6 +6,7 @@ Serve the repository root, then open `/modules/ricardo-rpg/index.html`. The game
 
 - Follow a character’s prologue, then use the hive map to travel to leads you’ve found. Check the **Investigation board** to review case notes and work through supported conclusions.
 - After the mortuary, the ruined hab unit is your first opportunity to examine the official story. The damage and the public account tell different stories.
+- In the opening, **Other approaches** keeps additional conversations and routes nearby without putting them on the main action list. The first concourse visit calls out two starting leads; **More locations** still contains every known destination. Dossiers, logs, notes and stats can be opened when you need them.
 - In the **Evidence dataslate**, select two clues and **Test connection**. To put a deduction or item to a witness, switch to **Present** and select one. Searching and testing combinations do not advance time. Spent clues move to **Filed evidence**. If a source can still support a different connection, it stays active.
 - At the transit concourse, **Consult the Emperor’s Tarot** for up to three optional hints per investigator save. The candle shrine offers questions about leads you’ve already uncovered; revisiting a reading is free and nothing advances the world clock.
 - The **Investigation board** keeps supported conclusions and their sources; filing a clue never erases it from a saved investigation.
@@ -41,6 +42,7 @@ node modules/ricardo-rpg/reactions.browser.cjs
 node modules/ricardo-rpg/encounters.browser.cjs
 node modules/ricardo-rpg/kit.browser.cjs
 node modules/ricardo-rpg/art.browser.cjs
+node modules/ricardo-rpg/opening.browser.cjs
 node modules/ricardo-rpg/verdict.browser.cjs
 node modules/ricardo-rpg/hab.browser.cjs
 node modules/ricardo-rpg/score.browser.cjs
@@ -64,6 +66,7 @@ Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed 
 - `companion-scenes.js`, `suspect-arcs.js`, `witness-arcs.js`: staged conversations and alternate routes.
 - `hab.js`: the landing, deterministic kit/companion options for the cordon, and follow-up scenes. The outcome persists as flags; filing rules live in `verdict.js`.
 - `molly-consequence.js`, `market-consequence.js`, `observatory-consequence.js`: locally authored choices and later effects, stored in the existing save flags.
+- `opening.js`: presentation rules for the first few scenes. Fold options into disclosures rather than removing playable routes.
 - `tarot.js`: spoiler-gated guidance and viewable reading history. Keep readings tied to a known lead rather than awarding new evidence or revealing a full solution.
 - `kit.js`: sheet-based gear, trade choices and item-use rules.
 - `saves.js`: local storage and portable backups. Keep the original save readable when changing structure.

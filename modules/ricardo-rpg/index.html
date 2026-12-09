@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Ricardo Affair — Solo RPG</title>
-<link rel="stylesheet" href="ricardo-rpg.css?v=97ffca894e">
+<link rel="stylesheet" href="ricardo-rpg.css?v=287e15ac71">
+<link rel="stylesheet" href="opening.css?v=dbc450bf10">
 </head>
 <body>
 <header>
@@ -20,7 +21,7 @@
 <main>
 <section id="select">
 <h2 tabindex="-1">Choose your character</h2>
-<p>The forty-first millennium. A retired officer of the Astra Militarum has died in a suspicious hab explosion. Six people who knew him are making their way to his mortuary viewing. Choose whose story you’ll follow. Each has private knowledge, loyalties and a reason for wanting the truth, or burying it. Each investigator has a separate autosave.</p>
+<p class="roster-intro">A retired captain is dead. Six people are on their way to his mortuary viewing, and none has the whole story. Choose whose you’ll follow.</p>
 <button id="resume" hidden>Resume saved investigation</button>
 <div id="roster"></div>
 <details class="backup-controls">
@@ -43,15 +44,15 @@
 </div>
 <div id="evidence">
 </div>
+<details class="field-disclosure transmission-log">
+<summary>Transmission log <span id="log-preview" class="muted" hidden></span></summary>
+<div id="log" tabindex="0" role="region" aria-label="Transmission log"></div>
+</details>
 </div>
 <aside class="panel" id="sidebar">
 </aside>
 </div>
-<div class="panel">
-<h3>Transmission log</h3>
-<div id="log" tabindex="0" role="region" aria-label="Transmission log">
-</div>
-</div>
+
 <p id="save-status" role="status" hidden>Autosave is unavailable. Your progress may be lost if you close this page.</p>
 <button id="restart">Return to character selection</button>
 </section>
@@ -69,11 +70,11 @@
 </script>
 <script defer src="saves.js?v=3089687497">
 </script>
-<script defer src="mortuary.js?v=6494834a24">
+<script defer src="mortuary.js?v=ac9b97f35c">
 </script>
 <script defer src="world.js?v=07cda162ec">
 </script>
-<script defer src="narrative.js?v=43a466e9ee">
+<script defer src="narrative.js?v=aa2b65e648">
 </script>
 <script defer src="evidence.js?v=6b05f1ab70">
 </script>
@@ -103,7 +104,8 @@
 <script defer src="molly-consequence.js?v=80a31748be"></script>
 <script defer src="market-consequence.js?v=03ddae7d95"></script>
 <script defer src="observatory-consequence.js?v=cde5013871"></script>
-<script defer src="game.js?v=af29fc579d">
+<script defer src="opening.js?v=8347d4e90b"></script>
+<script defer src="game.js?v=5fc2db1b09">
 </script>
 </body>
 </html>

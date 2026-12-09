@@ -13,4 +13,23 @@ const personalOpenings={
  "cali-hargrove":["An unofficial inquiry","Six months ago your partner, Bran Koenig, told you that someone inside the securitors was moving forbidden cargo through the hive. Two days later he was dead. His evidence vanished, and your superiors advised you to forget him.","When Ricardo's hab exploded you saw damage that did not fit an accidental gas leak. Before you could finish examining the scene, the case was reassigned. You recognise the pattern. Your badge is not a warrant to investigate this death any longer, so you are going to Saint Drusus as a private mourner. You need evidence, names, and an explanation for why two investigations ended the same way."]
 };
 function proseBlock(parent,lines,cls=""){for(const line of lines){const p=document.createElement("p");if(cls)p.className=cls;p.textContent=line;parent.append(p)}}
-function prologue(){const c=getChar(),personal=personalOpenings[s.id];scene("Prologue · The dead do not rest","Saint Drusus Memorial Hospital · Mid-hive.","assets/Player%20Characters/4fe3f929-f056-469f-8570-948c34a160f2.png",true);proseBlock($("scene"),openingBrief);const h=document.createElement("h3");h.textContent=personal[0];$("scene").append(h);proseBlock($("scene"),personal.slice(1));const objective=document.createElement("p");objective.className="dialogue";objective.textContent="Your purpose: "+objectives[c.id]+" First, attend the viewing and speak to those who knew Ricardo."; $("scene").append(objective);act("Descend to Saint Drusus Memorial Hospital",()=>{flag("prologue-read");s.entry="reception";note("You pass beneath the hospital's votive arch and descend to the mortuary.")},false)}
+const firstThought={
+ scratch:"You threatened Ricardo the last time you saw him. You’d give a fair few thrones to take it back.",
+ hammer:"The Boss kept you fed and gave you a job you understood. You weren’t there when he died.",
+ "hogan-reams":"You should be able to stand beside your old captain’s coffin without thinking about what he kept from the Commissariat.",
+ "mariana-0490":"Ricardo asked to meet you before he died. Your augmetics are still carrying the message you’ve refused to erase.",
+ "ehira-quihaj":"You meant to draw someone out at the Observatory. Instead your intermediary is dead and the bait is missing.",
+ "cali-hargrove":"The last time an investigation was taken off you, your partner ended up dead. You recognise the way the paperwork has been made to disappear."
+};
+function prologue(){
+ const c=getChar(),personal=personalOpenings[s.id];
+ scene("Prologue · The dead do not rest","Saint Drusus Memorial Hospital · Mid-hive. The public notice blames a gas leak. You have until the furnace is lit to see Ricardo.","assets/Player%20Characters/4fe3f929-f056-469f-8570-948c34a160f2.png",true);
+ const h=document.createElement("h3");h.textContent=personal[0];$("scene").append(h);
+ proseBlock($("scene"),[firstThought[s.id]]);
+ openingLead($("scene"),"Your purpose:",objectives[c.id]+" First, go down to the viewing.");
+ const brief=openingDisclosure("opening-dossier","Read your private dossier",$("scene"));
+ proseBlock(brief,personal.slice(1));
+ const context=openingDisclosure("opening-brief","Read the incident briefing",$("scene"));
+ proseBlock(context,openingBrief);
+ act("Descend to Saint Drusus Memorial Hospital",()=>{flag("prologue-read");s.entry="reception";note("You pass beneath the hospital’s votive arch and descend to the mortuary.");},false);
+}

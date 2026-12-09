@@ -165,3 +165,186 @@
 .location-den{object-position:center 52%}
 .location-lab{object-position:center 53%}
 .location-ritual{aspect-ratio:2;object-position:center}
+
+/* Field folio: matte paper, warm ink and clear types of information.
+   The ornamental rules are CSS only; the page uses system fonts. */
+:root{
+ color-scheme:dark;
+ --folio-ink:#eee8db;
+ --folio-secondary:#c8c5b8;
+ --folio-accent:#e6c98f;
+ --folio-rule:#635843;
+ --folio-panel:#1b211e;
+ --folio-control:#272f2a;
+ --folio-focus:#f7d985;
+}
+body{
+ color:var(--folio-ink);
+ background-color:#111513;
+ background-image:linear-gradient(180deg,#23241c 0,#151a16 220px,#111513 520px);
+ font-size:1rem;
+}
+body>header{
+ border-bottom-color:var(--folio-rule);
+ box-shadow:0 1px 0 #0e110f;
+}
+h1,h2,h3{color:var(--folio-accent)}
+h1{line-height:1.06;font-weight:500}
+a{color:var(--folio-accent);text-underline-offset:.2em}
+small,.muted,.hint{color:var(--folio-secondary)}
+.eyebrow{color:#ddbc80;font-weight:650}
+button{
+ color:var(--folio-ink);
+ background:var(--folio-control);
+ border-color:#786b52;
+}
+button:hover:not(:disabled){background:#354439}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible{
+ outline:2px solid var(--folio-focus);
+ outline-offset:3px;
+}
+button:disabled:hover{outline:none}
+#select>p{max-width:65ch}
+#select>h2{font-size:clamp(1.55rem,3vw,2.05rem)}
+#resume{
+ width:fit-content;
+ max-width:100%;
+ background:#383728;
+ border-color:#a98b5e;
+ color:#fff2cf;
+}
+#roster{gap:12px}
+.roster-card{
+ grid-template-rows:auto 1fr auto;
+ gap:0;
+ border:1px solid #635843;
+ border-radius:5px;
+ background:linear-gradient(165deg,#252a23,#1c211d);
+ min-width:0;
+}
+.roster-card:focus-within{border-color:var(--folio-accent)}
+.roster-card .pick{
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ min-width:0;
+ padding:0;
+ color:#fff0cb;
+ border:0;
+ border-radius:4px 4px 0 0;
+ box-shadow:none;
+ background:transparent;
+}
+.roster-card .pick:hover{background:#343c2c}
+.roster-card .pick:focus-visible{outline-offset:1px}
+.roster-card .pick img{
+ display:block;
+ border-radius:4px 4px 0 0;
+ border-bottom:1px solid #756345;
+}
+.roster-card .pick strong{
+ display:flex;
+ align-items:center;
+ min-height:44px;
+ padding:.47rem .65rem;
+ font-size:.91rem;
+ line-height:1.26;
+ overflow-wrap:anywhere;
+}
+.roster-card p{
+ margin:0;
+ padding:0 .65rem .6rem;
+ font-size:.83rem;
+ line-height:1.45;
+ overflow-wrap:anywhere;
+}
+.roster-card .slot-resume{
+ min-height:44px;
+ margin:0 .35rem .35rem;
+ padding:.42rem .5rem;
+ color:#f2e8ce;
+ line-height:1.3;
+}
+.panel{
+ min-width:0;
+ background:var(--folio-panel);
+ border-color:#555d4e;
+ box-shadow:0 1px 0 #0e110f;
+}
+.layout+.panel{margin-block:1rem .75rem}
+.layout+.panel h3{margin:.15rem 0 .6rem}
+.field-controls{
+ margin-bottom:.8rem;
+ padding-bottom:.55rem;
+ border-color:#53594d;
+}
+.field-controls .meter{color:#dfc996;line-height:1.45}
+.field-controls button{min-height:44px}
+#scene h2{
+ margin: .82em 0 .55em;
+ font-size:clamp(1.5rem,3.1vw,2.15rem);
+ font-weight:500;
+ text-wrap:balance;
+}
+#scene h3{margin-block:1.2em .5em}
+#scene p{max-width:62ch;line-height:1.64}
+#scene .hero,.location-illustration{background-color:#141915;border-color:#83704e}
+#scene .hero{border-radius:3px}
+#scene .dialogue{
+ padding:.65rem .85rem;
+ border-left:0;
+ border-inline-start:2px solid #c4a876;
+ border-radius:0 3px 3px 0;
+ background:#26312a;
+ color:#f3e7cd;
+ font:1.07rem/1.48 Georgia,serif;
+}
+#scene .player-line{
+ padding:.62rem .85rem;
+ background:#342e24;
+ border-inline-start:2px solid #9e8158;
+ color:#f0d39a;
+ font-size:.95rem;
+ font-weight:600;
+}
+.dialogue-history{
+ border-color:#5c5a4c;
+ background:#202622;
+}
+.dialogue-history .transcript-line{color:#ece4d3}
+#scene .evidence-notice{
+ padding:.55rem .72rem;
+ background:#2d2c22;
+ color:#f4deae;
+}
+.stats span{
+ background:#28312b;
+ color:#e0dfd1;
+ border:1px solid #464f42;
+ border-radius:3px;
+}
+#sidebar h3{margin-top:.2em}
+#sidebar .portrait{max-width:42%}
+#sidebar details{clear:both;border-top:1px solid #51594c;padding-top:.35rem}
+#sidebar summary{min-height:44px;padding:.55rem .1rem;color:#e8ca91;cursor:pointer}
+#sidebar details ul{margin:.25rem 0 .8rem;overflow-wrap:anywhere}
+.actions>button{min-height:44px}
+.actions .secondary-action{background:#202722;border-color:#62725e}
+.evidence-desk{border-color:#9a8053}
+.evidence-card-shell small{color:#d1b98d}
+.hivemap .pin:disabled{opacity:.65}
+@media(max-width:540px){
+ #roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .roster-card .pick img{height:clamp(124px,38vw,174px)}
+ .roster-card .pick strong,.roster-card p{padding-inline:.5rem}
+ body>header{column-gap:.45rem}
+ .masthead-links{max-width:42%}
+ .masthead-links button,.masthead-links a{font-size:.8rem}
+ .field-controls button,.evidence-back,.kit-action button{min-height:44px}
+}
+#sidebar{align-self:start}
+#scene .hero{display:block;margin-bottom:0}
+#scene :is(.hero,.location-illustration)+h2,
+#scene picture:has(.hero)+h2{margin-top:.65em}

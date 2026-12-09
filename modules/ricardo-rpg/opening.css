@@ -1,0 +1,34 @@
+/* The field folio: entrances, lead cards and controls that wait until asked for. */
+.roster-intro{max-width:42rem}
+.case-focus{border-inline-start:3px solid #bc9c62;background:#232820;padding:.7rem .9rem;margin:1.05rem 0}
+#scene .case-focus h3{margin:0 0 .38rem;font-size:1.04rem}
+#scene .case-focus p{margin:0}
+.lead-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.7rem 0 .15rem}
+.lead-navigation button{text-align:start;width:100%;min-height:44px}
+.case-focus .lead-navigation button{border-color:#b69554;background:#34342a}
+.case-focus .lead-navigation button:hover,.case-focus .lead-navigation button:focus-visible{background:#474435}
+.field-disclosure{border:1px solid #55584b;border-radius:5px;padding:.3rem .68rem;background:#1d211e;min-width:0}
+.field-disclosure>summary{cursor:pointer;color:#e0c793;min-height:42px;padding:.53rem .05rem;line-height:1.45}
+.field-disclosure>summary:focus-visible{outline:2px solid #d9bc80;outline-offset:2px}
+.field-disclosure[open]>summary{margin-bottom:.2rem}
+.field-disclosure>.lead-navigation{margin-bottom:.45rem}
+.opening-options{margin:0}
+.disclosed-actions{display:grid;gap:.45rem;padding:.22rem 0 .4rem}
+.disclosed-actions button{min-height:44px}
+.optional-desk .evidence-desk{margin-top:0;border-top:0}
+.transmission-log{margin-top:1rem}
+#game:has(#sidebar[hidden]) .layout{grid-template-columns:minmax(0,1fr)}
+#game:has(#sidebar[hidden]) .layout>div{width:min(100%,760px);justify-self:center}
+@media(max-width:420px){
+ .case-focus{padding:.6rem .7rem}
+ .lead-navigation{gap:.4rem}
+ .lead-navigation button{padding:.57rem;font-size:.87rem}
+}
+@media(min-width:541px) and (max-width:850px){
+ .hivemap{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;padding:.65rem}
+ .hivemap .pin{position:static;transform:none;max-width:none;min-height:44px;padding:.55rem;font-size:.88rem;text-align:start}
+}
+#log-preview:not([hidden]){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.79rem;padding-inline-start:.95rem}
+.transmission-log[open] #log-preview{display:none}
+/* Intrinsic dimensions reserve the right space, but don't force a 733px-tall banner. */
+.location-illustration{height:auto}

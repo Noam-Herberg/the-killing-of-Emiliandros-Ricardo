@@ -1,3 +1,4 @@
+const {clickOpening}=require("./opening-test-helpers.cjs");
 /* A saved case at the early hub. Run against a served checkout. */
 const {chromium}=require(process.env.PW_MODULE||"playwright");
 const assert=require("node:assert/strict");
@@ -21,7 +22,7 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    },flags);
    const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots.scratch);
    const button=name=>page.getByRole("button",{name,exact:typeof name==="string"});
-   const click=name=>button(name).click();
+   const click=name=>clickOpening(page,name,typeof name==="string");
    const scene=page.locator("#scene");
    await page.goto(url.href);
    await click(/Resume saved/);

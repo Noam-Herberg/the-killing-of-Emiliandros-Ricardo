@@ -37,7 +37,7 @@ function focusScene(){
  region.querySelector("h2")?.focus({preventScroll:true});
  region.scrollIntoView({block:"start"});
 }
-function openGame(){crossSelection=null;
+function openGame(){crossSelection=null;openingPanels.clear();
  pendingDecision=null;
  evidenceSelection=[];evidenceMode="combine";evidenceMessage="";evidenceFilter="";evidenceArchiveOpen=false;
  backupRead++;pendingBackup=null;$("apply-backup").hidden=true;$("backup-status").textContent="";
@@ -87,14 +87,15 @@ function takeAction(fn,cost){
  if(before!==actionState()){focusScene();return;}
  if(index<0)return;
  const next=Array.from($("actions").querySelectorAll("button"));
- const target=next.find(el=>el.textContent===label)||next[Math.min(index,next.length-1)];
+ const nextVisible=next.filter(el=>!el.closest("details:not([open])"));
+ const target=nextVisible.find(el=>el.textContent===label)||nextVisible[Math.min(index,nextVisible.length-1)];
  if(target)target.focus({preventScroll:true});else focusScene();
 }
 function act(label,fn,cost=true){
  const b=document.createElement("button");
  b.textContent=label;
  if(/^(Return to (the )?(hive|mortuary)|Continue investigating|Review case outcome)/.test(label))b.classList.add("secondary-action");
- b.onclick=()=>takeAction(fn,cost);$("actions").append(b);
+ b.onclick=()=>takeAction(fn,cost);$("actions").append(b);return b;
 }
 function decision(id,label,detail,commit,cost=true){
  if(pendingDecision&&pendingDecision!==id)return;
@@ -178,37 +179,45 @@ function interview(loc){
  }
 }
 function caseNotes(parent){
- const section=document.createElement("section");
- section.className="case-notes";
- const h=document.createElement("h3");h.textContent="Case notes";section.append(h);
+ const notes=RicardoCasebook.notes(s);
+ const section=openingDisclosure("case-notes","Case notes ("+notes.length+")",parent,"case-notes");
  const list=document.createElement("ul");
- for(const item of RicardoCasebook.notes(s)){
+ for(const item of notes){
   const li=document.createElement("li");
   const title=document.createElement("strong");
   title.textContent=(item.completed?"✓ ":"")+item.title;
   li.append(title,document.createTextNode(" — "+item.detail));list.append(li);
  }
- section.append(list);parent.append(section);
+ section.append(list);
 }
 function hiveMap(){
- const map=document.createElement("nav");
- map.className="hivemap";map.setAttribute("aria-label","Known locations");
- for(const {id,name,x,y} of RicardoCasebook.knownLocations(s)){
-  const b=document.createElement("button");b.className="pin";
-  b.style.left=x+"%";b.style.top=y+"%";
-  b.textContent=id==="den"&&s.world.events.includes("viper-transfer")?"Viper depot":name;
-  b.onclick=()=>takeAction(()=>go(id),true);map.append(b);
+ const sceneRoot=$("scene"),routes=RicardoCasebook.knownLocations(s);
+ function makeMap(entries,label,compact=false){
+  const map=document.createElement("nav");
+  map.className=compact?"lead-navigation":"hivemap";map.setAttribute("aria-label",label);
+  for(const {id,name,x,y} of entries){
+   const b=document.createElement("button");
+   if(!compact){b.className="pin";b.style.left=x+"%";b.style.top=y+"%";}
+   b.textContent=id==="den"&&s.world.events.includes("viper-transfer")?"Viper depot":name;
+   b.onclick=()=>takeAction(()=>go(id),true);map.append(b);
+  }
+  return map;
  }
- $("scene").append(map);
+ const leads=RicardoOpening.earlyDestinations(s,routes);
+ if(leads.length){
+  const panel=openingLead(sceneRoot,"Follow a lead",leads.includes("hab")
+   ?"At the hab you can test the official story. At the bar you can ask about Ricardo’s last dealings."
+   :"Ricardo’s bar is a good place to start asking who knew him.");
+  panel.append(makeMap(leads.map(id=>routes.find(route=>route.id===id)),"Starting leads",true));
+  const other=routes.filter(route=>!leads.includes(route.id));
+  if(other.length)openingDisclosure("hub-locations","More locations ("+other.length+")",sceneRoot).append(makeMap(other,"Other known locations",true));
+ }else sceneRoot.append(makeMap(routes,"Known locations"));
+ const developments=openingDisclosure("factions","Faction developments",sceneRoot);
  const p=document.createElement("p");
  p.className="meter";p.textContent="Investigation time: "+s.world.time+" · Travel pressure: "+(s.pressure<5?"Low":s.pressure<10?"Elevated":"Critical");
- $("scene").append(p);
- const developments=document.createElement("details");
- const title=document.createElement("summary");title.textContent="Faction developments";developments.append(title);
+ developments.append(p);
  const events=s.log.filter(line=>/^(Intercept|Street report|Mechanicus relay)/.test(line));
  proseBlock(developments,events.length?events.slice(0,4):["No intercepted activity so far."],"hint");
- developments.open=events.length>0;
- $("scene").append(developments);
 }
 function board(){
  scene("Investigation board","Build a case from evidence. Reviewing a theory doesn’t advance time.");
@@ -300,14 +309,14 @@ function equipmentList(sh){
   return !item?name:item.spent?name+" · spent":name+(item.consumable?" · one use":" · contextual");
  });
 }
-function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=artPicture(c.image,{alt:c.name,lazy:true});$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}$("sidebar").append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",equipmentList(sh)],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??(panelKey==="Personal objective");d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);function fill(){if(d.querySelector("ul"))return;const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);}
+function sidebar(){const c=getChar(),sh=sheet();$("sidebar").innerHTML="";const img=artPicture(c.image,{alt:c.name,lazy:true});$("sidebar").append(img);const h=document.createElement("h3");h.textContent=c.name;$("sidebar").append(h);const p=document.createElement("p");p.textContent="Wounds "+s.hp+"/"+sh.meta.wounds+" · Fate "+s.fate+" · Medicae "+s.med;$("sidebar").append(p);const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=(100*s.hp/sh.meta.wounds)+"%";bar.append(fill);$("sidebar").append(bar);const stats=document.createElement("div");stats.className="stats";for(const [k,v] of Object.entries(sh.stats)){const el=document.createElement("span");el.textContent=k+" "+v;stats.append(el)}const attributes=openingDisclosure("stats","Investigator stats",$("sidebar"));attributes.append(stats);const sections=[["Personal objective",[objectives[s.id]]],["Resources",["Thrones: "+s.world.money,"Corruption: "+s.world.corruption,"World time: "+s.world.time]],["Companions",s.world.party.map(id=>RicardoWorld.cast[id].name+" · "+RicardoWorld.cast[id].skill+" +10 (non-stacking)")],["Witness statements",s.world.testimony.map(t=>t.name+" ["+t.kind+"]: "+t.claim)],["Equipment",equipmentList(sh)],["Private dossier",personalOpenings[s.id].slice(1)]];for(const [title,items] of sections){const d=document.createElement("details");const panelKey=title;d.open=expandedSidebar.get(panelKey)??false;d.ontoggle=()=>expandedSidebar.set(panelKey,d.open);const sum=document.createElement("summary");sum.textContent=title;d.append(sum);function fill(){if(d.querySelector("ul"))return;const ul=document.createElement("ul");for(const item of items){const li=document.createElement("li");li.textContent=item;ul.append(li)}d.append(ul);}
 if(d.open)fill();d.addEventListener("toggle",()=>{if(d.open)fill();});$("sidebar").append(d)}}
-function fieldControls(deskAvailable=false){
+function fieldControls(deskAvailable=false,kitAvailable=false){
  const root=$("field-controls");
  const status=document.createElement("p");status.className="meter";
  status.textContent=getChar().name+" · "+s.hp+"/"+sheet().meta.wounds+" wounds · "+s.world.money+" thrones";
  root.replaceChildren(status);
- if($("kit-heading")){
+ if(kitAvailable){
   const jump=document.createElement("button");jump.textContent="Check useful kit";
   jump.onclick=()=>$("kit-heading").focus();root.append(jump);
  }
@@ -361,8 +370,13 @@ function dispatchPanel(){
  $("scene").append(section);
 }
 
-function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");if(s.enemy)RicardoEncounters.normalise(s.enemy);RicardoScore.setLocation(s.hp>0?s.loc:null);save();sidebar();fieldControls();
+function render(){RicardoRules.normalize(s,sheet());RicardoWorld.init(s);if(has("sana-deal")||has("cult-access"))flag("sana-introduced");if(has("halicor-ricardo")||has("labwon")||has("lab-access"))flag("halicor-introduced");if(s.loc==="cult")flag("observatory-known");if(!has("bulletin"))RicardoEvidence.collect(s,"bulletin");if(s.enemy)RicardoEncounters.normalise(s.enemy);RicardoScore.setLocation(s.hp>0?s.loc:null);save();
+ $("sidebar").hidden=s.loc==="mortuary"&&!has("prologue-read")&&!has("attacked")&&s.turn===0;
+ if(!$("sidebar").hidden)sidebar();fieldControls();
 const status=$("game-update");const event=s.log[0]||"";if(status.textContent!==event)status.textContent=event;
+const preview=$("log-preview");
+preview.hidden=!event||/^(Travel:|You arrive at |\w+ test:)/.test(event);
+preview.textContent=preview.hidden?"":event;
 $("actions").replaceChildren();$("evidence").replaceChildren();$("log").replaceChildren(...s.log.slice(0,30).map(t=>{const p=document.createElement("div");p.textContent=t;return p}));if(s.hp<=0){scene("Investigation terminated","You succumb to your wounds. Your secrets die with you.");const b=document.createElement("button");b.textContent="Start a new investigation";b.onclick=()=>pick(true);$("actions").append(b);return}if(s.enemy){combat();return}
 switch(s.loc){
 case "board":board();break;
@@ -374,15 +388,18 @@ case "hub":
  scene("The hive","The transit concourse opens onto a maze of hab stacks, shrines and manufactorum tunnels. A vox preacher urges the faithful to report sedition. Nobody seems to be listening.");
  const [actNumber,actName,actHint]=RicardoStory.actTitle(s);proseBlock($("scene"),["Act "+actNumber+" · "+actName,actHint],"hint");
  hiveMap();
- act("Consult the Emperor’s Tarot",()=>go("tarot"),false);
- act("Open investigation board",()=>go("board"),false);
+ const hubTool=(label,fn,cost=true)=>{act(label,fn,cost).dataset.hubUtility="";};
+ const boardAction=RicardoOpening.earlyHub(s)&&!has("body")?hubTool:act;
+ boardAction("Open investigation board",()=>go("board"),false);
+ hubTool("Consult the Emperor’s Tarot",()=>go("tarot"),false);
  if(s.world.money>=8&&s.hp<sheet().meta.wounds)
-  act("Visit a chirurgeon · 8 thrones",()=>{if(RicardoWorld.spend(s,8)){s.hp=sheet().meta.wounds;note("Your injuries are treated.");}});
+  hubTool("Visit a chirurgeon · 8 thrones",()=>{if(RicardoWorld.spend(s,8)){s.hp=sheet().meta.wounds;note("Your injuries are treated.");}});
  if(has("xeno")&&!has("xenodestroyed")&&!has("handExposed")&&!has("xenosecured")&&!RicardoPartyDispute.pending(s))
   decision("transmit-ledger","Transmit the ledger to independent investigators","Once copies leave your hands, the record can’t be suppressed. This will expose the Hand.",()=>{flag("handExposed");note("Copies of the ledger are beyond the Hand’s reach.");});
- if(s.med>0&&s.hp<sheet().meta.wounds)act("Treat your wounds",heal);
- if(!has("body")||!has("records"))act("Return to the mortuary records",()=>{s.entry="records";go("mortuary");});
- act("Review case outcome",()=>go("ending"),false);
+ if(s.med>0&&s.hp<sheet().meta.wounds)hubTool("Treat your wounds",heal);
+ if(!has("body"))act("Return to the mortuary records",()=>{s.entry="records";go("mortuary");},false);
+ else if(!has("records"))hubTool("Return to the mortuary records",()=>{s.entry="records";go("mortuary");});
+ hubTool("Review case outcome",()=>go("ending"),false);
  habAftermath("hub");
  caseNotes($("scene"));
  break;
@@ -463,10 +480,14 @@ case "ending":{
   kitScene();
   if(s.evidenceNotice)proseBlock($("scene"),[s.evidenceNotice],"evidence-notice");
   if((s.loc!=="cult"||has("sana-introduced"))&&(s.loc!=="lab"||has("halicor-introduced")))evidenceDesk(s.loc);
-  fieldControls(Boolean($("evidence-heading")));
+  const rawDesk=$("evidence").firstElementChild;
+  const foldDesk=rawDesk&&s.loc==="mortuary"&&!has("attacked")&&!has("body");
+  if(foldDesk)openingDisclosure("mortuary-evidence","Evidence dataslate", $("evidence"),"optional-desk").append(rawDesk);
+  fieldControls(Boolean($("evidence-heading"))&&!foldDesk,Boolean($("kit-heading")));
  }
  const actions=$("actions");
  actions.append(...actions.querySelectorAll(".secondary-action"));
+ organiseOpeningActions();
 }
 function applyBackup(allowReplace){
  if(!pendingBackup)return;

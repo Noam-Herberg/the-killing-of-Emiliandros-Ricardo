@@ -1,3 +1,4 @@
+const {clickOpening}=require("./opening-test-helpers.cjs");
 /* Cold Chromium load: all six cards, opening, sidebar, and an NPC scene. */
 const {chromium}=require(process.env.PW_MODULE||"playwright");
 const assert=require("node:assert/strict");
@@ -28,9 +29,9 @@ const url=new URL("modules/ricardo-rpg/index.html",(process.env.BASE_URL||"http:
    await p.waitForFunction(()=>document.querySelector("#scene .hero")?.currentSrc?.endsWith(".webp"));
    await p.getByRole("button",{name:/Descend to Saint Drusus/}).click();
    await p.waitForFunction(()=>document.querySelector("#scene .location-mortuary")?.naturalWidth>0);
-   await p.getByRole("button",{name:"Go to service corridor",exact:true}).click();
-   await p.getByRole("button",{name:"Inspect the maintenance exit",exact:true}).click();
-   await p.getByRole("button",{name:"Escape through the service passage",exact:true}).click();
+   await clickOpening(p,"Go to service corridor");
+   await clickOpening(p,"Inspect the maintenance exit");
+   await clickOpening(p,"Escape through the service passage");
    await p.getByRole("button",{name:"Ricardo's bar",exact:true}).click();
    await p.waitForFunction(()=>document.querySelector("#scene .location-bar")?.naturalWidth>0);
    assert.deepEqual(errs,[]);

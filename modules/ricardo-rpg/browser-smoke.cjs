@@ -1,3 +1,4 @@
+const {openFor,clickOpening}=require("./opening-test-helpers.cjs");
 /* Run against a served repo: node modules/ricardo-rpg/browser-smoke.cjs
    Requires Playwright and Chromium (BROWSER_EXECUTABLE is optional). */
 const { chromium } = require(process.env.PW_MODULE || "playwright");
@@ -57,7 +58,7 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   const response=await page.goto(url.href);
   assert.equal(response.status(),200);
   const button=(name,exact=false)=>page.getByRole("button",{name,exact});
-  const click=(name,exact=false)=>button(name,exact).click();
+  const click=(name,exact=false)=>clickOpening(page,name,exact);
   const scene=page.locator("#scene");
   const desk=page.locator("#evidence");
   const save=()=>page.evaluate(id=>JSON.parse(localStorage.getItem("ricardo-solo-v2")).slots[id],profile.id);
@@ -205,7 +206,10 @@ async function investigation(browser,width,{ritualMethod="fight",profile=profile
   await click(/Viper (holding site|depot)/);
   assert.equal(await button(/Call in an old favour/).count(),0);
   await click(/Watch the shutter/);
+  assert.match(await page.locator("#log-preview").innerText(),/side entrance/);
+  await page.locator(".transmission-log > summary").click();
   assert.match(await page.locator("#log").innerText(),/side entrance/);
+  await page.locator(".transmission-log > summary").click();
   assert.equal(await button(/Call in an old favour/).isVisible(),profile===profiles.scratch);
   if(profile===profiles.scratch&&ritualMethod==="clues"&&seed===.27){
    await click(/Call in an old favour/);
@@ -419,13 +423,13 @@ async function openingsAndMigration(browser) {
    assert.match(await scene.innerText(),new RegExp(title));
    await button(/Descend to Saint Drusus/).click();
    assert.equal(await button(/Investigate the disturbance/).count(),0);
-   await button(room,true).click();
+   await clickOpening(page,room);
    assert.equal(await button(action).isVisible(),true);
    if(name==="Hogan"){
-    await button("Go to service corridor",true).click();
-    await button("Inspect the maintenance exit",true).click();
-    await button("Escape through the service passage",true).click();
-    await button("Ricardo's study",true).click();
+    await clickOpening(page,"Go to service corridor");
+    await clickOpening(page,"Inspect the maintenance exit");
+    await clickOpening(page,"Escape through the service passage");
+    await clickOpening(page,"Ricardo's study");
     await button(/coded inventory/).click();
     await button(/Reconstruct the 442nd’s old field grid/).click();
     await button("Field-coded inventory",true).click();
