@@ -63,9 +63,9 @@ function witnessDepot(){
 function witnessSalon(){
  const voices=RicardoWitness.salon(s);
  if(voices.includes("sana"))
-  act("Ask Sana about the cancelled vigil",()=>villainTalk("cult","vey-sana-account","Sana Vey","You struck the vigil from the public programme. What did you call off?","The vigil. All of it. Our patron insisted on admitting people who mistake fervour for fitness. I withdrew the guest list, and the gallery is mine to close. If someone has told you the event went ahead, I would like to know who sold them a seat."),false);
+  act("Ask Sana about the cancelled vigil",()=>villainTalk("cult","vey-sana-account","Sana Vey",has("cult-program")?"The programme calls the vigil withdrawn. What was actually cancelled?":"Does this gallery host anything besides receptions?","The vigil. All of it. Our patron insisted on admitting people who mistake fervour for fitness. I withdrew the guest list, and the gallery is mine to close. If someone has told you the event went ahead, I would like to know who sold them a seat."),false);
  if(voices.includes("inandara"))
-  act("Ask Inandara why the gallery is closed",()=>villainTalk("cult","vey-inandara-account","Inandara Vey","Your sister cancelled the vigil. Do I have that right?","My sister cancelled the guests. A prior obligation need not have an audience. She knows the difference perfectly well, but it is much easier to talk about chairs than to tell people why they are empty."),false);
+  act("Ask Inandara why the gallery is closed",()=>villainTalk("cult","vey-inandara-account","Inandara Vey",has("cult-program")||has("vey-sana-account")?"Does the cancelled vigil mean this hall will be empty?":"What happens here when the reception ends?","My sister cancelled the guests. A prior obligation need not have an audience. She knows the difference perfectly well, but it is much easier to talk about chairs than to tell people why they are empty."),false);
  if(RicardoWitness.compareVey(s))
   act("Compare what each sister thinks was cancelled",()=>{
    flag("vey-contradiction");

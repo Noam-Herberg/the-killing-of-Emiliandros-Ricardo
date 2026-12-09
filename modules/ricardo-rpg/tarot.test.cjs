@@ -8,7 +8,7 @@ test("no unknown locations, characters or leads are revealed by reading options"
  assert.deepEqual(T.available(s).map(r=>r.id),["hab-check","transfer-check"]);
  assert.equal(T.draw(s,"signet-check"),null);
  s.flags.push("hab-invite");
- assert(T.available(s).some(r=>r.id==="signet-check"));
+ assert(T.available(s).some(r=>r.id==="signet-compare"));
  assert.doesNotMatch(T.available(s).map(r=>r.label+" "+r.line).join(" "),/Open Eye|Halicor|Door Beneath Starlight/);
 });
 test("reading only spends one of three saved uses; can't repeat a reading to spend another",()=>{
@@ -41,4 +41,26 @@ test("a shrine save remains valid",()=>{
  const s=R.fresh("scratch",sh);
  s.loc="tarot";
  assert.equal(R.normalize(s,sh).loc,"tarot");
+});
+
+test("the shrine follows the bar, depot and Observatory without anticipating the next witness",()=>{
+ const s=state("molly-work","attacked","observatory-known");
+ const ids=()=>T.available(s).map(r=>r.id);
+ assert(ids().includes("signet-reception"));
+ assert(!ids().some(id=>id.startsWith("depot-")||id.startsWith("vigil-")));
+ s.flags.push("sana-introduced","viperlead");
+ assert(ids().includes("signet-check"));
+ assert(ids().includes("depot-watch"));
+ s.flags.push("den-entered","cult-access","inandara-introduced","vey-sana-account");
+ assert(ids().includes("depot-room"));
+ assert(ids().includes("vigil-accounts"));
+ s.flags.push("den-cell-found","vey-contradiction");
+ assert(ids().includes("depot-choice"));
+ assert(!ids().some(id=>id.startsWith("vigil-")),"unknown vigil venue is not named");
+ s.flags.push("rescued","tome");
+ assert(ids().includes("depot-after"));
+ assert(ids().includes("vigil-gallery"));
+ s.flags.push("den-proof","vey-vigil-seen");
+ assert(ids().includes("bar-testimony"));
+ assert(!ids().some(id=>id.startsWith("depot-")||id.startsWith("vigil-")));
 });

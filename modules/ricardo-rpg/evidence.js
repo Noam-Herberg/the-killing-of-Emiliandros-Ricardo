@@ -13,7 +13,7 @@ const items={
  "hab-break":["Blast confined to one unit","Observation","The neighbouring frames are square and the shared gas main is undamaged. The damage begins and ends at Ricardo’s door: Unit 12."],
  "hab-service":["Unaffected supply line","Observation","The servitor logged a live stack main and an external override at Unit 12, just before the alarm. Nothing else on the landing registered a fault."],
  "hab-deliberate":["Deliberate blast","Deduction","The override and the damage are both confined to Unit 12. The shared line did not rupture. Someone targeted Ricardo’s hab, but this does not establish who, or what killed him."],
- "hab-invite":["Invitation to the Observatory","Document","A forwarding copy for Ricardo gives a reception address and shows an eye stamped in silver."],
+ "hab-invite":["Invitation to the Observatory","Document","A forwarding copy for Ricardo gives the reception address. The Observatory’s little silver eye is stamped with a clean break in its upper stroke."],
  body:["Medicae findings","Forensics","The medicae records a fatal projectile wound and places it before the first fire alarm. The clock is the hive’s shift clock."],
  records:["Mortuary transfer register","Document","Intake M–31 is Renzo. The mortuary recorded his transfer to securitor custody at the first bell, before routine intake closed."],
  attacked:["Eye-shaped signet","Object","Recovered during the attack at Saint Drusus. The engraved eye has a deliberate break in its upper stroke; the design is not yet identified."],
@@ -42,8 +42,8 @@ const items={
  "study-hogan-grid":["Hogan’s remembered field grid","Testimony","You remember the offset in the 442nd’s Khepra grid: C–9 was the reserve store, one square west of its civil location."],
  "pict-location":["Military cache coordinates","Deduction","The 442nd grid puts the sealed locker listed at C–9 in the old reserve store."],
  pict:["Military pict recording","Object","Footage implicates Hogan in the disposal of Commissar Henrietta's body."],
- "cult-program":["Observatory programme","Document","A reception programme bears an eye with a break in its upper stroke."],
- "cult-link":["Identified eye emblem","Deduction","The break in the stroke is identical on the signet and the programme. The attacker carried the Observatory’s mark."],
+ "cult-program":["Observatory programme","Document","The complimentary programme has an eye with a break in its upper stroke. A ribbon over the printed vigil reads WITHDRAWN."],
+ "cult-link":["Identified eye emblem","Deduction","The same deliberate break appears on the recovered signet and the Observatory’s seal. The attacker carried its mark; that doesn’t establish who sent them."],
  "cult-fragment":["Damaged dataslate fragment","Object","Asset 8–19: the fragment still shows the vault tier, but the aisle is missing."],
  "cult-index":["Antiquities catalogue","Document","The margin beside asset 8–19 lists a storage aisle instead of a page number."],
  "tome-location":["Tome cache coordinates","Deduction","Asset 8–19 matches in both records. The surviving tier and the handwritten aisle identify a repository, not a reading room."],
@@ -73,6 +73,7 @@ const recipes=[
  {needs:["study-cipher","study-map"],out:"pict-location"},
  {needs:["study-cipher","study-hogan-grid"],out:"pict-location"},
  {needs:["attacked","cult-program"],out:"cult-link"},
+ {needs:["attacked","hab-invite"],out:"cult-link"},
  {needs:["cult-fragment","cult-index"],out:"tome-location"},
  {needs:["xeno","lab-return"],out:"lab-audit"},
  {needs:["body","lab-trace"],out:"lab-link"},
@@ -89,7 +90,7 @@ const fieldUses={
  "hab-witness":s=>!has(s,"alibi-cracked")&&!has(s,"confession"),
  records:s=>!has(s,"transfer-cracked")&& !has(s,"xeno"),
  visitors:s=>s.id==="ehira-quihaj"&&!has(s,"molly-ehira")&&!has(s,"confession"),
- "hab-invite":s=>!has(s,"sana-deal")&&!has(s,"cult-access"),
+ "hab-invite":s=>!has(s,"cult-access"),
  "hab-deliberate":s=>!has(s,"hab-acknowledged")&&!has(s,"blast"),
  "bar-token":s=>s.id==="scratch"&&!has(s,"rescued"),
  "bar-alibi":s=>!has(s,"confession"),
@@ -116,12 +117,12 @@ const redundant={
 };
 const challenges={
  bar:[
- {id:"bar-business",premature:"Molly: Before we discuss the accounts, tell me what you want to know about the Captain.",needs:["molly-work"],evidence:"bar-obscura-link",reply:"Keep that token off the counter. The Captain paid Rex Varn and his Vipers to move obscura through the manufactorum gates. Then the packets stopped, but the demands didn’t. Rex sent a runner every shift until Ricardo threw one of them out. If anyone asks, I showed you the drinks ledger and nothing else.",out:"bar-obscura"},
+ {id:"bar-business",premature:"Molly: Before we discuss the accounts, tell me what you want to know about the Captain.",needs:["molly-work"],evidence:"bar-obscura-link",reply:"Keep that token off the counter. The Captain paid Rex Varn and his Vipers to move obscura through the manufactorum gates. Then the packets stopped, but the demands didn’t. Rex sent a runner every shift until Ricardo threw one of them out. If anyone asks, I showed you the drinks ledger and nothing else. Come this side of the counter; I won’t have this talked about in the booths.",out:"bar-obscura"},
  {id:"bar-hostage",premature:"Molly: Before you start on my family, tell me what you’ve worked out about the payments. I want to know how much you understand.",needs:["bar-obscura"],evidence:"bar-pressure",reply:"Put that away. Please. The girl in the pict is my sister. Rex has kept her for years. He sends her voice over the vox when he wants me to remember. There’s a shutter with a flaking white serpent behind the old ration depot. Start there. Bring her out before you ask me another thing about Ricardo.",out:"viperlead"},
  {id:"bar-confess",needs:["rescued"],evidence:"den-proof",reply:"She told you what she heard? Then I owe you the rest of it. I shot Ricardo. Renzo reached for his pistol before I could put mine down, and I shot him too. Rex had promised she’d be at the depot gate before the siren. I waited until the next shift. She never came. The Captain kept money and obscura behind a panel in the old storeroom. Take it, burn it, I don’t care. Just don’t let the Vipers have it.",out:"confession"}
  ],
  precinct:[{id:"hab-acknowledgment",premature:"Duty securitor: Ask about the official examination first. I’m not going to discuss an unofficial finding across a public grille.",needs:["precinct-official"],evidence:"hab-deliberate",reply:"Leave your copy on the counter. The first response detail marked one unit for examination, not the whole stack. That entry disappeared when the case was reassigned. I’ll put a fresh copy in the shift file. No, I will not put your name on it.",out:"hab-acknowledged"},{id:"precinct-petition",premature:"Duty securitor: Ask me what our office’s official position is first. Then we can talk about what’s on that sheet.",needs:["precinct-official"],evidence:"precinct-clear",reply:"Keep your voice down. I docketed that transfer. The two copies should not be different. Come round to the side grille and I will get you into the annex, but do not ask for me by name.",out:"precinct-side-grille"}],
- cult:[{id:"cult-access",premature:"Sana Vey: You come here with a signet and never ask what the Captain came here to buy. Let’s start there.",needs:["sana-deal"],evidence:"cult-link",reply:"The signet is ours. Our inner circle calls itself the Open Eye, but a thief can wear a ring. I will permit you to examine the catalogue and the damaged dataslate, under the condition that you do not touch the originals. Perhaps then you will understand why the Captain's business was of interest.",out:"cult-access"}],
+ cult:[{id:"cult-access",premature:"Sana Vey: You come here with a signet and never ask what the Captain came here to buy. Let’s start there.",needs:["sana-deal"],evidence:"cult-link",reply:"The pattern is ours. Our inner circle calls itself the Open Eye, but a thief can wear a ring. I won’t show you the membership list on that evidence. I will show you the file the Captain was meant to complete. The attendant will take you to the reading table: a damaged dataslate from his delivery and our bound catalogue. Copy what you need; leave the originals here.",out:"cult-access"}],
  lab:[
   {id:"lab-deal",premature:"Halicor: You haven’t asked me what I actually received from the Captain. Make your inquiry in the proper order.",needs:["halicor-ricardo"],evidence:"lab-audit",reply:"The tampering was in the classification, not the crate. I will not submit my research to an Arbites hearing over a false return docket. You may examine the command spool in my presence. Take your evidence about the hab; leave my containment controls to me.",out:"lab-access"},
   {id:"lab-account",needs:[],any:["labwon","lab-access"],evidence:"lab-link",reply:"The two clocks agree. The shooting came first, then an order to destroy the hab. The order bears Halicor’s personal seal. These were separate acts, whoever he thought he was protecting.",out:"blast"}
@@ -129,18 +130,26 @@ const challenges={
 };
 const reactions={
  bar:{
-  "bar-ledger":"Molly: That shows what stopped going through my books. It doesn’t say who was owed.",
-  "bar-token":"Molly: There are tokens like that all over the district. Mine’s not the only counter a runner ever leaned on.",
-  "bar-photo":"Molly: That was private. If you’ve got a question, ask it without waving her face around.",
-  "bar-note":"Molly: You’re not the first person to get a threat over a cheap vox. It doesn’t mean you know who it’s for."
+  "bar-ledger":"Molly: That shows what stopped going through my books. A second entry isn’t a second delivery. Can you tell what someone still expected to collect?",
+  "bar-token":"Molly: There are tokens like that all over the district. Take a look at the account and the shift on the back; the serpent on its own could be anyone’s.",
+  "bar-photo":"Molly: Turn it over instead of waving her face around. That’s a name from someone who knew me. It’s not for your report.",
+  "works-chit":"Molly: A gate clerk can cancel a run. That doesn’t tell you whether the men who were paid to carry it took no for an answer.",
+  "works-account":"Molly: I don’t doubt someone rattled the grille. Did the man have a claim, or had that run already been cancelled?",
+  "hab-witness":s=>has(s,"bar-alibi")
+    ?"Molly: The warden can put me on a landing. If you think it contradicts my account, put it to the exact line you don’t believe."
+    :"Molly: The warden can put me on a landing. Ask me where I was before you tell me I lied about it.",
+  "bar-note":"Molly: People use initials over a cheap vox because nobody can pin a name to them. That little name at the end, though… that isn’t the sort you give to strangers."
  },
  precinct:{
   records:"Duty securitor: That’s the mortuary copy. If there’s a discrepancy, show me what my office issued.",
   "precinct-order":"Duty securitor: We issue dozens of these. What makes that one exceptional?"
  },
  cult:{
-  attacked:"Sana Vey: An eye is a very common symbol in the Imperium. What makes you so sure this one is ours?",
-  "cult-program":"Sana Vey: You have a copy of our public programme. So does everyone who came in through the front door."
+  attacked:"Sana Vey: An eye is a very common symbol in the Imperium. Show me what makes the engraving different from any other eye.",
+  "cult-program":"Sana Vey: Anyone can pick up a programme. What would make that seal matter to your inquiry?",
+  "hab-invite":"Sana Vey: It gets you as far as my desk. It does not give you permission to read the Captain’s file.",
+  "cult-fragment":"Sana Vey: The tier field survived. The missing field is an aisle, not a second tier. That was the archivist’s way of filing things.",
+  "cult-index":"Sana Vey: That numeral is in the aisle column. An aisle on its own could be on any tier."
  },
  lab:{
   "lab-trace":"The trace records the order, not the time Ricardo died. Establish those separately.",
@@ -152,7 +161,10 @@ const reactions={
 function present(s,loc,id){
  if(!available(s).some(([k])=>k===id))return {status:"invalid"};
  const c=(challenges[loc]||[]).find(x=>x.evidence===id);
- if(!c)return {status:"unrelated",reaction:reactions[loc]?.[id]};
+ if(!c){
+  const response=reactions[loc]?.[id];
+  return {status:"unrelated",reaction:typeof response==="function"?response(s):response};
+ }
  if(has(s,c.id)||has(s,c.out)||(c.id==="precinct-petition"&&has(s,"precinct-access")))return {status:"known"};
  if(!c.needs.every(k=>has(s,k))||(c.any&&!c.any.some(k=>has(s,k))))return {status:"premature",reaction:c.premature};
  if(items[c.out])collect(s,c.out);else s.flags.push(c.out);

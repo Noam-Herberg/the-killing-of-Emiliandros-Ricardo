@@ -176,8 +176,16 @@ function evidenceDesk(loc){
  updateDesk();
  $("evidence").append(box);
 }
+function publicObservatoryProgramme(){
+ if(has("cult-program"))return;
+ proseBlock($("scene"),["There are complimentary programmes on the table beside the drinks."],"hint");
+ inspectEvidence("cult-program","the reception programme","On the cover, a single break interrupts the printed eye. A ribbon pasted over one item on the schedule reads WITHDRAWN.");
+}
 function investigationActions(loc){
  if(loc==="bar"){
+  if(!has("molly-work"))proseBlock($("scene"),["The runners’ accounts are stacked under Molly’s hand. Ricardo’s booth by the stair is empty."],"hint");
+  else if(!has("bar-obscura")&&!has("confession"))proseBlock($("scene"),["Molly lets you leaf through the counter book. The part of the booth they used to settle up is still littered with change."],"hint");
+  else if(!has("confession")&&(!has("bar-photo")||!has("bar-note")))proseBlock($("scene"),["Molly lets you behind the counter. A pict is tucked into the devotional print, and a strip of vox-paper hangs below the till."],"hint");
   inspectEvidence("bar-ledger","the counter's account book","The G–17 entries have been crossed through. A later demand repeats the number in a different hand; someone has stamped a coiled serpent beside it.",["molly-work"]);
   inspectEvidence("bar-token","the discarded tally token","Under Ricardo’s booth you find a cheap counter stamped with a serpent and R.V. The reverse reads G–17, PAY ON DEMAND, shift 118.",["molly-work"]);
   inspectEvidence("bar-photo","the worn family pict","A small pict is tucked into the edge of a devotional print. You turn it over: ‘To Molly, from your little Wren.’",["bar-obscura"]);
@@ -200,7 +208,8 @@ function investigationActions(loc){
   if(has("pict-location")&&!has("pict"))act("Open the identified military locker",()=>acquire("pict","A sealed locker contains campaign trophies and a pict recording of Commissar Henrietta's death."));
  }
  if(loc==="cult"){
-  inspectEvidence("cult-program","the reception programme","On the cover, a single break in the upper stroke interrupts the printed eye.",["sana-deal"]);
+  publicObservatoryProgramme();
+  if(has("cult-access")&&(!has("cult-fragment")||!has("cult-index")))proseBlock($("scene"),["The attendant has set out both records at a supervised reading table."],"hint");
   inspectEvidence("cult-fragment","the damaged dataslate","You copy the surviving tier next to asset 8–19. The aisle field is corrupted.",["cult-access"]);
   inspectEvidence("cult-index","the antiquities catalogue","A storage aisle has been pencilled into the margin of asset 8–19.",["cult-access"]);
   witnessSalon();

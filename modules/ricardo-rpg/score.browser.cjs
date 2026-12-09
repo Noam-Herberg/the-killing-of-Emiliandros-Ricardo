@@ -14,7 +14,7 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    page.on("request",request=>{if(request.resourceType()==="media")media.push(request.url());});
    await page.addInitScript(()=>{
     const Original=window.AudioContext;
-    window.scoreProbe={contexts:0,starts:0,stops:0,ambienceStarts:0,ambienceStops:0};
+    window.scoreProbe={contexts:0,starts:0,stops:0,ambienceStarts:0,ambienceStops:0,rooms:{},retired:{}};
     window.AudioContext=class extends Original{
      constructor(){
       super();
@@ -37,11 +37,12 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
       const connect=node.connect.bind(node);
       let gain;
       node.connect=target=>{gain=target;return connect(target);};
-      const isAmbience=()=>node.buffer.duration===12;
+      const isAmbience=()=>node.buffer.duration!==32;
       node.start=(...args)=>{
        if(isAmbience()){
         window.scoreProbe.ambienceStarts++;
         window.scoreProbe.readAmbience=gain.read;
+        window.scoreProbe.rooms[node.buffer.duration]={start:args[0],read:gain.read};
        }else{
         window.scoreProbe.starts++;
         window.scoreProbe.read=gain.read;
@@ -49,8 +50,10 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
        start(...args);
       };
       node.stop=(...args)=>{
-       if(isAmbience())window.scoreProbe.ambienceStops++;
-       else window.scoreProbe.stops++;
+       if(isAmbience()){
+        window.scoreProbe.ambienceStops++;
+        window.scoreProbe.retired[node.buffer.duration]=args[0];
+       }else window.scoreProbe.stops++;
        stop(...args);
       };
       return node;
@@ -68,6 +71,7 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    await page.getByRole("button",{name:"Start Scratch",exact:true}).click();
    assert.equal(await music.getAttribute("aria-pressed"),"true");
    assert.equal(await page.evaluate(()=>window.scoreProbe.starts),1,"moving into the game does not restart the score");
+   await page.waitForFunction(()=>window.scoreProbe.rooms[15]?.read()>.002);
    await music.click();
    assert.equal(await music.getAttribute("aria-pressed"),"false");
    await page.waitForFunction(()=>window.scoreProbe.stops===1&&window.scoreProbe.read()===0);
@@ -81,16 +85,20 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    await click("Go to service corridor");
    await click("Inspect the maintenance exit");
    await click("Escape through the service passage");
-   assert.equal(await page.evaluate(()=>window.scoreProbe.ambienceStarts),0,"no murmur during the opening or elsewhere in the hive");
+   await page.waitForFunction(()=>window.scoreProbe.rooms[15]?.read()===0);
+   assert.deepEqual(await page.evaluate(()=>Object.keys(window.scoreProbe.rooms)),["15"],"the hive has no new room layer of its own");
    await click("Precinct archive");
-   await page.waitForFunction(()=>window.scoreProbe.ambienceStarts===1&&window.scoreProbe.readAmbience()>.003);
+   await page.waitForFunction(()=>window.scoreProbe.rooms[12]?.read()>.003);
    assert.equal(await page.evaluate(()=>window.scoreProbe.starts),2,"entering the precinct does not restart the score");
    await click("Return to hive");
-   await page.waitForFunction(()=>window.scoreProbe.ambienceStops===1&&window.scoreProbe.readAmbience()===0);
+   await page.waitForFunction(()=>window.scoreProbe.retired[12]&&window.scoreProbe.rooms[12]?.read()===0);
+   await click("Ricardo's study");
+   await page.waitForFunction(()=>window.scoreProbe.rooms[17]?.read()>.003);
+   await click("Return to hive");
    await click("Precinct archive");
-   await page.waitForFunction(()=>window.scoreProbe.ambienceStarts===2&&window.scoreProbe.readAmbience()>.003);
+   await page.waitForFunction(()=>window.scoreProbe.rooms[12]?.read()>.003);
    await music.click();
-   await page.waitForFunction(()=>window.scoreProbe.ambienceStops===2&&window.scoreProbe.readAmbience()===0);
+   await page.waitForFunction(()=>window.scoreProbe.rooms[12]?.read()===0);
    await page.reload();
    await music.waitFor();
    assert.equal(await music.getAttribute("aria-pressed"),"false");
@@ -100,9 +108,27 @@ const url=new URL("/modules/ricardo-rpg/index.html",process.env.BASE_URL||"http:
    assert.equal(await page.evaluate(()=>window.scoreProbe.contexts),0,"arriving at the precinct with Music off stays silent");
    await music.click();
    await page.waitForFunction(()=>window.scoreProbe.starts===1&&window.scoreProbe.ambienceStarts===1&&window.scoreProbe.readAmbience()>.003);
+   await click("Return to hive");
+   await click("Ricardo’s hab unit");
+   await click(/undelivered post/);
+   await click("Return to hive");
+   await click("Ricardo's bar");
+   await page.waitForFunction(()=>window.scoreProbe.rooms[14]?.read()>.003);
+   // Simulate two immediate user actions within one task; beat the outgoing fade.
+   await page.evaluate(()=>{
+    for(const label of ["Return to hive","The Observatory"])
+     Array.from(document.querySelectorAll("button")).find(b=>b.textContent===label).click();
+   });
+   const times=await page.evaluate(()=>[window.scoreProbe.rooms[16]?.start,window.scoreProbe.retired[14],window.scoreProbe.starts]);
+   assert(times[0]>0&&times[1]>0&&times[0]>=times[1],"the Observatory waits for the bar to fall silent");
+   assert.equal(times[2],1,"district swaps leave the score running");
+   await page.waitForFunction(()=>window.scoreProbe.rooms[16]?.read()>.003);
+   assert.equal(await page.evaluate(()=>window.scoreProbe.rooms[14].read()),0,"no old room bleeds through the new one");
+   await music.click();
+   await page.waitForFunction(()=>window.scoreProbe.rooms[16].read()===0&&window.scoreProbe.read()===0);
    assert.deepEqual(problems,[]);
    assert.deepEqual(media,[]);
-   console.log(width+"px: optional score and precinct-only murmur obey travel, mute and reload with no media requests");
+   console.log(width+"px: point-by-point musical cues obey travel, mute and reload with no media requests or room overlap");
    await page.close();
   }
  }finally{await browser.close();}

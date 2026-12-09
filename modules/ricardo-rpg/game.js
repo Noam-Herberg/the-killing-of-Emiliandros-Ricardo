@@ -126,7 +126,19 @@ function go(loc){crossSelection=null;
  note("Travel: "+(route?.name||({hub:"The hive",mortuary:"Saint Drusus",board:"Investigation board",ending:"Case outcome",tarot:"The candle shrine"})[loc]||loc));
 }
 function test(stat,bonus=20){const r=RicardoRules.check(sheet().stats[stat],bonus+RicardoWorld.bonus(s,stat),s.enemy&&s.pressure>=10?5:0,()=>RicardoWorld.random(s));note(stat+" test: "+r.roll+" / "+r.target+(r.success?" — success":" — failure"));return r.success}
-function scene(title,body,img,hero=false){$("scene").innerHTML="";const e=document.createElement("div");if(img)e.append(artPicture(img,{kind:hero?"hero":"portrait"}));const h=document.createElement("h2");h.textContent=title;h.tabIndex=-1;e.append(h);proseBlock(e,body.split("\n\n"));$("scene").append(e)}
+function scene(title,body,img,hero=false){
+ const e=document.createElement("div");
+ const locationShot=!hero&&!s.enemy&&s.hp>0&&
+  (s.loc!=="den"||!has("den-entered")&&!has("rescued"))&&
+  (s.loc!=="lab"||!has("halicor-introduced"))&&
+  (s.loc!=="mortuary"||["reception","chamber"].includes(s.entry))
+  ?sceneIllustration(s.loc):null;
+ if(locationShot)e.append(locationShot);
+ if(img&&(hero||!locationShot))e.append(artPicture(img,{kind:hero?"hero":"portrait"}));
+ const h=document.createElement("h2");
+ h.textContent=title;h.tabIndex=-1;
+ e.append(h);proseBlock(e,body.split("\n\n"));$("scene").replaceChildren(e);
+}
 function fight(name,img,hp,next,reward){s.enemy={name,img,hp,max:hp,next,reward};const encounter=RicardoEncounters.normalise(s.enemy);if(reward==="attacked"&&has("entry-advantage")||reward==="ritualwon"&&has("kit-tarot-read"))encounter.edge=1;note(RicardoEncounters.job(s.enemy).name+" cuts you off.")}
 function heal(){s.med--;s.hp=Math.min(sheet().meta.wounds,s.hp+5);note("Wounds treated.")}
 function recallDialogue(loc,fallback,speaker){
@@ -373,7 +385,10 @@ case "hub":
  habAftermath("hub");
  caseNotes($("scene"));
  break;
-case "bar":scene("Ricardo's bar",s.world.molly==="arrested"?"The shutters behind the bar are closed. Molly has been taken into custody; her statement remains in your journal.":"The air is thick with lho smoke and the sour smell of recyc. A defaced devotional print of the Emperor hangs beside a row of amasec bottles. Ricardo’s usual booth is empty. Molly watches you approach, one hand resting on the counter.","assets/NPCs/Molly.png");
+case "bar":scene("Ricardo's bar",s.world.molly==="arrested"
+ ?"The shutters behind the bar are closed. Molly has been taken into custody; her statement remains in your journal."
+ :has("confession")?"Someone has turned the devotional print to face the wall. Molly sits behind the counter. Ricardo’s booth is still empty."
+ :"The brass tally on Ricardo’s booth still says RESERVED. Someone has wiped his table but left the ring where his glass sat. Behind the counter, under a defaced devotional print, Molly is polishing the same glass twice.");
 if(s.world.molly!=="arrested"&&!has("confession")){interview("bar");if(has("molly-work")&&!has("bar-alibi"))act(voice(s.id,"alibi","Ask where she was on the night of the explosion"),()=>{const a="Here, behind this counter. The shift was almost over when word came down from the mid-hive. I did not see the Captain that night. You can ask anyone who was drinking here.";acquire("bar-alibi");RicardoRules.rememberDialogue(s,"bar",voice(s.id,"alibi","Where were you that night?"),a,"Molly");RicardoWorld.record(s,"bar",a);note("Molly: "+a)})}else if(s.world.molly!=="arrested")recallDialogue("bar","Molly sits with her hands wrapped around an untouched cup. She has told you what happened. Now she waits to learn what you intend to do about it.","Molly");
 if(has("confession")&&s.world.molly==="free"){decision("protect-molly","Protect Molly from the Vipers","Molly will stay out of custody for now. She’ll give evidence if you keep her sister safe.",()=>{s.world.molly="protected";note("Molly agrees to testify if her sister is kept safe.");});decision("arrest-molly","Hand Molly over to independent investigators","Her testimony will be preserved, but you won’t be able to question her at the bar again.",()=>{s.world.molly="arrested";note("Molly is taken into custody. Her testimony is preserved.");});}act("Return to hive",()=>go("hub"));break;
 case "den":vipersChapter();break;
@@ -385,11 +400,13 @@ case "precinct":scene("Precinct archive",has("precinct-clerk-on-record")
   :s.world.events.includes("hand-transfer")
    ?"A second securitor checks names against an annex transfer list. Renzo’s line carries a red seal. The original requisition is still on the public board."
    :"At Precinct Fortress Axi, the queue moves when the grille buzzes and stops when the vox repeats a name. The clerk slides a missing-person form back untouched. Nobody behind the woman meets her eye.");
-sceneIllustration("precinct");
 interview("precinct");habAftermath("precinct");vossReactionScene();act("Return to hive",()=>go("hub"));break;
 case "study":scene("Ricardo's study","Ricardo’s study smells of old leather and machine oil. Regimental honours hang above a desk crowded with campaign maps, receipts and half-empty bottles. A set of military records is marked in a field cipher. The same symbols recur on an inventory of personal effects. Whatever he meant to hide, he expected someone familiar with the Guard to understand it.");
 if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("destroy-pict","Destroy the recording","This protects Hogan from the recording, but no one will be able to examine it again.",()=>{flag("pictdestroyed");note("The recording is destroyed.");});if(has("pict")&&!has("pictdestroyed")&&!has("pictPublished"))decision("publish-pict","Transmit the recording to the Commissariat","The Commissariat will have footage implicating Hogan. You can’t call it back once sent.",()=>{flag("pictPublished");note("The recording is now outside your control.");});act("Return to hive",()=>go("hub"));break;
-case "cult":if(antagonistPrelude("cult"))break;scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory","Above the smoke of the manufactoria, the Observatory entertains its guests beneath a painted firmament. Servants carry spiced amasec past nobles in silk masks. The eye emblem appears repeatedly in the ornamentation. Sana Vey receives you with exquisite courtesy, as though your arrival were entirely expected. A damaged dataslate is visible among the objects being examined by her associates.","assets/NPCs/Sana.png");
+case "cult":if(antagonistPrelude("cult"))break;
+scene(has("cult-access")?"Observatory of the Open Eye":"The Observatory",has("cult-access")
+ ?"A servant unhooks a velvet rope. Beyond it, the records of the house are laid out beneath painted stars. Sana keeps one gloved finger on the corner of a damaged dataslate until you agree not to take it."
+ :"A servant carries two glasses of spiced amasec past a wall of painted stars. Sana raises a hand. One glass is taken away. ‘The Captain preferred the seat you’re standing beside. I suppose he won’t need it.’");
 interview("cult");act("Return to hive",()=>go("hub"));break;
 case "lab":
  if(antagonistPrelude("lab"))break;

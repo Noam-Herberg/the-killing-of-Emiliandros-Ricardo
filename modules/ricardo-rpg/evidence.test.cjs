@@ -85,6 +85,7 @@ const legible={
  "study-cipher|study-map":[/C–9/i,/C–9/i],
  "study-cipher|study-hogan-grid":[/C–9/i,/C–9/i],
  "attacked|cult-program":[/break in its upper stroke/i,/break in its upper stroke/i],
+ "attacked|hab-invite":[/break in its upper stroke/i,/break in its upper stroke/i],
  "cult-fragment|cult-index":[/8–19/i,/8–19/i],
  "xeno|lab-return":[/H–27.+prohibited/i,/H–27.+routine salvage/i],
  "body|lab-trace":[/shift clock/i,/shift-clock/i],

@@ -20,19 +20,21 @@ const url=new URL("modules/ricardo-rpg/index.html",(process.env.BASE_URL||"http:
      pngRequests:performance.getEntriesByType("resource").filter(x=>x.initiatorType==="img"&&x.name.endsWith(".png")).length};
    });
    assert(data.urls.every(x=>x.endsWith(".webp"))&&data.plain.every(x=>x.endsWith(".png")));
+   assert.equal(await p.evaluate(()=>performance.getEntriesByType("resource").filter(r=>/mortuary-aisle|ricardo-bar|observatory-reception|underhive-market/.test(r.name)).length),0,"no room illustrations fetched for the roster");
    assert.equal(data.pngRequests,0,"no PNG fallback is requested by modern Chromium");
    assert(data.bytes<2_500_000&&data.bytes>0,"roster stays within a 2.5 MB cold-load budget");
    assert(data.sizes.every((w,i)=>Number(data.urls[i].match(/-(\d+)\.webp$/)[1])>=w*dpr),"renders are at least display pixel width");
    await p.getByRole("button",{name:"Start Scratch",exact:true}).click();
    await p.waitForFunction(()=>document.querySelector("#scene .hero")?.currentSrc?.endsWith(".webp"));
    await p.getByRole("button",{name:/Descend to Saint Drusus/}).click();
+   await p.waitForFunction(()=>document.querySelector("#scene .location-mortuary")?.naturalWidth>0);
    await p.getByRole("button",{name:"Go to service corridor",exact:true}).click();
    await p.getByRole("button",{name:"Inspect the maintenance exit",exact:true}).click();
    await p.getByRole("button",{name:"Escape through the service passage",exact:true}).click();
    await p.getByRole("button",{name:"Ricardo's bar",exact:true}).click();
-   await p.waitForFunction(()=>document.querySelector("#scene .portrait")?.currentSrc?.endsWith(".webp"));
+   await p.waitForFunction(()=>document.querySelector("#scene .location-bar")?.naturalWidth>0);
    assert.deepEqual(errs,[]);
-   console.log(width+"px @"+dpr+"x: roster "+data.bytes+" art bytes; opening, sidebar and scene use the responsive loader");
+   console.log(width+"px @"+dpr+"x: roster "+data.bytes+" art bytes; opening and district art use responsive images");
    await context.close();
   }
  }finally{await browser.close();}

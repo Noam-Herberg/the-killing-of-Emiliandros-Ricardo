@@ -18,7 +18,7 @@
   ]},
   {label:"Ricardo’s business at the bar",card:"The Empty Scale",stages:[
    ["bar-accounts",s=>has(s,"molly-work")&&!has(s,"bar-obscura-link")&&!has(s,"bar-obscura")&&!has(s,"viperlead")&&!has(s,"confession"),
-    "A cancelled payment tells you there was a debt, not who came to collect. At the bar, look for a mark that could tie the demand to a person."],
+    "A crossed-out entry isn’t the end of a debt if someone is still knocking at the door. Look for a mark or number the accounts share with another trace of the same run."],
    ["bar-present",s=>has(s,"bar-obscura-link")&&!has(s,"bar-obscura")&&!has(s,"viperlead")&&!has(s,"confession"),
     "You’ve drawn a line from a debt to a collector. Try putting that finding to Molly. An account book on its own gives her more room to deny it."],
    ["bar-leverage",s=>has(s,"bar-obscura")&&!has(s,"bar-pressure")&&!has(s,"viperlead")&&!has(s,"confession"),
@@ -27,6 +27,16 @@
     "Molly knows why the demand worked. Show her the connection you’ve made rather than putting her private belongings back on the counter."],
    ["bar-testimony",s=>has(s,"den-proof")&&!has(s,"confession"),
     "You’ve brought someone home, but Molly hasn’t heard what that person told you. Let the testimony speak for itself."]
+  ]},
+  {label:"Molly’s missing sister",card:"The Locked Door",stages:[
+   ["depot-watch",s=>has(s,"viperlead")&&!has(s,"den-entered")&&!has(s,"rescued"),
+    "You know which shutter to look for, not who comes and goes. Watch the depot before you decide how to approach it. If you’ve already met the canteen timekeeper, ask what she knows about the watch."],
+   ["depot-room",s=>has(s,"den-entered")&&!has(s,"den-cell-found")&&!has(s,"rescued"),
+    "A voice through a shutter can tell you who is there. A watch list can tell you which room the guards are actually keeping. Look for both before you step further inside."],
+   ["depot-choice",s=>has(s,"den-cell-found")&&!has(s,"rescued"),
+    "The person behind the shutter hears the watch from the other side. Ask her how she wants to leave before you decide you have to go through the man with the key."],
+   ["depot-after",s=>has(s,"rescued")&&!has(s,"den-proof")&&!has(s,"confession"),
+    "A person is not an exhibit. Once she’s safe, go back to the bar and give her a chance to tell you what she heard on her own terms."]
   ]},
   {label:"Renzo’s transfer",card:"The Double Seal",stages:[
    ["transfer-check",s=>has(s,"records")&&!has(s,"precinct-clear")&&!has(s,"precinct-access")&&!has(s,"precinct-side-grille"),
@@ -51,8 +61,14 @@
     "Coordinates on a page won’t tell you what is still there. Follow them from Ricardo’s study."]
   ]},
   {label:"The eye-shaped signet",card:"The Mirror",stages:[
+   ["signet-compare",s=>has(s,"attacked")&&(has(s,"hab-invite")||has(s,"cult-program"))&&!has(s,"cult-link")&&!has(s,"cult-access"),
+    "A familiar shape can turn up all over the hive. A flaw is rarer. See whether any of the Observatory papers you already hold reproduce the same break in the mark."],
+   ["signet-reception",s=>has(s,"attacked")&&(has(s,"observatory-known")||has(s,"hab-invite"))&&!has(s,"sana-introduced")&&!has(s,"cult-program")&&!has(s,"cult-link")&&!has(s,"cult-access"),
+    "An invitation gets you through a door, not into a confidence. Start with the people in the reception. Look for whoever can tell you why Ricardo was expected."],
    ["signet-check",s=>has(s,"attacked")&&(has(s,"observatory-known")||has(s,"hab-invite"))&&!has(s,"cult-link")&&!has(s,"cult-access"),
-    "Anyone can stamp an eye. Not everyone draws it with the same flaw. Look for a public copy of that emblem where you were invited."],
+    "Anyone can stamp an eye. Not everyone draws it with the same flaw. Look for a public copy of that emblem at the Observatory."],
+   ["signet-entry",s=>has(s,"cult-link")&&!has(s,"sana-introduced")&&!has(s,"cult-access"),
+    "You can trace the mark to the house. That doesn’t mean every guest answers for it. Ask the people at reception who can speak for the Observatory."],
    ["signet-present",s=>has(s,"cult-link")&&!has(s,"cult-access"),
     "A match is harder to dismiss than a resemblance. Bring the comparison to the person who received you at the Observatory."]
   ]},
@@ -61,6 +77,12 @@
     "Damage may take the words and leave the filing number. Check how the Observatory catalogues what no longer stands in the public collection."],
    ["catalogue-visit",s=>has(s,"tome-location")&&!has(s,"tome"),
     "An entry in a catalogue isn’t the object. Go back to the Observatory and follow the reference you recovered."]
+  ]},
+  {label:"The cancelled vigil",card:"The Veiled Chair",stages:[
+   ["vigil-accounts",s=>has(s,"cult-access")&&has(s,"inandara-introduced")&&(has(s,"vey-sana-account")||has(s,"vey-inandara-account"))&&!has(s,"vey-contradiction")&&!has(s,"ritualwon"),
+    "Two people can say all the chairs were empty without agreeing on whether the meeting took place. Hear each sister in her own words, then compare what each thinks was cancelled."],
+   ["vigil-gallery",s=>has(s,"vey-contradiction")&&has(s,"tome")&&!has(s,"vey-vigil-seen")&&!has(s,"ritualwon"),
+    "You know how their accounts disagree. See what the gallery lets you observe before you decide which one to believe."]
   ]},
   {label:"The Mechanicus consignment",card:"The False Weight",stages:[
    ["consignment-check",s=>has(s,"lab-assessment")&&has(s,"xeno")&&!has(s,"xenodestroyed")&&!has(s,"lab-audit")&&!has(s,"lab-access")&&!has(s,"labwon"),

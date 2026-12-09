@@ -26,7 +26,16 @@ function artPicture(reference,{kind="portrait",alt="",lazy=false}={}){
 /* Atmosphere art belongs to its location, not the startup roster. */
 const locationArtwork={
  hab:{stem:"hab-landing",alt:"A charred doorway opens beside an intact hab door, with washing hanging over the misty landing."},
- precinct:{stem:"precinct-intake",alt:"Coat-clad petitioners queue before a clerk behind a brass grille."}
+ precinct:{stem:"precinct-intake",alt:"Coat-clad petitioners queue before a clerk behind a brass grille."},
+ bar:{stem:"ricardo-bar",alt:"An empty leather booth and a worn bar beneath a defaced devotional print."},
+ cult:{stem:"observatory-reception",alt:"Distant guests gather beneath a painted night sky in a candlelit observatory."},
+ mortuary:{stem:"mortuary-aisle",alt:"Votive lamps flank a shrouded bier in a cold stone chapel."},
+ study:{stem:"ricardo-study",alt:"An amber lamp lights campaign maps on a worn desk beneath a faded banner."},
+ market:{stem:"underhive-market",alt:"Salvage stalls glow amber beneath towering transit pylons in a teal mist."},
+ works:{stem:"manufactorum-canteen",alt:"Workers queue beside steaming ration vats beneath tall factory windows."},
+ den:{stem:"viper-depot",height:550,alt:"A white serpent painted on a shutter between stacks of ration tins."},
+ lab:{stem:"mechanicus-annex",height:550,alt:"A bronze cog-gate and turquoise terminal in a cold industrial hall."},
+ ritual:{stem:"ritual-gallery",alt:"A brass orrery hangs above an empty Gothic gallery and a candlelit ring in the stone floor."}
 };
 function sceneIllustration(location){
  const art=locationArtwork[location];
@@ -35,10 +44,10 @@ function sceneIllustration(location){
  img.alt=art.alt;
  img.className="location-illustration location-"+location;
  img.width=1100;
- img.height=733;
+ img.height=art.height||733;
  img.decoding="async";
  img.sizes="(max-width: 650px) calc(100vw - 52px), (max-width: 1080px) calc(67vw - 75px), 644px";
  img.srcset="art/"+art.stem+"-small.webp 550w, art/"+art.stem+".webp 1100w";
  img.src="art/"+art.stem+".webp";
- $("scene").firstElementChild.prepend(img);
+ return img;
 }

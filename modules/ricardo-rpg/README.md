@@ -44,6 +44,8 @@ node modules/ricardo-rpg/verdict.browser.cjs
 node modules/ricardo-rpg/hab.browser.cjs
 node modules/ricardo-rpg/score.browser.cjs
 node modules/ricardo-rpg/tarot.browser.cjs
+node modules/ricardo-rpg/district-inquiry.browser.cjs
+node modules/ricardo-rpg/districts-atmosphere.browser.cjs
 ```
 
 Set `BASE_URL` to use a different server. `PW_MODULE` can point to an installed Playwright module and `BROWSER_EXECUTABLE` to a Chromium executable. The browser suite uses isolated contexts; it does not use your live save. Set `RICARDO_TEST_SEED` to a number in `[0, 1)` to repeat a different set of combat rolls. Set `RICARDO_ALL_CHARACTERS=1` to play the full campaign through each investigator’s personal ending.
@@ -74,4 +76,4 @@ python modules/ricardo-rpg/tools/version-static.py --check
 
 The art generator verifies the decoded WebP is identical to the resized source pixels. Individual content hashes keep unchanged scripts and styles cached between updates.
 
-The solo-only hab landing and precinct illustrations are separate from the archive art. Each has two WebP sizes, requested only on visiting that location. The precinct’s ambient vox layer is procedural and only plays with Music enabled.
+The solo-only scene illustrations are separate from the archive art. Each has two WebP sizes, requested only on visiting that location. Eleven locations have distinct procedural melodies and room ambience, rendered only when Music is enabled. The base score continues under them; the rooms fade out before the next layer comes in.

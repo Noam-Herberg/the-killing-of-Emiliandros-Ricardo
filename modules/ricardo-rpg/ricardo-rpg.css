@@ -156,3 +156,12 @@
 .location-hab{object-position:center 56%}
 .location-precinct{object-position:55% center}
 .cordon-heading{margin:.8em 0 .1em;font-size:1.14rem}
+.location-bar{object-position:center 47%}
+.location-cult{object-position:center 57%}
+.location-mortuary{object-position:center 47%}
+.location-study{object-position:center 52%}
+.location-market{object-position:center}
+.location-works{object-position:center}
+.location-den{object-position:center 52%}
+.location-lab{object-position:center 53%}
+.location-ritual{aspect-ratio:2;object-position:center}

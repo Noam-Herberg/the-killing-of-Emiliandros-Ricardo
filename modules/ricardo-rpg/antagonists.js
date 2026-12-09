@@ -4,6 +4,7 @@ function antagonistPrelude(loc){
  if(loc==="cult"&&!has("sana-introduced")){
   scene("Observatory reception","A liveried attendant checks invitations beneath a painted firmament. Guests in masks drift between alcoves. A man with a silver eye at his collar watches you from a distance.");
   recallDialogue(loc,"Attendant: The patron receives invited guests only. You may leave a message.","Attendant");
+  publicObservatoryProgramme();
   if(!has("cult-reception"))act("Ask who arranged Ricardo’s invitation",()=>villainTalk(loc,"cult-reception","Attendant","Who was expecting the Captain?","One of our patrons commissioned a private acquisition. The Captain missed his appointment. I can give you no names."),false);
   if(has("cult-reception")&&!has("cult-agent"))act("Approach the man with the silver eye",()=>villainTalk(loc,"cult-agent","Masked guest","You wear an unusual insignia.","A token of fellowship. Nothing more. The dead officer was expected to honour an agreement. If you have come in his place, you should speak to our patron's secretary. Do not mistake a borrowed invitation for membership."),false);
   if(has("cult-agent"))act("Request an audience with the patron’s secretary",()=>{flag("sana-introduced");note("A servant finally introduces you to Sana Vey.");},false);
