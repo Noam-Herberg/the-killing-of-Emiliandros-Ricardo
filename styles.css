@@ -585,7 +585,7 @@ h2 {
 
 .battlemap {
   position: relative;
-  min-height: calc(100vh - 15.4rem);
+  min-height: max(24rem, calc(100vh - 21.6rem));
   overflow: hidden;
   cursor: crosshair;
   background-image:
@@ -596,57 +596,167 @@ h2 {
   background-size: 8rem 8rem, 8rem 8rem, 2rem 2rem, 2rem 2rem;
 }
 
-.map-sector {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(134, 255, 151, 0.62);
-  background: rgba(28, 120, 52, 0.07);
+.dataslate-page [hidden] {
+  display: none !important;
+}
+
+.zone-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(134, 255, 151, 0.35);
+}
+
+.zone-locked:not(.active) {
+  border-style: dashed;
   color: var(--slate-green-soft);
+}
+
+.battlemap {
+  --zone: 134, 255, 151;
+}
+
+.battlemap[data-zone="viper-pit"] { --zone: 200, 224, 74; }
+.battlemap[data-zone="rl28"] { --zone: 255, 154, 92; }
+.battlemap[data-zone="hand-hq"] { --zone: 112, 178, 255; }
+.battlemap[data-zone="observatory"] { --zone: 196, 146, 255; }
+
+.zone-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.zone-shape {
+  fill: rgba(var(--tone, var(--zone)), 0.1);
+  stroke: rgba(var(--tone, var(--zone)), 0.72);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.zone-passage {
+  stroke-dasharray: 5 5;
+  stroke-opacity: 0.6;
+}
+
+.tone-hot { --tone: 255, 122, 74; }
+.tone-gold { --tone: 255, 209, 102; }
+.tone-cold { --tone: 104, 216, 230; }
+.tone-toxic { --tone: 116, 232, 120; }
+
+.zone-label {
+  position: absolute;
+  max-width: 9rem;
+  color: rgb(var(--zone));
   font-size: 0.67rem;
   letter-spacing: 0.08em;
+  opacity: 0.85;
+  pointer-events: none;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+}
+
+.zone-lock {
+  display: grid;
+  min-height: max(24rem, calc(100vh - 21.6rem));
+  align-content: center;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.zone-lock p {
+  margin: 0;
+}
+
+.zone-lock .zone-lock-glyph {
+  font-size: clamp(2.5rem, 10vw, 6rem);
+  letter-spacing: 0.15em;
+  opacity: 0.4;
+}
+
+.zone-lock-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.zone-lock input {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(134, 255, 151, 0.48);
+  border-radius: 0;
+  background: rgba(2, 20, 8, 0.78);
+  color: var(--slate-green);
+  font: 700 1rem/1 "Courier New", Courier, monospace;
+}
+
+.zone-lock .zone-lock-error {
+  min-height: 1.4em;
+  color: #ff8a80;
+}
+
+.marker-tools {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: end;
+}
+
+.marker-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.marker-choice {
+  display: inline-flex;
+  min-height: 2.1rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgba(var(--marker), 0.5);
+  border-radius: 0;
+  background: rgba(2, 20, 8, 0.78);
+  color: rgb(var(--marker));
+  cursor: pointer;
+  font: 700 0.7rem/1 "Courier New", Courier, monospace;
   text-transform: uppercase;
 }
 
-.map-sector::before,
-.map-sector::after {
+.marker-choice::before {
   content: "";
-  position: absolute;
-  background: var(--slate-black);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: rgb(var(--marker));
 }
 
-.map-sector::before {
-  width: 2rem;
-  height: 3px;
-  bottom: -2px;
+.marker-choice[data-marker-type="boss"]::before {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.85);
 }
 
-.map-sector::after {
-  width: 3px;
-  height: 2rem;
-  right: -2px;
+.marker-choice[aria-pressed="true"],
+.marker-choice:focus-visible {
+  outline: 2px solid rgb(var(--marker));
+  outline-offset: 1px;
 }
 
-.map-sector-mortuary {
-  inset: 13% 58% 47% 8%;
+.marker-choice[aria-pressed="true"] {
+  background: rgba(var(--marker), 0.22);
 }
 
-.map-sector-corridor {
-  inset: 59% 36% 12% 16%;
-}
-
-.map-sector-chapel {
-  inset: 11% 8% 42% 61%;
-}
-
-.map-sector-access {
-  inset: 58% 8% 11% 69%;
-}
+.marker-choice[data-marker-type="squad"], .marker-squad { --marker: 134, 255, 151; }
+.marker-choice[data-marker-type="enemy"], .marker-enemy { --marker: 255, 77, 77; }
+.marker-choice[data-marker-type="boss"], .marker-boss { --marker: 255, 200, 61; }
 
 .map-objective {
   position: absolute;
-  top: 35%;
-  left: 49%;
   display: grid;
   min-width: 8rem;
   justify-items: center;
@@ -654,6 +764,7 @@ h2 {
   color: var(--slate-green);
   font-size: 0.66rem;
   text-align: center;
+  pointer-events: none;
   text-transform: uppercase;
   transform: translate(-50%, -50%);
 }
@@ -688,22 +799,42 @@ h2 {
   display: grid;
   width: 2rem;
   height: 2rem;
+  padding: 0;
   place-items: center;
-  border: 1px solid var(--slate-green);
+  border: 2px solid rgb(var(--marker));
   border-radius: 50%;
-  background: rgba(0, 20, 6, 0.94);
-  color: var(--slate-green);
-  cursor: pointer;
+  background: rgba(0, 12, 4, 0.94);
+  color: rgb(var(--marker));
+  cursor: grab;
   font: 700 0.72rem/1 "Courier New", Courier, monospace;
-  box-shadow: 0 0 0 0.3rem rgba(134, 255, 151, 0.08), 0 0 1rem rgba(134, 255, 151, 0.35);
+  box-shadow: 0 0 0 0.3rem rgba(var(--marker), 0.1), 0 0 1rem rgba(var(--marker), 0.4);
+  touch-action: none;
   transform: translate(-50%, -50%);
+  user-select: none;
+}
+
+.marker-boss {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.marker-boss span {
+  transform: rotate(-45deg);
 }
 
 .squad-marker:hover,
-.squad-marker:focus-visible {
-  background: var(--slate-green);
+.squad-marker:focus-visible,
+.squad-marker.dragging {
+  background: rgb(var(--marker));
   color: #001805;
   outline: none;
+}
+
+.squad-marker.dragging {
+  z-index: 5;
+  cursor: grabbing;
 }
 
 .dataslate-readout {
@@ -849,6 +980,25 @@ h2 {
 
   .battlemap {
     min-height: 60vh;
+  }
+
+  .marker-tools {
+    justify-items: start;
+  }
+
+  .zone-label,
+  .map-objective {
+    font-size: 0.54rem;
+    letter-spacing: 0;
+  }
+
+  .zone-label {
+    max-width: 4.6rem;
+  }
+
+  .map-objective {
+    min-width: 0;
+    max-width: 5.5rem;
   }
 
   .dataslate-notes-layout {

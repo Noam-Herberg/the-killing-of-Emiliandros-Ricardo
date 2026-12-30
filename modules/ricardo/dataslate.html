@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A tactical dataslate for The Killing of Emiliandros Ricardo.">
     <title>Tactical Dataslate - The Killing of Emiliandros Ricardo</title>
-    <link rel="stylesheet" href="../../styles.css?v=20260828-dataslate">
+    <link rel="stylesheet" href="../../styles.css?v=20261230-zones">
   </head>
   <body class="dataslate-page">
     <main class="dataslate-shell" id="dataslateApp">
@@ -32,6 +32,7 @@
           <button class="dataslate-control" type="button" data-view="notes" aria-pressed="false">Field Notes</button>
         </div>
         <div class="dataslate-system-controls">
+          <button class="dataslate-control" type="button" id="relockZone" hidden>Re-hide Zone</button>
           <button class="dataslate-control" type="button" id="clearMarkers">Clear Markers</button>
           <button class="dataslate-control" type="button" id="fullscreenDataslate">Full Screen</button>
           <a class="dataslate-control" href="index.html">Exit Dataslate</a>
@@ -39,32 +40,25 @@
       </nav>
 
       <section class="dataslate-view active" id="mapView" data-panel="map" aria-labelledby="mapHeading">
+        <div class="zone-tabs" id="zoneTabs" role="group" aria-label="Choose zone"></div>
+
         <div class="dataslate-map-heading">
           <div>
-            <p class="dataslate-kicker">Mortuary sublevel // provisional survey</p>
+            <p class="dataslate-kicker" id="mapKicker">Mortuary sublevel // provisional survey</p>
             <h2 id="mapHeading">Saint Drusus Memorial Hospital</h2>
           </div>
-          <p class="dataslate-instruction">Select any grid point to place a squad marker.</p>
+          <div class="marker-tools" id="markerTools">
+            <div class="marker-palette" role="group" aria-label="Marker to place">
+              <button class="marker-choice" type="button" data-marker-type="squad" aria-pressed="true">Player</button>
+              <button class="marker-choice" type="button" data-marker-type="enemy" aria-pressed="false">Enemy</button>
+              <button class="marker-choice" type="button" data-marker-type="boss" aria-pressed="false">Key enemy</button>
+            </div>
+            <p class="dataslate-instruction">Select the grid to place. Drag to move. Select a marker to remove it.</p>
+          </div>
         </div>
 
-        <div class="battlemap" id="battlemap" role="application" aria-label="Interactive tactical grid. Select the grid to place squad markers.">
-          <div class="map-sector map-sector-mortuary">
-            <span>Mortuary</span>
-          </div>
-          <div class="map-sector map-sector-corridor">
-            <span>Service corridor</span>
-          </div>
-          <div class="map-sector map-sector-chapel">
-            <span>Viewing chapel</span>
-          </div>
-          <div class="map-sector map-sector-access">
-            <span>Lift access</span>
-          </div>
-          <div class="map-objective" aria-label="Primary objective: Examination bay">
-            <span class="objective-pulse" aria-hidden="true"></span>
-            <strong>Primary</strong>
-            <span>Examination bay</span>
-          </div>
+        <div class="battlemap" id="battlemap" role="application" aria-label="Interactive tactical grid. Select the grid to place markers.">
+          <div id="mapLayout"></div>
           <div class="map-coordinate" aria-hidden="true">A</div>
           <div class="map-coordinate coordinate-b" aria-hidden="true">B</div>
           <div class="map-coordinate coordinate-c" aria-hidden="true">C</div>
@@ -76,10 +70,21 @@
           <div id="mapMarkers"></div>
         </div>
 
-        <footer class="dataslate-readout">
-          <span>Layer: architectural survey</span>
+        <form class="zone-lock" id="zoneLock" autocomplete="off" hidden>
+          <p class="zone-lock-glyph" aria-hidden="true">??????</p>
+          <p>Location data sealed. GM authorisation required.</p>
+          <label for="zoneCode">GM code</label>
+          <div class="zone-lock-row">
+            <input id="zoneCode" type="password" autocomplete="off">
+            <button class="dataslate-control" type="submit">Unlock Zone</button>
+          </div>
+          <p class="zone-lock-error" id="zoneError" role="alert"></p>
+        </form>
+
+        <footer class="dataslate-readout" id="mapReadout">
+          <span id="layerReadout">Layer: architectural survey</span>
           <span>Grid: 2m increments</span>
-          <span id="markerReadout" aria-live="polite">Squad markers: 0</span>
+          <span id="markerReadout" aria-live="polite">Players: 0</span>
         </footer>
       </section>
 
@@ -116,6 +121,7 @@
       </section>
     </main>
 
-    <script src="dataslate.js?v=20260828-dataslate"></script>
+    <script src="dataslate-zones.js?v=20261230-zones"></script>
+    <script src="dataslate.js?v=20261230-zones"></script>
   </body>
 </html>
