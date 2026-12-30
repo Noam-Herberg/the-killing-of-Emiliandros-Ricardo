@@ -141,16 +141,20 @@ function renderLayout(zone) {
     return `<span class="zone-label${item.kind === "exit" ? " exit-label" : ""}" style="left: ${x}%; top: ${y}%">${item.label}</span>`;
   }).join("");
 
-  document.querySelector("#mapLayout").innerHTML = `
-    <svg class="zone-shapes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      ${zone.terrain.map(terrainShape).join("")}
-    </svg>
-    ${labels}
+  const objective = zone.objective ? `
     <div class="map-objective" style="left: ${zone.objective.x}%; top: ${zone.objective.y}%">
       <span class="objective-pulse" aria-hidden="true"></span>
       <strong>Primary</strong>
       <span>${zone.objective.label}</span>
     </div>
+  ` : "";
+
+  document.querySelector("#mapLayout").innerHTML = `
+    <svg class="zone-shapes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      ${zone.terrain.map(terrainShape).join("")}
+    </svg>
+    ${labels}
+    ${objective}
   `;
 }
 
