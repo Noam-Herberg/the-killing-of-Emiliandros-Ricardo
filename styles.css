@@ -618,7 +618,7 @@ h2 {
 }
 
 .battlemap[data-zone="viper-pit"] { --zone: 200, 224, 74; }
-.battlemap[data-zone="rl28"] { --zone: 255, 154, 92; }
+.battlemap[data-zone="rl28"] { --zone: 176, 196, 214; }
 .battlemap[data-zone="hand-hq"] { --zone: 112, 178, 255; }
 .battlemap[data-zone="observatory"] { --zone: 196, 146, 255; }
 
@@ -629,16 +629,65 @@ h2 {
   height: 100%;
 }
 
-.zone-shape {
-  fill: rgba(var(--tone, var(--zone)), 0.1);
-  stroke: rgba(var(--tone, var(--zone)), 0.72);
+.zone-shapes * {
+  stroke: rgba(var(--tone, var(--zone)), 0.85);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 
-.zone-passage {
+.zone-shapes .terrain-floor {
+  fill: rgba(var(--zone), 0.05);
+  stroke-width: 3px;
+}
+
+.zone-shapes .terrain-feature {
+  fill: rgba(var(--tone, var(--zone)), 0.08);
   stroke-dasharray: 5 5;
   stroke-opacity: 0.6;
+}
+
+.zone-shapes .terrain-cover {
+  fill: rgba(var(--tone, var(--zone)), 0.34);
+}
+
+.zone-shapes .terrain-hazard {
+  --hazard: var(--tone, 255, 122, 74);
+  fill: rgba(var(--hazard), 0.3);
+  stroke: rgb(var(--hazard));
+  stroke-dasharray: 3 3;
+}
+
+.zone-shapes .terrain-exit {
+  stroke: #f2fff4;
+  stroke-width: 7px;
+}
+
+.map-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.map-legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.65rem;
+  margin-right: 0.4rem;
+  border: 1px solid var(--slate-green);
+  background: rgba(134, 255, 151, 0.34);
+}
+
+.map-legend > .legend-hazard::before {
+  border: 1px dashed rgb(255, 122, 74);
+  background: rgba(255, 122, 74, 0.3);
+}
+
+.map-legend > .legend-exit::before {
+  height: 0.25rem;
+  border: 0;
+  background: #f2fff4;
+  vertical-align: middle;
 }
 
 .tone-hot { --tone: 255, 122, 74; }
@@ -651,12 +700,17 @@ h2 {
   max-width: 9rem;
   color: rgb(var(--zone));
   font-size: 0.67rem;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
   letter-spacing: 0.08em;
   opacity: 0.85;
   pointer-events: none;
   text-align: center;
   text-transform: uppercase;
   transform: translate(-50%, -50%);
+}
+
+.exit-label {
+  color: #f2fff4;
 }
 
 .zone-lock {

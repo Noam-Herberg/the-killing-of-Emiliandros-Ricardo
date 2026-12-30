@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A tactical dataslate for The Killing of Emiliandros Ricardo.">
     <title>Tactical Dataslate - The Killing of Emiliandros Ricardo</title>
-    <link rel="stylesheet" href="../../styles.css?v=20261230-zones">
+    <link rel="stylesheet" href="../../styles.css?v=20261230-rooms">
   </head>
   <body class="dataslate-page">
     <main class="dataslate-shell" id="dataslateApp">
@@ -83,7 +83,11 @@
 
         <footer class="dataslate-readout" id="mapReadout">
           <span id="layerReadout">Layer: architectural survey</span>
-          <span>Grid: 2m increments</span>
+          <span class="map-legend">
+            <span class="legend-cover">Cover</span>
+            <span class="legend-hazard">Hazard</span>
+            <span class="legend-exit">Exit</span>
+          </span>
           <span id="markerReadout" aria-live="polite">Players: 0</span>
         </footer>
       </section>
@@ -121,7 +125,7 @@
       </section>
     </main>
 
-    <script src="dataslate-zones.js?v=20261230-zones"></script>
-    <script src="dataslate.js?v=20261230-zones"></script>
+    <script src="dataslate-zones.js?v=20261230-rooms"></script>
+    <script src="dataslate.js?v=20261230-rooms"></script>
   </body>
 </html>

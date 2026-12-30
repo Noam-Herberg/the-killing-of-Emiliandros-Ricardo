@@ -101,30 +101,34 @@ function renderMarkers() {
     .join(" // ");
 }
 
-function roomShape(room) {
-  const className = `zone-shape${room.passage ? " zone-passage" : ""}${room.tone ? ` tone-${room.tone}` : ""}`;
-  if (room.rect) {
-    const [x, y, width, height] = room.rect;
+function terrainShape(item) {
+  const className = `terrain-${item.kind}${item.tone ? ` tone-${item.tone}` : ""}`;
+  if (item.rect) {
+    const [x, y, width, height] = item.rect;
     return `<rect class="${className}" x="${x}" y="${y}" width="${width}" height="${height}" />`;
   }
-  if (room.ellipse) {
-    const [cx, cy, rx, ry] = room.ellipse;
+  if (item.ellipse) {
+    const [cx, cy, rx, ry] = item.ellipse;
     return `<ellipse class="${className}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" />`;
   }
-  return room.poly ? `<polygon class="${className}" points="${room.poly}" />` : "";
+  if (item.line) {
+    const [x1, y1, x2, y2] = item.line;
+    return `<line class="${className}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+  }
+  return item.poly ? `<polygon class="${className}" points="${item.poly}" />` : "";
 }
 
-function roomCentre(room) {
-  if (room.at) {
-    return room.at;
+function terrainCentre(item) {
+  if (item.at) {
+    return item.at;
   }
-  if (room.rect) {
-    return [room.rect[0] + room.rect[2] / 2, room.rect[1] + room.rect[3] / 2];
+  if (item.rect) {
+    return [item.rect[0] + item.rect[2] / 2, item.rect[1] + item.rect[3] / 2];
   }
-  if (room.ellipse) {
-    return room.ellipse;
+  if (item.ellipse) {
+    return item.ellipse;
   }
-  const points = room.poly.split(" ").map((point) => point.split(",").map(Number));
+  const points = item.poly.split(" ").map((point) => point.split(",").map(Number));
   return [0, 1].map((axis) => {
     const values = points.map((point) => point[axis]);
     return (Math.min(...values) + Math.max(...values)) / 2;
@@ -132,14 +136,14 @@ function roomCentre(room) {
 }
 
 function renderLayout(zone) {
-  const labels = zone.rooms.filter((room) => room.label).map((room) => {
-    const [x, y] = roomCentre(room);
-    return `<span class="zone-label" style="left: ${x}%; top: ${y}%">${room.label}</span>`;
+  const labels = zone.terrain.filter((item) => item.label).map((item) => {
+    const [x, y] = terrainCentre(item);
+    return `<span class="zone-label${item.kind === "exit" ? " exit-label" : ""}" style="left: ${x}%; top: ${y}%">${item.label}</span>`;
   }).join("");
 
   document.querySelector("#mapLayout").innerHTML = `
     <svg class="zone-shapes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      ${zone.rooms.map(roomShape).join("")}
+      ${zone.terrain.map(terrainShape).join("")}
     </svg>
     ${labels}
     <div class="map-objective" style="left: ${zone.objective.x}%; top: ${zone.objective.y}%">
