@@ -29,6 +29,55 @@ const markerTypes = {
   boss: { name: "key enemy", plural: "Key enemies", prefix: "K" }
 };
 const dragThreshold = 5;
+const columns = gridColumns;
+const rows = gridRows;
+const ruler = document.querySelector("#rangeLine");
+const rangeLabel = document.querySelector("#rangeLabel");
+const rangeStatus = document.querySelector("#rangeStatus");
+let anchor = null;
+
+battlemap.style.setProperty("--cols", columns);
+battlemap.style.setProperty("--rows", rows);
+for (const [axis, size] of [["left", columns], ["top", rows]]) {
+  for (let n = 5; n < size; n += 5) {
+    const tick = document.createElement("span");
+    tick.className = "map-coordinate";
+    tick.style[axis] = n * 100 / size + "%";
+    tick.textContent = n;
+    document.querySelector("#gridTicks").append(tick);
+  }
+}
+
+const zoneNumber = index => String(index + 1).padStart(2, "0");
+const mapKey = document.querySelector("#mapKey");
+const keyForm = document.querySelector("#keyForm");
+const keyCode = document.querySelector("#keyCode");
+const keyList = document.querySelector("#keyList");
+const keyError = document.querySelector("#keyError");
+document.querySelector("#showKey").onclick = () => mapKey.showModal();
+document.querySelector("#closeKey").onclick = () => mapKey.close();
+mapKey.addEventListener("close", () => {
+  keyList.replaceChildren();
+  keyCode.value = "";
+  keyError.textContent = "";
+  keyForm.hidden = false;
+});
+keyForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (keyCode.value.trim() !== gmCode) {
+    keyError.textContent = "Code rejected.";
+    keyCode.select();
+    return;
+  }
+  keyCode.value = "";
+  keyForm.hidden = true;
+  keyList.replaceChildren(...dataslateZones.map((zone, index) => {
+    const item = document.createElement("li");
+    item.textContent = zoneNumber(index) + " · " + zone.name;
+    return item;
+  }));
+  document.querySelector("#closeKey").focus();
+});
 
 function readStored(key, fallback) {
   try {
@@ -91,7 +140,7 @@ function renderMarkers() {
       type="button"
       style="left: ${marker.x}%; top: ${marker.y}%"
       data-marker-index="${index}"
-      aria-label="Remove ${type.name} marker ${marker.number}. Arrow keys move it."
+      aria-label="${type.name} ${marker.number}. ${placingType === 'ruler' ? 'Measure range' : 'Activate to remove. Arrow keys move.'}"
     ><span>${type.prefix}${marker.number}</span></button>
   `;
   }).join("");
@@ -159,18 +208,20 @@ function renderLayout(zone) {
 }
 
 function renderZone() {
+  clearRange();
+  drag = null;
+  justDragged = false;
   const locked = isLocked(currentZone);
 
-  // Locked names are never written to the page, so they can't be read off the tabs.
+  // Only the private GM key lists the names of sealed locations.
   zoneTabs.innerHTML = dataslateZones.map((zone, index) => {
-    const label = isLocked(zone) ? hiddenName : zone.tab;
-    const description = isLocked(zone) ? ` aria-label="Unknown zone ${index}, locked"` : "";
-    return `<button class="dataslate-control${zone === currentZone ? " active" : ""}${isLocked(zone) ? " zone-locked" : ""}" type="button" data-zone-index="${index}" aria-pressed="${zone === currentZone}"${description}>${label}</button>`;
+    const label = zoneNumber(index) + " · " + (isLocked(zone) ? "Sealed" : zone.tab);
+    return `<button class="dataslate-control${zone === currentZone ? " active" : ""}${isLocked(zone) ? " zone-locked" : ""}" type="button" data-zone-index="${index}" aria-pressed="${zone === currentZone}">${label}</button>`;
   }).join("");
 
   document.querySelector("#mapHeading").textContent = locked ? hiddenName : currentZone.name;
   document.querySelector("#mapKicker").textContent = locked ? "Unidentified location // signal encrypted" : currentZone.kicker;
-  battlemap.hidden = locked;
+  document.querySelector("#mapSurface").hidden = locked;
   markerTools.hidden = locked;
   document.querySelector("#mapReadout").hidden = locked;
   zoneLock.hidden = !locked;
@@ -179,6 +230,7 @@ function renderZone() {
   updateSystemControls();
 
   if (locked) {
+    delete battlemap.dataset.zone;
     document.querySelector("#mapLayout").innerHTML = "";
     markerLayer.innerHTML = "";
     return;
@@ -187,6 +239,7 @@ function renderZone() {
   battlemap.dataset.zone = currentZone.id;
   document.querySelector("#layerReadout").textContent = `Layer: ${currentZone.layer}`;
   renderLayout(currentZone);
+  snapSavedMarkers();
   renderMarkers();
 }
 
@@ -197,16 +250,86 @@ function updateSystemControls() {
   relockButton.hidden = !showingMap || locked || !currentZone.locked;
 }
 
-function clampPercent(value) {
-  return Number(Math.min(99, Math.max(1, value)).toFixed(2));
+function snap(x, y) {
+  const centre = (percent, size) =>
+    (Math.max(0, Math.min(size - 1, Math.floor(percent * size / 100))) + 0.5) * 100 / size;
+  return { x: centre(x, columns), y: centre(y, rows) };
+}
+
+// Old freeform saves can have several markers inside a single new square.
+// Keep the first in place and snap the others to the nearest open square.
+function snapSavedMarkers() {
+  const taken = new Set();
+  const key = point => point.y * 100 + point.x;
+  const duplicates = [];
+  for (const marker of currentMarkers()) {
+    const point = snap(marker.x, marker.y);
+    if (taken.has(key(point))) {
+      duplicates.push(marker);
+    } else {
+      Object.assign(marker, point);
+      taken.add(key(point));
+    }
+  }
+  for (const marker of duplicates) {
+    let best = Infinity;
+    let target = snap(marker.x, marker.y);
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        const point = { x: (col + .5) * 100 / columns, y: (row + .5) * 100 / rows };
+        const distance = metresBetween(point, marker);
+        if (distance < best && !taken.has(key(point))) {
+          best = distance;
+          target = point;
+        }
+      }
+    }
+    Object.assign(marker, target);
+    taken.add(key(target));
+  }
 }
 
 function mapPosition(clientX, clientY) {
   const bounds = battlemap.getBoundingClientRect();
-  return {
-    x: clampPercent(((clientX - bounds.left) / bounds.width) * 100),
-    y: clampPercent(((clientY - bounds.top) / bounds.height) * 100)
-  };
+  return snap((clientX - bounds.left) * 100 / bounds.width, (clientY - bounds.top) * 100 / bounds.height);
+}
+
+function clearRange() {
+  anchor = null;
+  ruler.setAttribute("hidden", "");
+  rangeLabel.hidden = true;
+  rangeStatus.textContent = "";
+}
+
+function metresBetween(a, b) {
+  return Math.hypot((b.x - a.x) * columns / 100, (b.y - a.y) * rows / 100);
+}
+
+function showRange(a, b, mode) {
+  const distance = Number(metresBetween(a, b).toFixed(1)) + " m";
+  const [line, start, end] = ruler.children;
+  for (const axis of ["x", "y"]) {
+    line.setAttribute(axis + "1", a[axis] + "%");
+    line.setAttribute(axis + "2", b[axis] + "%");
+    start.setAttribute("c" + axis, a[axis] + "%");
+    end.setAttribute("c" + axis, b[axis] + "%");
+  }
+  ruler.removeAttribute("hidden");
+  rangeLabel.hidden = false;
+  rangeLabel.style.left = Math.max(5, Math.min(95, (a.x + b.x) / 2)) + "%";
+  rangeLabel.style.top = Math.max(8, (a.y + b.y) / 2) + "%";
+  rangeLabel.textContent = distance;
+  rangeStatus.textContent = mode + " · " + distance;
+}
+
+function measure(point) {
+  if (anchor) {
+    showRange(anchor, point, "Range");
+    anchor = null;
+  } else {
+    anchor = point;
+    showRange(point, point, "Select target");
+  }
 }
 
 // Numbers stay with their marker when others are removed; new markers fill the lowest gap.
@@ -223,6 +346,10 @@ function moveMarker(element, position) {
   Object.assign(currentMarkers()[Number(element.dataset.markerIndex)], position);
   element.style.left = `${position.x}%`;
   element.style.top = `${position.y}%`;
+}
+
+function occupied(point, except) {
+  return currentMarkers().some(m => m !== except && m.x === point.x && m.y === point.y);
 }
 
 zoneTabs.addEventListener("click", (event) => {
@@ -267,6 +394,12 @@ markerTools.addEventListener("click", (event) => {
   }
 
   placingType = choice.dataset.markerType;
+  clearRange();
+  battlemap.classList.toggle("measuring", placingType === "ruler");
+  document.querySelector("#toolHint").textContent = placingType === "ruler"
+    ? "Drag or tap two squares or tokens. Esc clears the ruler."
+    : "Tap to place or remove. Drag or use arrow keys to move.";
+  renderMarkers();
   markerTools.querySelectorAll("[data-marker-type]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button === choice));
   });
@@ -274,20 +407,27 @@ markerTools.addEventListener("click", (event) => {
 
 battlemap.addEventListener("click", (event) => {
   // The click that ends a drag should neither remove nor place a marker.
-  if (justDragged) {
+  if (justDragged && event.detail) {
     justDragged = false;
     return;
   }
 
   const markers = currentMarkers();
   const marker = event.target.closest(".squad-marker");
+  if (placingType === "ruler") {
+    measure(marker ? markers[Number(marker.dataset.markerIndex)] : mapPosition(event.clientX, event.clientY));
+    return;
+  }
+  clearRange();
   if (marker) {
     markers.splice(Number(marker.dataset.markerIndex), 1);
   } else {
+    const point = mapPosition(event.clientX, event.clientY);
+    if (occupied(point)) return;
     markers.push({
       type: placingType,
       number: nextNumber(placingType),
-      ...mapPosition(event.clientX, event.clientY)
+      ...point
     });
   }
   saveMarkers();
@@ -295,31 +435,37 @@ battlemap.addEventListener("click", (event) => {
 });
 
 battlemap.addEventListener("pointerdown", (event) => {
-  if (drag) {
+  if (drag || event.button !== 0 || !event.isPrimary) {
     return;
   }
 
   justDragged = false;
   const element = event.target.closest(".squad-marker");
-  if (!element || event.button !== 0) {
-    return;
-  }
+  const measuring = placingType === "ruler";
+  // On small screens allow a swipe between the first and second tap.
+  if (measuring && event.pointerType === "touch" && battlemap.clientWidth > battlemap.parentElement.clientWidth) return;
+  if (!element && !measuring) return;
 
   // Remember where on the marker it was grabbed so it doesn't jump to the pointer.
-  const bounds = element.getBoundingClientRect();
+  const bounds = element?.getBoundingClientRect();
+  const marker = element && currentMarkers()[Number(element.dataset.markerIndex)];
   drag = {
     element,
+    measuring,
+    marker,
+    origin: marker ? { x: marker.x, y: marker.y } : mapPosition(event.clientX, event.clientY),
     pointerId: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
-    offsetX: bounds.left + bounds.width / 2 - event.clientX,
-    offsetY: bounds.top + bounds.height / 2 - event.clientY,
+    offsetX: bounds ? bounds.left + bounds.width / 2 - event.clientX : 0,
+    offsetY: bounds ? bounds.top + bounds.height / 2 - event.clientY : 0,
     moved: false
   };
-  element.setPointerCapture(event.pointerId);
+  (element || battlemap).setPointerCapture(event.pointerId);
 });
 
 battlemap.addEventListener("pointermove", (event) => {
+  if (anchor && !drag && event.pointerType !== "touch") showRange(anchor, mapPosition(event.clientX, event.clientY), "Range");
   if (!drag || event.pointerId !== drag.pointerId) {
     return;
   }
@@ -329,8 +475,15 @@ battlemap.addEventListener("pointermove", (event) => {
   }
 
   drag.moved = true;
+  if (drag.measuring) {
+    showRange(anchor || drag.origin, mapPosition(event.clientX, event.clientY), "Range");
+    return;
+  }
   drag.element.classList.add("dragging");
-  moveMarker(drag.element, mapPosition(event.clientX + drag.offsetX, event.clientY + drag.offsetY));
+  const point = mapPosition(event.clientX + drag.offsetX, event.clientY + drag.offsetY);
+  moveMarker(drag.element, point);
+  showRange(drag.origin, point, "Move");
+  if (occupied(point, drag.marker)) rangeStatus.textContent = "Square occupied";
 });
 
 function endDrag(event) {
@@ -340,30 +493,47 @@ function endDrag(event) {
 
   if (drag.moved) {
     justDragged = event.type === "pointerup";
-    drag.element.classList.remove("dragging");
-    saveMarkers();
+    if (drag.measuring) {
+      anchor = null;
+      if (!justDragged) clearRange();
+    } else {
+      drag.element.classList.remove("dragging");
+      if (!justDragged || occupied(drag.marker, drag.marker)) {
+        moveMarker(drag.element, drag.origin);
+        clearRange();
+      } else {
+        saveMarkers();
+      }
+    }
   }
   drag = null;
 }
 
 battlemap.addEventListener("pointerup", endDrag);
 battlemap.addEventListener("pointercancel", endDrag);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") clearRange();
+});
 
 battlemap.addEventListener("keydown", (event) => {
   justDragged = false;
   const element = event.target.closest(".squad-marker");
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-  if (!element || !step) {
+  if (!element || !step || placingType === "ruler" || drag) {
     return;
   }
 
   event.preventDefault();
   const marker = currentMarkers()[Number(element.dataset.markerIndex)];
-  moveMarker(element, { x: clampPercent(marker.x + step[0]), y: clampPercent(marker.y + step[1]) });
+  const point = snap(marker.x + step[0] * 100 / columns, marker.y + step[1] * 100 / rows);
+  if (occupied(point, marker)) return;
+  clearRange();
+  moveMarker(element, point);
   saveMarkers();
 });
 
 clearMarkersButton.addEventListener("click", () => {
+  clearRange();
   markersByZone[currentZone.id] = [];
   saveMarkers();
   renderMarkers();
@@ -372,6 +542,7 @@ clearMarkersButton.addEventListener("click", () => {
 document.querySelectorAll("[data-view]").forEach((button) => {
   button.addEventListener("click", () => {
     const selectedView = button.dataset.view;
+    clearRange();
 
     document.querySelectorAll("[data-view]").forEach((control) => {
       const isActive = control === button;

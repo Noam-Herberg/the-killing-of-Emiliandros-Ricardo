@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A tactical dataslate for The Killing of Emiliandros Ricardo.">
     <title>Tactical Dataslate - The Killing of Emiliandros Ricardo</title>
-    <link rel="stylesheet" href="../../styles.css?v=20261230-simple">
+    <link rel="stylesheet" href="../../styles.css?v=metric-1">
   </head>
   <body class="dataslate-page">
     <main class="dataslate-shell" id="dataslateApp">
@@ -40,7 +40,22 @@
       </nav>
 
       <section class="dataslate-view active" id="mapView" data-panel="map" aria-labelledby="mapHeading">
-        <div class="zone-tabs" id="zoneTabs" role="group" aria-label="Choose zone"></div>
+        <div class="zone-bar">
+          <div class="zone-tabs" id="zoneTabs" role="group" aria-label="Choose zone"></div>
+          <button class="dataslate-control" id="showKey" aria-haspopup="dialog">GM map key</button>
+        </div>
+        <dialog id="mapKey" aria-labelledby="keyHeading">
+          <h2 id="keyHeading">GM map key</h2>
+          <p>Use a private screen. This list shows every location without unlocking it.</p>
+          <form id="keyForm" autocomplete="off">
+            <label for="keyCode">GM code</label>
+            <input id="keyCode" type="password" required autofocus>
+            <button class="dataslate-control">View key</button>
+            <p id="keyError" role="alert"></p>
+          </form>
+          <ol id="keyList"></ol>
+          <button class="dataslate-control" id="closeKey">Close</button>
+        </dialog>
 
         <div class="dataslate-map-heading">
           <div>
@@ -52,22 +67,23 @@
               <button class="marker-choice" type="button" data-marker-type="squad" aria-pressed="true">Player</button>
               <button class="marker-choice" type="button" data-marker-type="enemy" aria-pressed="false">Enemy</button>
               <button class="marker-choice" type="button" data-marker-type="boss" aria-pressed="false">Key enemy</button>
+              <button class="marker-choice" type="button" data-marker-type="ruler" aria-pressed="false">Ruler</button>
             </div>
-            <p class="dataslate-instruction">Select the grid to place. Drag to move. Select a marker to remove it.</p>
+            <p class="dataslate-instruction" id="toolHint">Tap to place or remove. Drag or use arrow keys to move.</p>
           </div>
         </div>
 
-        <div class="battlemap" id="battlemap" role="application" aria-label="Interactive tactical grid. Select the grid to place markers.">
+        <div id="mapSurface">
+          <div class="map-scale"><span>1 square = 1 m · Bold lines every 5 m</span><output id="rangeStatus"></output></div>
+          <div class="map-scroll">
+          <div class="battlemap" id="battlemap" role="application" aria-label="Interactive tactical grid, one metre per square" aria-describedby="toolHint">
           <div id="mapLayout"></div>
-          <div class="map-coordinate" aria-hidden="true">A</div>
-          <div class="map-coordinate coordinate-b" aria-hidden="true">B</div>
-          <div class="map-coordinate coordinate-c" aria-hidden="true">C</div>
-          <div class="map-coordinate coordinate-d" aria-hidden="true">D</div>
-          <div class="map-coordinate coordinate-1" aria-hidden="true">1</div>
-          <div class="map-coordinate coordinate-2" aria-hidden="true">2</div>
-          <div class="map-coordinate coordinate-3" aria-hidden="true">3</div>
-          <div class="map-coordinate coordinate-4" aria-hidden="true">4</div>
+          <div id="gridTicks" aria-hidden="true"></div>
           <div id="mapMarkers"></div>
+          <svg id="rangeLine" aria-hidden="true" hidden><line/><circle r="5"/><circle r="5"/></svg>
+          <span id="rangeLabel" hidden></span>
+          </div>
+          </div>
         </div>
 
         <form class="zone-lock" id="zoneLock" autocomplete="off" hidden>
@@ -125,7 +141,7 @@
       </section>
     </main>
 
-    <script src="dataslate-zones.js?v=20261230-simple"></script>
-    <script src="dataslate.js?v=20261230-simple"></script>
+    <script src="dataslate-zones.js?v=metric-1"></script>
+    <script src="dataslate.js?v=metric-1"></script>
   </body>
 </html>
