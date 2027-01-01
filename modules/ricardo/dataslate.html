@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A tactical dataslate for The Killing of Emiliandros Ricardo.">
     <title>Tactical Dataslate - The Killing of Emiliandros Ricardo</title>
-    <link rel="stylesheet" href="../../styles.css?v=metric-1">
+    <link rel="stylesheet" href="../../styles.css?v=field-2">
   </head>
   <body class="dataslate-page">
     <main class="dataslate-shell" id="dataslateApp">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <symbol id="skull" viewBox="0 0 24 24">
+          <path fill="currentColor" fill-rule="evenodd" d="M12 1C5 1 1 5 1 11L3 16L7 18V22H10V19H11V23H13V19H14V22H17V18L21 16L23 11C23 5 19 1 12 1ZM4 9L10 11Q10 15 6 14Q3 13 4 9ZM20 9L14 11Q14 15 18 14Q21 13 20 9ZM12 13L10 17H14Z"/>
+        </symbol>
+      </svg>
       <div class="dataslate-noise" aria-hidden="true"></div>
 
       <header class="dataslate-header">
@@ -66,7 +71,7 @@
             <div class="marker-palette" role="group" aria-label="Marker to place">
               <button class="marker-choice" type="button" data-marker-type="squad" aria-pressed="true">Player</button>
               <button class="marker-choice" type="button" data-marker-type="enemy" aria-pressed="false">Enemy</button>
-              <button class="marker-choice" type="button" data-marker-type="boss" aria-pressed="false">Key enemy</button>
+              <button class="marker-choice" type="button" data-marker-type="boss" aria-pressed="false"><svg aria-hidden="true" width="17" height="17"><use href="#skull"/></svg>Key enemy</button>
               <button class="marker-choice" type="button" data-marker-type="ruler" aria-pressed="false">Ruler</button>
             </div>
             <p class="dataslate-instruction" id="toolHint">Tap to place or remove. Drag or use arrow keys to move.</p>
@@ -141,7 +146,7 @@
       </section>
     </main>
 
-    <script src="dataslate-zones.js?v=metric-1"></script>
-    <script src="dataslate.js?v=metric-1"></script>
+    <script src="dataslate-zones.js?v=field-2"></script>
+    <script src="dataslate.js?v=field-2"></script>
   </body>
 </html>

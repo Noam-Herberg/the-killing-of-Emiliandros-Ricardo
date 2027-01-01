@@ -24,9 +24,9 @@ const markerTools = document.querySelector("#markerTools");
 const gmCode = "Ricardo";
 const hiddenName = "??????";
 const markerTypes = {
-  squad: { name: "player", plural: "Players", prefix: "" },
-  enemy: { name: "enemy", plural: "Enemies", prefix: "" },
-  boss: { name: "key enemy", plural: "Key enemies", prefix: "K" }
+  squad: { name: "player", plural: "Players" },
+  enemy: { name: "enemy", plural: "Enemies" },
+  boss: { name: "key enemy", plural: "Key enemies", icon: '<svg aria-hidden="true"><use href="#skull"/></svg>' }
 };
 const dragThreshold = 5;
 const columns = gridColumns;
@@ -141,7 +141,7 @@ function renderMarkers() {
       style="left: ${marker.x}%; top: ${marker.y}%"
       data-marker-index="${index}"
       aria-label="${type.name} ${marker.number}. ${placingType === 'ruler' ? 'Measure range' : 'Activate to remove. Arrow keys move.'}"
-    ><span>${type.prefix}${marker.number}</span></button>
+    >${type.icon || ""}<span>${marker.number}</span></button>
   `;
   }).join("");
 
@@ -498,9 +498,9 @@ function endDrag(event) {
       if (!justDragged) clearRange();
     } else {
       drag.element.classList.remove("dragging");
+      clearRange();
       if (!justDragged || occupied(drag.marker, drag.marker)) {
         moveMarker(drag.element, drag.origin);
-        clearRange();
       } else {
         saveMarkers();
       }

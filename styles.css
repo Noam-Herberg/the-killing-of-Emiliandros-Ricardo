@@ -699,6 +699,9 @@ h2 {
 .battlemap[data-zone="rl28"] { --zone: 176, 196, 214; }
 .battlemap[data-zone="hand-hq"] { --zone: 112, 178, 255; }
 .battlemap[data-zone="observatory"] { --zone: 196, 146, 255; }
+.battlemap[data-zone="last-round"] { --zone: 255, 185, 105; }
+.battlemap[data-zone="hl687-p8"] { --zone: 123, 205, 255; }
+.battlemap[data-zone="ricardo-hab"] { --zone: 219, 203, 167; }
 
 .zone-shapes {
   position: absolute;
@@ -875,8 +878,7 @@ h2 {
 }
 
 .marker-choice[data-marker-type="boss"]::before {
-  border-radius: 0;
-  transform: rotate(45deg) scale(0.85);
+  content: none;
 }
 
 .marker-choice[aria-pressed="true"],
@@ -891,7 +893,7 @@ h2 {
 
 .marker-choice[data-marker-type="squad"], .marker-squad { --marker: 134, 255, 151; }
 .marker-choice[data-marker-type="enemy"], .marker-enemy { --marker: 255, 77, 77; }
-.marker-choice[data-marker-type="boss"], .marker-boss { --marker: 255, 200, 61; }
+.marker-choice[data-marker-type="boss"], .marker-boss { --marker: 255, 53, 62; }
 
 .map-objective {
   position: absolute;
@@ -946,15 +948,27 @@ h2 {
 }
 
 .marker-boss {
-  width: calc(var(--cell) * .72);
-  height: calc(var(--cell) * .72);
-  font-size: clamp(.58rem, calc(var(--cell) * .35), .8rem);
-  border-radius: 0;
-  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 22%;
+  background: #260308;
+  border-width: 1px;
+}
+
+.marker-boss svg {
+  width: 78%;
+  height: 78%;
+  pointer-events: none;
+  transform: translate(-6%, -6%);
 }
 
 .marker-boss span {
-  transform: rotate(-45deg);
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  color: white;
+  background: #9f0715;
+  border-radius: 35%;
+  padding: 0 .15em;
+  font: bold clamp(.55rem, calc(var(--cell) * .32), .85rem)/1.1 monospace;
 }
 
 .squad-marker:hover,
