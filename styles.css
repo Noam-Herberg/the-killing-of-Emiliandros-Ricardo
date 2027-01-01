@@ -62,7 +62,23 @@ body {
 }
 
 .module-hub-layout {
+  display: grid;
+  gap: 2.5rem;
   padding: 1.5rem 0 4rem;
+}
+
+.archive-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.archive-heading::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid rgba(197, 154, 66, 0.45);
 }
 
 .module-grid {
@@ -128,7 +144,9 @@ body {
   padding: 1.25rem;
 }
 
-.module-card-body h2 {
+.module-card-body h3 {
+  margin: 0;
+  line-height: 1.05;
   font-size: clamp(1.45rem, 3vw, 2.1rem);
 }
 

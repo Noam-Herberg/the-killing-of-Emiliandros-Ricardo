@@ -6,6 +6,12 @@
 <title>The Ricardo Affair — Solo RPG</title>
 <link rel="stylesheet" href="ricardo-rpg.css?v=287e15ac71">
 <link rel="stylesheet" href="opening.css?v=dbc450bf10">
+<style>
+#gmGate { max-width: 28rem; margin: 2rem auto; }
+#gmGate h2 { margin-top: 0; }
+#gmGate input { display: block; width: 100%; padding: .65rem; margin: .4rem 0 1rem; font: inherit; color: inherit; background: #101313; border: 1px solid #736344; }
+#gmError { color: #ffb39d; }
+</style>
 </head>
 <body>
 <header>
@@ -19,6 +25,14 @@
 </nav>
 </header>
 <main>
+<form class="panel" id="gmGate">
+<h2>GM access only</h2>
+<label for="gmPassword">GM password</label>
+<input id="gmPassword" type="password" autocomplete="current-password" required aria-describedby="gmError">
+<p id="gmError" role="alert" hidden>Incorrect password.</p>
+<button type="submit">Unlock solo adventure</button>
+</form>
+<template id="soloAdventure">
 <section id="select">
 <h2 tabindex="-1">Choose your character</h2>
 <p class="roster-intro">A retired captain is dead. Six people are on their way to his mortuary viewing, and none has the whole story. Choose whose you’ll follow.</p>
@@ -56,7 +70,6 @@
 <p id="save-status" role="status" hidden>Autosave is unavailable. Your progress may be lost if you close this page.</p>
 <button id="restart">Return to character selection</button>
 </section>
-</main>
 <script defer src="../ricardo/characters.js?v=8c295522c8">
 </script>
 <script defer src="../ricardo/character-sheets.js?v=49aed0e27c">
@@ -106,6 +119,45 @@
 <script defer src="observatory-consequence.js?v=c87a97cd89"></script>
 <script defer src="opening.js?v=8347d4e90b"></script>
 <script defer src="game.js?v=501d01419d">
+</script>
+</template>
+</main>
+<script>
+(() => {
+  const gate = document.getElementById("gmGate");
+  const password = document.getElementById("gmPassword");
+  const sessionKey = "ricardoGmUnlocked";
+
+  function unlock() {
+    const template = document.getElementById("soloAdventure");
+    const content = template.content;
+    // Load the game's classic scripts in dependency order only after unlock.
+    for (const source of content.querySelectorAll("script[src]")) {
+      const script = document.createElement("script");
+      script.async = false;
+      script.src = source.getAttribute("src");
+      source.replaceWith(script);
+    }
+    gate.remove();
+    template.replaceWith(content);
+  }
+
+  gate.addEventListener("submit", event => {
+    event.preventDefault();
+    if (password.value !== "Ricardo") {
+      document.getElementById("gmError").hidden = false;
+      password.select();
+      return;
+    }
+    try { sessionStorage.setItem(sessionKey, "true"); } catch { /* Storage disabled */ }
+    unlock();
+    document.querySelector("#select h2").focus();
+  });
+
+  let unlocked = false;
+  try { unlocked = sessionStorage.getItem(sessionKey) === "true"; } catch { /* Require password */ }
+  if (unlocked) unlock();
+})();
 </script>
 </body>
 </html>
